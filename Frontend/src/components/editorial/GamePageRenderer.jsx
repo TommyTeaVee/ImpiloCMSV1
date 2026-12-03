@@ -112,8 +112,14 @@ export default function GamePageRenderer({ page }) {
 
     try {
       if (container.requestFullscreen) {
-        await container.requestFullscreen();
-      } else if (target?.contentWindow) {
+  await container.requestFullscreen();
+  // Android Chrome: turn the screen sideways once fullscreen is on.
+  try {
+    await window.screen?.orientation?.lock?.("landscape");
+  } catch {
+    /* unsupported or refused (iPhone, desktop) */
+  }
+} else if (target?.contentWindow) {
         target.contentWindow.focus();
       }
     } catch (error) {
@@ -124,10 +130,13 @@ export default function GamePageRenderer({ page }) {
   async function toggleFullscreen() {
     try {
       if (document.fullscreenElement) {
-        await document.exitFullscreen();
-      } else {
-        await enterFullscreen();
-      }
+  try {
+    window.screen?.orientation?.unlock?.();
+  } catch {
+    /* ignore */
+  }
+  await document.exitFullscreen();
+}
     } catch (error) {
       console.warn("Could not toggle fullscreen:", error);
     }
@@ -194,7 +203,7 @@ export default function GamePageRenderer({ page }) {
               allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; clipboard-read; clipboard-write"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-downloads"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-orientation-lock allow-popups allow-popups-to-escape-sandbox allow-downloads"
               onLoad={() => setLoadError(false)}
               onError={() => setLoadError(true)}
             />

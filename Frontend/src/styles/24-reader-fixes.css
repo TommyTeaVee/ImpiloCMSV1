@@ -1,0 +1,75 @@
+/* =========================================================
+   READER FIXES (loaded last on purpose; it overrides older rules)
+
+   Problem: the Prev / Next buttons sat BELOW the book, and the book had a
+   fixed height (800px on .impilo-reader-book, 850px !important on
+   .impilo-magazine-book). On a phone (640px tall) that put the buttons far
+   off-screen. Swiping is switched off in MagazineBook.jsx, so readers had no
+   way to turn the page.
+
+   1. The book box no longer has a fixed height.
+   2. The Prev / Next bar stays at the bottom of the screen while the reader
+      is in view (sticky: it does not float over the rest of the home page).
+   ========================================================= */
+
+.impilo-reader-book {
+  height: auto !important;
+  min-height: 0;
+}
+
+.impilo-magazine-book {
+  height: auto !important;
+}
+
+/* page-turn buttons: always reachable.
+   !important (and the doubled class below) are needed: an older rule in 10-magazine-pages.css sets
+   `position: relative !important` on this bar, which silently cancelled the sticky position, so the
+   bar stayed under the book (taller than the screen) and could not be seen. */
+.impilo-reader .impilo-reader-controls,
+.impilo-reader-controls.impilo-reader-controls {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 60 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 10px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+  background: linear-gradient(to top, #080808 65%, rgba(8, 8, 8, 0)) !important;
+}
+
+.impilo-reader .impilo-reader-controls .impilo-glass-btn {
+  min-height: 44px !important; /* comfortable thumb target */
+  min-width: 110px;
+}
+
+/* sticky only works if no box around the reader cuts it off */
+.impilo-home-container,
+.impilo-magazine-book-wrapper:has(> .impilo-reader),
+.impilo-reader {
+  overflow: visible !important;
+}
+
+/* NOTE: the book is deliberately NOT shrunk to fit the screen height. Article text uses
+   fixed pixel sizes, so a smaller page clips the text. The sticky Prev / Next bar above is
+   what keeps navigation reachable on any screen. */
+
+/* the reader area itself always spans the full screen */
+.impilo-reader {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* The original rule was `padding: 12px 20px 10;` (no unit), which browsers discard, so the
+   reader had no padding on desktop. Phones keep their own padding from the older MOBILE rule. */
+@media (min-width: 769px) {
+  .impilo-reader {
+    padding: 14px 20px 0;
+  }
+}
+
+/* The desktop book wrapper had `padding: 20px 2400px` (a typo for 24px) and a full-screen
+   min-height, which made the reader much taller and wider than the book. */
+.impilo-magazine-book-wrapper--desktop {
+  padding: 20px 24px !important;
+  min-height: 0 !important;
+}
