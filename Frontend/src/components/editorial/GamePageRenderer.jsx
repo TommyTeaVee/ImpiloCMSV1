@@ -1,5 +1,5 @@
-
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal, flushSync } from "react-dom";
 
 import {
   DEFAULT_EDITORIAL_THEME,
@@ -31,7 +31,6 @@ function safeGameUrl(value) {
 export default function GamePageRenderer({ page }) {
   const frameRef = useRef(null);
   const pageRef = useRef(null);
-  const wasFullscreenRef = useRef(false);
 
   const [loadError, setLoadError] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -66,81 +65,110 @@ export default function GamePageRenderer({ page }) {
     setLoadError(false);
   }, [game.gameId, title]);
 
-  // Track actual fullscreen changes
+  // ==================================================
+  // FULLSCREEN
+  // The game is NOT made fullscreen inside the magazine page: the page lives inside the
+  // flipbook, and going fullscreen there made the book re-lay itself out, which threw the
+  // reader out of fullscreen, turned the page and left Prev / Next stuck.
+  // Instead a separate player opens over the whole site (outside the book) and that player
+  // goes fullscreen. The book underneath is never touched.
+  // On iPhones, where web pages cannot go truly fullscreen, the player still fills the screen.
+  // ==================================================
+  const [playerOpen, setPlayerOpen] = useState(false);
+  const playerRef = useRef(null);
+
+  function openPlayer() {
+    // flushSync renders the player straight away, so requestFullscreen still runs inside the
+    // tap / click (browsers only allow fullscreen as a direct response to the reader's action).
+    flushSync(() => setPlayerOpen(true));
+    setIsFullscreen(true);
+    trackGameEvent("Fullscreen Entered", title);
+
+    const el = playerRef.current;
+    const request = el?.requestFullscreen || el?.webkitRequestFullscreen;
+    if (request) {
+      Promise.resolve(request.call(el))
+        .then(() => window.screen?.orientation?.lock?.("landscape"))
+        .catch(() => { /* not allowed or not supported: the player still fills the window */ });
+    }
+  }
+
+  function closePlayer() {
+    try { window.screen?.orientation?.unlock?.(); } catch { /* ignore */ }
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+      (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
+    }
+    setPlayerOpen(false);
+    setIsFullscreen(false);
+    trackGameEvent("Fullscreen Exited", title);
+  }
+
+  // Leaving fullscreen with Esc or the system back gesture also closes the player.
   useEffect(() => {
-    const handleFullscreenChange = () => {
-      const currentlyFullscreen =
-        document.fullscreenElement === pageRef.current;
-
-      setIsFullscreen(currentlyFullscreen);
-
-      if (
-        currentlyFullscreen &&
-        !wasFullscreenRef.current
-      ) {
-        trackGameEvent("Fullscreen Entered", title);
-      }
-
-      if (
-        !currentlyFullscreen &&
-        wasFullscreenRef.current
-      ) {
-        trackGameEvent("Fullscreen Exited", title);
-      }
-
-      wasFullscreenRef.current = currentlyFullscreen;
+    if (!playerOpen) return undefined;
+    let wasFull = false;
+    const onChange = () => {
+      const full = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (wasFull && !full) closePlayer();
+      wasFull = full;
     };
-
-    document.addEventListener(
-      "fullscreenchange",
-      handleFullscreenChange
-    );
-
+    const onKey = (e) => { if (e.key === "Escape") closePlayer(); };
+    document.addEventListener("fullscreenchange", onChange);
+    document.addEventListener("webkitfullscreenchange", onChange);
+    window.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";     // the site behind does not scroll
     return () => {
-      document.removeEventListener(
-        "fullscreenchange",
-        handleFullscreenChange
-      );
+      document.removeEventListener("fullscreenchange", onChange);
+      document.removeEventListener("webkitfullscreenchange", onChange);
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
     };
-  }, [title]);
+  }, [playerOpen]);
 
-  async function enterFullscreen() {
-    const container = pageRef.current;
-    const target = frameRef.current;
-
-    if (!container) return;
-
-    try {
-      if (container.requestFullscreen) {
-  await container.requestFullscreen();
-  // Android Chrome: turn the screen sideways once fullscreen is on.
-  try {
-    await window.screen?.orientation?.lock?.("landscape");
-  } catch {
-    /* unsupported or refused (iPhone, desktop) */
-  }
-} else if (target?.contentWindow) {
-        target.contentWindow.focus();
-      }
-    } catch (error) {
-      console.warn("Fullscreen unavailable:", error);
-    }
+  function toggleFullscreen() {
+    if (playerOpen) closePlayer();
+    else openPlayer();
   }
 
-  async function toggleFullscreen() {
-    try {
-      if (document.fullscreenElement) {
-  try {
-    window.screen?.orientation?.unlock?.();
-  } catch {
-    /* ignore */
-  }
-  await document.exitFullscreen();
-}
-    } catch (error) {
-      console.warn("Could not toggle fullscreen:", error);
-    }
-  }
+  const frameProps = {
+    title,
+    src: gameUrl,
+    allow: "fullscreen; autoplay; gamepad; accelerometer; gyroscope; clipboard-read; clipboard-write",
+    allowFullScreen: true,
+    referrerPolicy: "strict-origin-when-cross-origin",
+    sandbox: "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-orientation-lock allow-popups allow-popups-to-escape-sandbox allow-downloads",
+  };
+
+  const player =
+    playerOpen && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            ref={playerRef}
+            role="dialog"
+            aria-label={`${title}, fullscreen`}
+            style={{
+              position: "fixed", inset: 0, zIndex: 2147483000, background: "#000",
+              display: "flex", flexDirection: "column", width: "100vw", height: "100dvh",
+            }}
+          >
+            <iframe {...frameProps} style={{ flex: "1 1 auto", width: "100%", height: "100%", border: 0, display: "block" }} />
+            <button
+              type="button"
+              onClick={closePlayer}
+              style={{
+                position: "absolute", top: "max(10px, env(safe-area-inset-top))", right: "max(10px, env(safe-area-inset-right))",
+                zIndex: 1, padding: "8px 14px", minHeight: 40, borderRadius: 999, border: "1px solid rgba(255,255,255,.35)",
+                background: "rgba(0,0,0,.6)", color: "#fff", font: "600 14px/1 system-ui, sans-serif", cursor: "pointer",
+              }}
+            >
+              ✕ Exit
+            </button>
+          </div>,
+          document.body
+        )
+      : null;
 
   return (
     <section
@@ -194,19 +222,20 @@ export default function GamePageRenderer({ page }) {
           onTouchStart={(event) => event.stopPropagation()}
         >
           {gameUrl ? (
-            <iframe
-              ref={frameRef}
-              title={title}
-              src={gameUrl}
-              className="impilo-game-frame"
-              loading="lazy"
-              allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; clipboard-read; clipboard-write"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-orientation-lock allow-popups allow-popups-to-escape-sandbox allow-downloads"
-              onLoad={() => setLoadError(false)}
-              onError={() => setLoadError(true)}
-            />
+            playerOpen ? (
+              <div className="impilo-game-unavailable">
+                <strong>Playing fullscreen</strong>
+              </div>
+            ) : (
+              <iframe
+                ref={frameRef}
+                {...frameProps}
+                className="impilo-game-frame"
+                loading="lazy"
+                onLoad={() => setLoadError(false)}
+                onError={() => setLoadError(true)}
+              />
+            )
           ) : (
             <div className="impilo-game-unavailable">
               <span className="impilo-game-unavailable-icon">
@@ -246,6 +275,7 @@ export default function GamePageRenderer({ page }) {
           )}
         </footer>
       </div>
+      {player}
     </section>
   );
 }

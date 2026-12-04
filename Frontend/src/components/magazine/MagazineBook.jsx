@@ -71,7 +71,7 @@ class MagazineBook extends React.Component {
     const pages = this.props.pages || [];
     const magazineTitle = this.getMagazineTitle();
 
-    this.setState({ page });
+  
 
     // Track page turn
     trackMagazineEvent(

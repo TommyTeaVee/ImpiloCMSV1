@@ -73,3 +73,88 @@
   padding: 20px 24px !important;
   min-height: 0 !important;
 }
+
+/* =========================================================
+   GAME PAGES INSIDE THE MAGAZINE
+   The game page clipped everything that did not fit (overflow: hidden on the page and its
+   inner box), so on smaller pages the footer with the Fullscreen button, or the bottom of the
+   game, could not be reached. The page now scrolls vertically inside itself; the game keeps
+   a usable minimum height. Fullscreen is unchanged (no scrolling there).
+   ========================================================= */
+.impilo-page.impilo-game-page .impilo-game-page-inner {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;         /* scrolling the game page does not scroll the site */
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;                  /* vertical finger scrolling works on phones */
+}
+
+.impilo-page.impilo-game-page .impilo-game-stage {
+  flex: 1 0 auto !important;
+  min-height: clamp(240px, 55%, 640px) !important;
+}
+
+.impilo-page.impilo-game-page .impilo-game-frame {
+  min-height: inherit;
+}
+
+.impilo-game-page:fullscreen .impilo-game-page-inner {
+  overflow: hidden !important;
+}
+
+.impilo-game-page:fullscreen .impilo-game-stage {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+
+/* The cover picture on a game page repeats the game's own title screen and took the space the
+   game and its Fullscreen button needed, pushing them off the bottom of the page. The game is
+   the picture now. */
+.impilo-page.impilo-game-page .impilo-game-cover {
+  display: none !important;
+}
+
+/* keep the footer (Fullscreen button) always visible at the bottom of the game page */
+.impilo-page.impilo-game-page .impilo-game-footer {
+  flex: 0 0 auto !important;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: inherit;
+}
+
+/* Desktop: the game page must fit without scrolling. On a computer the mouse wheel goes into the
+   game whenever the pointer is over it, so the page could only be scrolled from the title area,
+   and the footer (Fullscreen button) stayed out of reach. The game now shrinks to the space left
+   between the title and the footer. Phones keep the minimum height and scroll (touch works there). */
+@media (min-width: 768px) {
+  .impilo-page.impilo-game-page .impilo-game-page-inner {
+    overflow: hidden !important;
+  }
+
+  .impilo-page.impilo-game-page .impilo-game-stage {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+
+  .impilo-page.impilo-game-page .impilo-game-frame {
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
+  .impilo-page.impilo-game-page .impilo-game-footer {
+    position: static;
+  }
+}
+
+/* Desktop: the book page is taller than the window, and the games stop the mouse wheel from
+   scrolling the site (they block scroll chaining), so anything below the window could never be
+   reached. Keep the whole game page content (title, game, footer) inside one window height,
+   measured from the top of the page; the space under the Prev / Next bar is left out. */
+@media (min-width: 768px) {
+  .impilo-page.impilo-game-page .impilo-game-page-inner {
+    height: 100% !important;
+    max-height: calc(100dvh - 270px) !important;
+    min-height: 420px !important;
+  }
+}
