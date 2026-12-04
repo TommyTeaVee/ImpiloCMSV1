@@ -51,14 +51,23 @@ export default function RichTextBlockEditor({
     },
   });
 
-  // Update the editor only when external content changes (e.g. load/reset),
-  // not on each keystroke, so the caret does not jump.
+  // Update the editor only when the content changes from OUTSIDE (load, discard, template),
+  // never on each keystroke (the caret would jump), and never report it back as an edit:
+  // TipTap v3 takes { emitUpdate: false } (v2's plain `false` is ignored by v3, which made every
+  // block rewrite itself on load and the article look "unsaved" before anything was typed).
   useEffect(() => {
     if (!editor) return;
     const nextDocument = toEditorDocument(richText, legacyText);
-    const current = JSON.stringify(editor.getJSON());
-    const next = JSON.stringify(nextDocument);
-    if (current !== next) editor.commands.setContent(nextDocument, false);
+    let next;
+    try {
+      // compare in the editor's own normal form (it adds default attrs such as textAlign: null)
+      next = JSON.stringify(editor.schema.nodeFromJSON(nextDocument).toJSON());
+    } catch {
+      next = JSON.stringify(nextDocument);
+    }
+    if (JSON.stringify(editor.getJSON()) !== next) {
+      editor.commands.setContent(nextDocument, { emitUpdate: false });
+    }
   }, [editor, richText, legacyText]);
 
   useEffect(() => {

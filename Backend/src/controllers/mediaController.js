@@ -1,8 +1,11 @@
 const prisma = require("../lib/prisma");
 
 const {
-  toCloudFrontUrl
-} = require("../middleware/editorialUpload");
+  publicUrl,
+  normalizeMediaUrl,
+  normalizeProvider,
+  presentMedia
+} = require("../lib/mediaUrl");
 
 
 // ==================================================
@@ -50,14 +53,10 @@ async function getMediaAssets(req, res) {
 
 
     // Optional provider filter
-    if (
-      provider &&
-      ALLOWED_PROVIDERS.includes(
-        String(provider).toUpperCase()
-      )
-    ) {
-      where.provider =
-        String(provider).toUpperCase();
+    if (provider) {
+      const wanted = normalizeProvider(provider);
+      if (wanted === "R2") where.provider = { in: ["R2", "CLOUDFRONT"] };
+      else if (ALLOWED_PROVIDERS.includes(wanted)) where.provider = wanted;
     }
 
 
@@ -72,7 +71,7 @@ async function getMediaAssets(req, res) {
 
 
     return res.json({
-      media
+      media: media.map(presentMedia)
     });
 
 
@@ -101,8 +100,6 @@ async function createMedia(req, res) {
 
     const {
       type,
-      provider,
-      url,
       externalId,
       filename,
       mimeType,
@@ -113,6 +110,16 @@ async function createMedia(req, res) {
       height,
       duration
     } = req.body;
+
+    // Old clients send "CLOUDFRONT"; every stored file is in R2 now, always saved
+    // with today's public address so the library never mixes old and new links.
+    const provider =
+      normalizeProvider(req.body.provider, req.body.url);
+
+    const url =
+      provider === "R2"
+        ? normalizeMediaUrl(req.body.url)
+        : req.body.url;
 
 
     // ----------------------------------------------
@@ -202,6 +209,27 @@ async function createMedia(req, res) {
         message:
           "R2 media cannot have a YouTube externalId"
       });
+    }
+
+
+    // ----------------------------------------------
+    // SAME FILE ALREADY IN THE LIBRARY? REUSE IT
+    // (picking the same R2 file twice used to create duplicates)
+    // ----------------------------------------------
+
+    if (provider === "R2") {
+      const existing =
+        await prisma.mediaAsset.findFirst({
+          where: { url },
+          orderBy: { createdAt: "asc" }
+        });
+
+      if (existing) {
+        return res.status(200).json({
+          message: "Media asset already in the library",
+          media: presentMedia(existing)
+        });
+      }
     }
 
 
@@ -303,7 +331,7 @@ async function getMedia(req, res) {
 
 
     return res.json({
-      media
+      media: presentMedia(media)
     });
 
 
@@ -456,7 +484,7 @@ async function updateMedia(req, res) {
     if (provider !== undefined) {
 
       if (
-        !ALLOWED_PROVIDERS.includes(provider)
+        !ALLOWED_PROVIDERS.includes(normalizeProvider(provider, url ?? existing.url))
       ) {
         return res.status(400).json({
           message:
@@ -465,7 +493,7 @@ async function updateMedia(req, res) {
       }
 
 
-      data.provider = provider;
+      data.provider = normalizeProvider(provider, url ?? existing.url);
     }
 
 
@@ -487,7 +515,9 @@ async function updateMedia(req, res) {
 
 
       data.url =
-        url.trim();
+        normalizeProvider(provider ?? existing.provider, url) === "R2"
+          ? normalizeMediaUrl(url.trim())
+          : url.trim();
     }
 
 
@@ -724,7 +754,7 @@ async function uploadEditorialMedia(
     // ----------------------------------------------
 
     const cloudFrontUrl =
-      toCloudFrontUrl(
+      publicUrl(
         file.key
       );
 

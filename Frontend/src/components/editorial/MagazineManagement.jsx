@@ -1182,7 +1182,7 @@ function previewIssue(issue) {
                     onChange={
                       handleFormChange
                     }
-                    placeholder="https://d1zrm2iszdbieq.cloudfront.net/..."
+                    placeholder="https://pub-3b74daf955444cf484ba5da4777ce1ec.r2.dev/..."
                     disabled={saving}
                   />
 

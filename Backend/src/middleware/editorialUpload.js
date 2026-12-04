@@ -3,7 +3,7 @@ const { S3Client } = require("@aws-sdk/client-s3");
 const multerS3 = require("multer-s3");
 const crypto = require("crypto");
 
-const CLOUDFRONT_URL = (process.env.CLOUDFRONT_URL || "").replace(/\/$/, "");
+const { publicUrl } = require("../lib/mediaUrl");
 
 const s3 = new S3Client({
   region: process.env.R2_REGION || "auto",
@@ -72,8 +72,7 @@ const upload = multer({
   },
 });
 
-function toCloudFrontUrl(key) {
-  return key ? `${CLOUDFRONT_URL}/${key}` : null;
-}
+// Kept for old imports: the public address now always comes from lib/mediaUrl (R2).
+const toCloudFrontUrl = publicUrl;
 
-module.exports = { upload, toCloudFrontUrl };
+module.exports = { upload, toCloudFrontUrl, publicUrl };

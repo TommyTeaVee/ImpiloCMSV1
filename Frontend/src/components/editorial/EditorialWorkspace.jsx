@@ -1,6 +1,7 @@
 import React, {
   useEffect,
   useMemo,
+  useRef,
   useState
 } from "react";
 
@@ -778,15 +779,45 @@ const [
     return JSON.parse(JSON.stringify(value));
   }
 
+  // Only what is actually saved goes into the comparison (same shape as the save payload):
+  // database ids, timestamps, the attached `media` object, clientId and key order are ignored,
+  // and text is compared trimmed because saving trims it. Otherwise an untouched article could
+  // still count as "unsaved".
+  function stableValue(value) {
+    if (Array.isArray(value)) return value.map(stableValue);
+    if (value && typeof value === "object") {
+      return Object.keys(value)
+        .sort()
+        .reduce((out, key) => {
+          if (value[key] !== undefined) out[key] = stableValue(value[key]);
+          return out;
+        }, {});
+    }
+    return value;
+  }
+
   function makeSnapshot(values = {}) {
-    return cloneValue({
-      title: values.title ?? "",
-      slug: values.slug ?? "",
-      excerpt: values.excerpt ?? "",
-      blocks: values.blocks ?? [],
+    return stableValue({
+      title: String(values.title ?? "").trim(),
+      slug: String(values.slug ?? "").trim(),
+      excerpt: String(values.excerpt ?? "").trim(),
+      blocks: (values.blocks ?? []).map((block) => ({
+        type: block.type,
+        content: block.content || {},
+        mediaId: block.mediaId || null
+      })),
       layoutTemplate: values.layoutTemplate ?? "EDITORIAL_FEATURE",
       themeId: values.themeId ?? "NEUTRAL"
     });
+  }
+
+  // The last saved/loaded state: `originalSnapshot` to compare, `savedValuesRef` (full blocks with
+  // ids and attached media) to restore on "Discard changes".
+  const savedValuesRef = useRef(null);
+
+  function markSaved(values) {
+    savedValuesRef.current = cloneValue(values);
+    setOriginalSnapshot(makeSnapshot(values));
   }
 
   function getCurrentSnapshot() {
@@ -822,16 +853,14 @@ const [
 
   useEffect(() => {
     if (!articleId) {
-      setOriginalSnapshot(
-        makeSnapshot({
+      markSaved({
           title: "",
           slug: "",
           excerpt: "",
           blocks: [],
           layoutTemplate: "EDITORIAL_FEATURE",
           themeId: "NEUTRAL"
-        })
-      );
+        });
       setLoadingArticle(false);
       return;
     }
@@ -927,16 +956,14 @@ const [
           hydratedBlocks
         );
 
-        setOriginalSnapshot(
-          makeSnapshot({
+        markSaved({
             title: article.title || "",
             slug: article.slug || "",
             excerpt: article.excerpt || "",
             blocks: hydratedBlocks,
             layoutTemplate: detected.templateId,
             themeId: detected.themeId
-          })
-        );
+          });
 
       } catch (err) {
         console.error(
@@ -1329,9 +1356,9 @@ async function handleMediaSelected(
     }
 
     // ------------------------------------------------
-    // CloudFront media
+    // R2 storage media
     //
-    // CloudFront library gives us a URL/key,
+    // The R2 browser gives us a URL/key,
     // but not yet a mediaAsset ID.
     //
     // Register it in mediaAsset first.
@@ -1346,8 +1373,9 @@ async function handleMediaSelected(
         "IMAGE",
 
       provider:
-        media.provider ||
-        "CLOUDFRONT",
+        media.provider === "YOUTUBE"
+          ? "YOUTUBE"
+          : "R2",
 
       url:
         media.url,
@@ -1679,9 +1707,9 @@ async function handleMediaSelected(
 // ==================================================
 
 function resetToOriginal() {
-  if (!originalSnapshot) return;
+  if (!originalSnapshot || !savedValuesRef.current) return;
 
-  const snapshot = cloneValue(originalSnapshot);
+  const snapshot = cloneValue(savedValuesRef.current);
   setTitle(snapshot.title);
   setSlug(snapshot.slug);
   setExcerpt(snapshot.excerpt);
@@ -1857,7 +1885,9 @@ async function saveDraft() {
           updatedArticle.blocks
         )
       ) {
-        const nextBlocks = updatedArticle.blocks.map(
+        const nextBlocks = [...updatedArticle.blocks]
+          .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+          .map(
           (block) => ({
             ...block,
             clientId: block.id,
@@ -1868,18 +1898,23 @@ async function saveDraft() {
 
         setBlocks(nextBlocks);
 
-        setOriginalSnapshot(
-          makeSnapshot({
+        markSaved({
             title: title.trim(),
             slug: slug.trim(),
             excerpt: excerpt.trim(),
             blocks: nextBlocks,
             layoutTemplate,
             themeId
-          })
-        );
+          });
       } else {
-        setOriginalSnapshot(getCurrentSnapshot());
+        markSaved({
+          title: title.trim(),
+          slug: slug.trim(),
+          excerpt: excerpt.trim(),
+          blocks,
+          layoutTemplate,
+          themeId
+        });
       }
 
       setMessage(

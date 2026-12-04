@@ -14,9 +14,7 @@ const s3 = new S3Client({
 
 const BUCKET = process.env.S3_BUCKETS;
 
-const MEDIA_BASE_URL = (
-  process.env.MEDIA_BASE_URL || ""
-).replace(/\/$/, "");
+const { publicUrl } = require("../lib/mediaUrl");
 
 
 // ==================================================
@@ -39,13 +37,7 @@ function normalizeFolder(folder) {
 // BUILD MEDIA URL
 // ==================================================
 
-function toMediaUrl(key) {
-  if (!key) {
-    return null;
-  }
-
-  return `${MEDIA_BASE_URL}/${key}`;
-}
+const toMediaUrl = publicUrl;
 
 
 // ==================================================
