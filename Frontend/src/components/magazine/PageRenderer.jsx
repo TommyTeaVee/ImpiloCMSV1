@@ -1,4 +1,6 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import { cleanTitle } from "../../lib/articleBlocks";
 import GamePageRenderer from "../editorial/GamePageRenderer";
 import About from "../../pages/AboutPage";
 
@@ -279,16 +281,8 @@ export default function PageRenderer({ page }) {
   }
 
   if (page.type === "ABOUT") {
-    return (
-      <About className="impilo-page impilo-page-about impilo-magazine-editorial-page">
-        <div className="impilo-magazine-section-inner">
-          <span className="impilo-magazine-eyebrow">THE MAGAZINE</span>
-          <h1 className="impilo-magazine-section-title">{page.title || "About IMPILO"}</h1>
-          <div className="impilo-magazine-gold-rule" />
-         
-        </div>
-      </About>
-    );
+    // Magazine page design; does not rename the browser tab (see StaticPage `embedded`).
+    return <About embedded title={page.title || "About IMPILO"} />;
   }
 
   if (page.type === "CONTENTS") {
@@ -364,7 +358,7 @@ export default function PageRenderer({ page }) {
     const isContinuation = Number(page.articlePart) > 1;
     const titleBlock = blocks.find((block) => getRole(block) === "title");
     const deckBlock = blocks.find((block) => getRole(block) === "deck");
-    const displayTitle = getText(titleBlock).trim() || article.title || page.title || "Untitled Article";
+    const displayTitle = cleanTitle(getText(titleBlock)) || cleanTitle(article.title) || page.title || "Untitled Article";
     const displaySubtitle = getText(deckBlock).trim() || article.subtitle || "";
     const referenceBlocks = blocks.filter(isFootnoteBlock);
 
@@ -563,6 +557,17 @@ export default function PageRenderer({ page }) {
                 <p className="impilo-article-author">
                   {article.author.displayName || article.author.username}
                 </p>
+              )}
+              {/* The same story as a normal web page: the link readers can share, and the
+                  version search engines index (the magazine itself is built in the browser). */}
+              {article.slug && (!article.status || article.status === "PUBLISHED") && (
+                <Link
+                  to={`/articles/${article.slug}`}
+                  className="impilo-article-weblink"
+                  onPointerDown={(e) => e.stopPropagation()}
+                >
+                  Read &amp; share on the web →
+                </Link>
               )}
               {hasMetadata && (
                 <div className="impilo-magazine-themed-header-footer">

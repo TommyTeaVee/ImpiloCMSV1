@@ -179,18 +179,45 @@ const absoluteUrl = (u) => {
 const sortedBlocks = (article) =>
   [...(article?.blocks || [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
-// Description: CMS excerpt, else the first paragraph of the article.
+// Same rules as src/lib/articleBlocks.js, so the <title>, description and image match what the
+// article page and the magazine show.
+const blockContent = (b) => {
+  const c = b?.content;
+  if (typeof c === "string") { try { return JSON.parse(c) ?? {}; } catch { return { text: c }; } }
+  return c ?? {};
+};
+const blockText = (b) => { const c = blockContent(b); return typeof c.text === "string" ? c.text : ""; };
+const blockRole = (b) => {
+  const c = blockContent(b); const l = c.editorialLayout || {};
+  if (b?.type === "TEXT" && (l.variant === "FOOTNOTE" || l.role === "footnote" || c.footnote === true)) return "footnote";
+  return String(l.role || "").trim().toLowerCase();
+};
+const cleanTitle = (t = "") => String(t).replace(/^\s*#{1,6}\s+/, "").trim();
+
+// The headline the reader sees: the title block if the article has one, else the article title.
+function articleTitle(article) {
+  const t = sortedBlocks(article).find((b) => blockRole(b) === "title");
+  return cleanTitle(blockText(t)) || cleanTitle(article?.title);
+}
+
+// Description: CMS excerpt, else the first body paragraph (never the title, deck, eyebrow or a footnote).
 function articleDescription(article) {
   const excerpt = clip(article?.excerpt);
   if (excerpt) return excerpt;
-  const firstText = sortedBlocks(article).find((b) => b.type === "TEXT" && b.content?.text);
-  return clip(firstText?.content?.text) || SITE_DESC;
+  const firstText = sortedBlocks(article).find(
+    (b) => (b.type === "TEXT" || b.type === "PARAGRAPH") && blockText(b).trim() &&
+      !["title", "deck", "eyebrow", "footnote"].includes(blockRole(b))
+  );
+  return clip(blockText(firstText)) || SITE_DESC;
 }
 
-// Social/search image: the first image block in the article.
+// Social/search image: the first real image in the article (template placeholders are skipped).
 function articleImage(article) {
-  const img = sortedBlocks(article).find((b) => b.type === "IMAGE" && b.media?.url);
-  return absoluteUrl(img?.media?.url);
+  const img = sortedBlocks(article).find((b) => {
+    const url = b.type === "IMAGE" && (b.media?.url || blockContent(b).url);
+    return url && !/YOUR_[A-Z_]+_URL/.test(url);
+  });
+  return absoluteUrl(img?.media?.url || blockContent(img).url);
 }
 
 // JSON-LD must not be able to close the script tag.
@@ -358,7 +385,7 @@ async function articlePage(slug) {
     headers: { "Content-Type": HTML, "Cache-Control": PUBLIC_CACHE },
     body: buildPage({
       head: headFor({
-        title: `${article.title} | ${SITE_NAME}`,
+        title: `${articleTitle(article)} | ${SITE_NAME}`,
         desc: articleDescription(article),
         canonicalPath: `/articles/${slug}`,
         type: "article",
@@ -369,7 +396,7 @@ async function articlePage(slug) {
         jsonLd: {
           "@context": "https://schema.org",
           "@type": "Article",
-          headline: String(article.title).slice(0, 110),
+          headline: articleTitle(article).slice(0, 110),
           description: articleDescription(article),
           mainEntityOfPage: `${SITE}/articles/${slug}`,
           inLanguage: "en-ZA",
@@ -411,15 +438,18 @@ function notFoundPage() {
   };
 }
 
-function shellResponse({ status = 200, noindex = false } = {}) {
+function shellResponse({ status = 200, noindex = false, robots = "" } = {}) {
+  const tag = robots || (noindex ? "noindex, nofollow" : "");
   return {
     status,
     headers: {
       "Content-Type": HTML,
       "Cache-Control": "no-store",
-      ...(noindex ? { "X-Robots-Tag": "noindex, nofollow" } : {}),
+      ...(tag ? { "X-Robots-Tag": tag } : {}),
     },
-    body: shellPage(),
+    body: tag
+      ? buildPage({ head: `${SHELL_HEAD}\n<meta name="robots" content="${tag}">` })
+      : shellPage(),
   };
 }
 
@@ -537,8 +567,10 @@ async function route(pathname) {
 
   if (isPrivate(pathname)) return shellResponse({ noindex: true });
 
-  // Magazine reader: client-rendered (page-flip needs the browser)
-  if (/^\/read\/[^/]+(\/page\/\d+)?$/.test(pathname)) return shellResponse();
+  // Magazine reader: client-rendered (page-flip needs the browser). Search engines see an empty
+  // page here, so keep these out of the index; each story is indexed at /articles/<slug> instead.
+  // "follow" lets crawlers still follow links once they render the page.
+  if (/^\/read\/[^/]+(\/page\/\d+)?$/.test(pathname)) return shellResponse({ robots: "noindex, follow" });
 
   return notFoundPage();
 }

@@ -15,7 +15,9 @@ const EditorialLogin = lazy(() => import("./pages/EditorialLogin.jsx"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard.jsx"));
 const MediaPickerTest = lazy(() => import("./pages/MediaPickerTest.jsx"));
 const CloudFrontMediaTest = lazy(() => import("./pages/CloudFrontMediaTest.jsx"));
-
+ import AboutPage from "./pages/AboutPage.jsx";
+    import ContactsPage from "./pages/ContactsPage.jsx";
+    import PrivacyPage from "./pages/PrivacyPage.jsx";
 // Counts one page view per route change (private pages are skipped inside trackPageView)
 function RouteTracker() {
   const location = useLocation();
@@ -38,6 +40,9 @@ function App() {
       <Routes>
         {/* Public */}
         <Route path="/" element={<Home />} />
+         <Route path="/about" element={<AboutPage />} />
+        <Route path="/contact" element={<ContactsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/articles/:slug" element={<ArticlePage />} />
 
         {/* Magazine reader */}

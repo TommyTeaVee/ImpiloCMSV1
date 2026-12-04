@@ -21551,5 +21551,99 @@ padding: 0 12px 24px !important;
   }
 }
 
+/* About page inside the magazine (StaticPage embedded): magazine page design, readable body,
+   scrolls inside the page if the text is longer than the page. */
+.impilo-page.impilo-page-about .impilo-magazine-section-inner {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.impilo-magazine-about-body {
+  margin-top: 22px;
+  color: #2a2a2a;
+  font-size: clamp(0.85rem, 1.1vw, 1rem);
+  line-height: 1.7;
+}
+
+.impilo-magazine-about-body .uk-text-lead {
+  font-size: 1.15em;
+  color: #111;
+}
+
+.impilo-magazine-about-body h2 {
+  margin: 1.4em 0 0.5em;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.35em;
+  color: #111;
+}
+
+.impilo-magazine-about-body a {
+  color: #9a7511;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Contents entries are links now (they were buttons): keep the same look. */
+a.impilo-contents-link,
+a.impilo-contents-link:hover {
+  text-decoration: none;
+}
+
+/* "Read & share on the web" under the byline of a magazine article */
+.impilo-article-weblink {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--impilo-theme-accent, #9a7511) !important;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+}
+
+.impilo-article-weblink:hover {
+  color: var(--impilo-theme-accent-strong, #d4af37) !important;
+}
+
+/* =========================================================
+   ARTICLE TEXT SIZE IN THE MAGAZINE
+   Paragraphs were 0.64rem-0.7rem (about 10-11px) from several older rules. They now follow the
+   width of the page itself (container query units: 1cqw = 1% of the page width), with a readable
+   minimum on phones and a cap on big screens. Pages already scroll inside themselves, so longer
+   text simply scrolls within the page.
+   ========================================================= */
+.impilo-magazine-page-content {
+  container-type: inline-size;
+}
+
+.impilo-magazine-page-content .editorial-article.impilo-magazine-article-page .impilo-editorial-paragraph,
+.impilo-magazine-page-content .editorial-article.impilo-magazine-article-page .impilo-magazine-text,
+.impilo-magazine-page-content .editorial-article.impilo-magazine-article-page .impilo-magazine-callout p,
+.impilo-magazine-page-content .editorial-article.impilo-magazine-article-page li {
+  font-size: 15px !important;                          /* browsers without container units */
+  font-size: clamp(14px, 2.5cqw, 18px) !important;
+  line-height: 1.7 !important;
+}
+
+.impilo-magazine-page-content .editorial-article.impilo-magazine-article-page .impilo-magazine-quote p {
+  font-size: 17px !important;
+  font-size: clamp(16px, 3cqw, 22px) !important;
+  line-height: 1.5 !important;
+}
+
+.impilo-magazine-page-content .editorial-article.impilo-magazine-article-page .impilo-editorial-heading {
+  font-size: 20px !important;
+  font-size: clamp(18px, 3.6cqw, 28px) !important;
+  line-height: 1.2 !important;
+}
+
+.impilo-magazine-page-content .editorial-article.impilo-magazine-article-page figcaption,
+.impilo-magazine-page-content .editorial-article.impilo-magazine-article-page .impilo-magazine-references {
+  font-size: 12px !important;
+  font-size: clamp(12px, 1.9cqw, 14px) !important;
+}
+
 /* build marker */
-:root { --impilo-css-build: "2026-12-03T23:57"; }
+:root { --impilo-css-build: "2026-12-04T00:40"; }

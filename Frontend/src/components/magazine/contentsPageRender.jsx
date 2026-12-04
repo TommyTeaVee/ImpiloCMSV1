@@ -1,16 +1,26 @@
 import React from "react";
+import { useParams } from "react-router-dom";
 
 export default function ContentsPageRenderer({ page, issuePages = [], onJumpToPage }) {
-  // Extract custom JSON content if provided, or fallback to auto-generated list from issue pages
+  const params = useParams();
+  // The issue being read: from the address (/read/<slug>/...), or the issue on the home page.
+  const issueSlug = params.slug || "impilo-101";
+
   const customContent = page?.content || {};
   const heading = customContent.heading || "Table of Contents";
   const intro = customContent.intro || "Inside this issue...";
 
-  // Filter out system/cover/contents pages if you want a clean editorial index, 
-  // or map all pages that have a title or linked article.
+  // One line per story. Long articles are split into several book pages (articlePart 1, 2, 3 ...);
+  // only the first part is listed, otherwise a 5-part article appeared 5 times.
   const indexablePages = issuePages.filter(
-    (p) => p.type !== "COVER" && p.type !== "CONTENTS" && (p.title || p.article?.title)
+    (p) =>
+      p.type !== "COVER" &&
+      p.type !== "CONTENTS" &&
+      !(Number(p.articlePart) > 1) &&
+      (p.title || p.article?.title)
   );
+
+  const clean = (t = "") => String(t).replace(/^\s*#{1,6}\s+/, "").trim();
 
   return (
     <div className="impilo-contents-page">
@@ -21,25 +31,30 @@ export default function ContentsPageRenderer({ page, issuePages = [], onJumpToPa
 
       <ul className="impilo-contents-list">
         {indexablePages.map((item) => {
-          const title = item.article?.title || item.title || "Untitled Page";
+          const title = clean(item.article?.title || item.title) || "Untitled Page";
           const subtitle = item.article?.subtitle || "";
-          
+          const pageNumber = item.position; // 1-indexed
+
           return (
             <li key={item.id} className="impilo-contents-item">
-              <button 
-                type="button" 
+              {/* A real link (each story has an address: open in new tab, share, crawl),
+                  but a normal click just flips the book, as before. */}
+              <a
+                href={`/read/${issueSlug}/page/${pageNumber}`}
                 className="impilo-contents-link"
-                onClick={() => {
-                  // item.position is 1-indexed, flipTo expects 0-indexed page array index
-                  if (onJumpToPage && typeof item.position === "number") {
-                    onJumpToPage(item.position - 1);
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; // new tab / window
+                  e.preventDefault();
+                  if (onJumpToPage && typeof pageNumber === "number") {
+                    onJumpToPage(pageNumber - 1);
                   }
                 }}
               >
                 <span className="impilo-contents-item-title">{title}</span>
                 <span className="impilo-contents-dots" />
-                <span className="impilo-contents-page-num">{item.position}</span>
-              </button>
+                <span className="impilo-contents-page-num">{pageNumber}</span>
+              </a>
               {subtitle && <small className="impilo-contents-subtitle">{subtitle}</small>}
             </li>
           );

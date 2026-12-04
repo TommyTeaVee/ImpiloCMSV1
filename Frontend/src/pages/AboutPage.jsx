@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import StaticPage from "./StaticPage";
 
-export default function About() {
+export default function About({ embedded = false, title = "About Impilo Magazine" }) {
   return (
-    <StaticPage title="About Impilo Magazine">
+    <StaticPage title={title} embedded={embedded}>
       <p className="uk-text-lead">
         Impilo Magazine is a South African digital magazine covering fashion, lifestyle and
         culture. We publish bold stories that shape our generation.
