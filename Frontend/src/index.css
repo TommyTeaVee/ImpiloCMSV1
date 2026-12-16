@@ -21674,4 +21674,38 @@ a.impilo-contents-link:hover {
 .impilo-magazine-text.is-rich ol { margin: 0 0 0.85em 1.2em; padding: 0; }
 .impilo-magazine-text.is-rich a { color: var(--impilo-theme-accent, #a58216); text-decoration: underline; }
 
-:root { --impilo-css-build: "2026-12-16T21:30"; }
+
+/* =========================================================
+   GAME PAGES ON DESKTOP: a bigger game
+   The book shows two pages side by side, so a game got half a book page, and the title and
+   description took a good part of that. On computers the header is now compact, the game gets
+   the rest of the page, and "Play large" opens the game in a big window over the whole site.
+   ========================================================= */
+@media (min-width: 768px) {
+  .impilo-page.impilo-game-page .impilo-game-page-inner {
+    max-height: calc(100dvh - 190px) !important;
+    padding: 12px 14px !important;
+    gap: 8px !important;
+  }
+  .impilo-page.impilo-game-page .impilo-game-header h1 {
+    font-size: clamp(20px, 2.2vw, 30px) !important;
+  }
+  .impilo-page.impilo-game-page .impilo-game-description {
+    margin-top: 4px !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .impilo-page.impilo-game-page .impilo-game-stage {
+    min-height: 60% !important;
+  }
+}
+.impilo-game-footer { flex-wrap: wrap; }
+.impilo-game-footer > span { margin-right: auto; }
+.impilo-game-play-large { display: none; }
+@media (min-width: 768px) {
+  .impilo-game-play-large { display: inline-flex; }
+}
+
+:root { --impilo-css-build: "2026-12-16T21:40"; }

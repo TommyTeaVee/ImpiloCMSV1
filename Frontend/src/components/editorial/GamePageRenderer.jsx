@@ -29,6 +29,11 @@ function safeGameUrl(value) {
   }
 }
 
+const playerButtonStyle = {
+  padding: "8px 14px", minHeight: 40, borderRadius: 999, border: "1px solid rgba(255,255,255,.35)",
+  background: "rgba(0,0,0,.6)", color: "#fff", font: "600 14px/1 system-ui, sans-serif", cursor: "pointer",
+};
+
 export default function GamePageRenderer({ page }) {
   const frameRef = useRef(null);
   const pageRef = useRef(null);
@@ -76,6 +81,9 @@ export default function GamePageRenderer({ page }) {
   // On iPhones, where web pages cannot go truly fullscreen, the player still fills the screen.
   // ==================================================
   const [playerOpen, setPlayerOpen] = useState(false);
+  // "large": a big window over the whole site (desktop), no browser fullscreen needed.
+  // "fullscreen": the same player, put into the browser's fullscreen.
+  const [playerMode, setPlayerMode] = useState("fullscreen");
   const playerRef = useRef(null);
   const playerFrameRef = useRef(null);
 
@@ -93,12 +101,13 @@ export default function GamePageRenderer({ page }) {
     });
   }, [gameUrl, title]);
 
-  function openPlayer() {
+  function openPlayer(mode = "fullscreen") {
     // flushSync renders the player straight away, so requestFullscreen still runs inside the
     // tap / click (browsers only allow fullscreen as a direct response to the reader's action).
-    flushSync(() => setPlayerOpen(true));
+    flushSync(() => { setPlayerMode(mode); setPlayerOpen(true); });
     setIsFullscreen(true);
-    trackGameEvent("Fullscreen Entered", title);
+    trackGameEvent(mode === "large" ? "Large Player Opened" : "Fullscreen Entered", title);
+    if (mode === "large") return;
 
     const el = playerRef.current;
     const request = el?.requestFullscreen || el?.webkitRequestFullscreen;
@@ -145,7 +154,15 @@ export default function GamePageRenderer({ page }) {
 
   function toggleFullscreen() {
     if (playerOpen) closePlayer();
-    else openPlayer();
+    else openPlayer("fullscreen");
+  }
+
+  // from the large window: switch the same player into browser fullscreen (the game keeps running)
+  function largeToFullscreen() {
+    flushSync(() => setPlayerMode("fullscreen"));
+    const el = playerRef.current;
+    const request = el?.requestFullscreen || el?.webkitRequestFullscreen;
+    if (request) Promise.resolve(request.call(el)).catch(() => {});
   }
 
   const frameProps = {
@@ -163,24 +180,37 @@ export default function GamePageRenderer({ page }) {
           <div
             ref={playerRef}
             role="dialog"
-            aria-label={`${title}, fullscreen`}
+            aria-modal="true"
+            aria-label={playerMode === "large" ? title : `${title}, fullscreen`}
+            onClick={playerMode === "large" ? (e) => { if (e.target === e.currentTarget) closePlayer(); } : undefined}
             style={{
-              position: "fixed", inset: 0, zIndex: 2147483000, background: "#000",
-              display: "flex", flexDirection: "column", width: "100vw", height: "100dvh",
+              position: "fixed", inset: 0, zIndex: 2147483000,
+              background: playerMode === "large" ? "rgba(0,0,0,.86)" : "#000",
+              display: "flex", flexDirection: "column", width: "100vw", height: "100dvh", boxSizing: "border-box",
+              padding: playerMode === "large" ? "min(2.5dvh, 24px) min(2vw, 28px)" : 0,
             }}
           >
-            <iframe ref={playerFrameRef} {...frameProps} style={{ flex: "1 1 auto", width: "100%", height: "100%", border: 0, display: "block" }} />
-            <button
-              type="button"
-              onClick={closePlayer}
+            <iframe
+              ref={playerFrameRef}
+              {...frameProps}
+              style={{
+                flex: "1 1 auto", width: "100%", height: "100%", border: 0, display: "block", background: "#050505",
+                ...(playerMode === "large"
+                  ? { maxWidth: 1600, margin: "0 auto", borderRadius: 12, boxShadow: "0 30px 90px rgba(0,0,0,.6)" }
+                  : {}),
+              }}
+            />
+            <div
               style={{
                 position: "absolute", top: "max(10px, env(safe-area-inset-top))", right: "max(10px, env(safe-area-inset-right))",
-                zIndex: 1, padding: "8px 14px", minHeight: 40, borderRadius: 999, border: "1px solid rgba(255,255,255,.35)",
-                background: "rgba(0,0,0,.6)", color: "#fff", font: "600 14px/1 system-ui, sans-serif", cursor: "pointer",
+                zIndex: 1, display: "flex", gap: 8,
               }}
             >
-              ✕ Exit
-            </button>
+              {playerMode === "large" && (
+                <button type="button" onClick={largeToFullscreen} style={playerButtonStyle}>⛶ Fullscreen</button>
+              )}
+              <button type="button" onClick={closePlayer} style={playerButtonStyle}>✕ Exit</button>
+            </div>
           </div>,
           document.body
         )
@@ -240,7 +270,7 @@ export default function GamePageRenderer({ page }) {
           {gameUrl ? (
             playerOpen ? (
               <div className="impilo-game-unavailable">
-                <strong>Playing fullscreen</strong>
+                <strong>{playerMode === "large" ? "Playing in the large window" : "Playing fullscreen"}</strong>
               </div>
             ) : (
               <iframe
@@ -277,6 +307,16 @@ export default function GamePageRenderer({ page }) {
 
         <footer className="impilo-game-footer">
           <span>AN IMPILO INTERACTIVE EXPERIENCE</span>
+
+          {gameUrl && !playerOpen && (
+            <button
+              type="button"
+              className="impilo-game-fullscreen impilo-game-play-large"
+              onClick={() => openPlayer("large")}
+            >
+              ▶ Play large
+            </button>
+          )}
 
           {gameUrl && (
             <button
