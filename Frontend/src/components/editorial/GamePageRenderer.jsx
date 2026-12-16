@@ -9,6 +9,7 @@ import {
 
 
 import { trackGameEvent } from "../../services/Matomo";
+import { startGameHost } from "../../services/gameHost";
 
 function safeGameUrl(value) {
   if (!value || typeof value !== "string") return "";
@@ -76,6 +77,21 @@ export default function GamePageRenderer({ page }) {
   // ==================================================
   const [playerOpen, setPlayerOpen] = useState(false);
   const playerRef = useRef(null);
+  const playerFrameRef = useRef(null);
+
+  // Answer the game: reader identity, the Impilo leaderboard, saving scores (services/gameHost.js).
+  useEffect(() => {
+    if (!gameUrl) return undefined;
+    return startGameHost({
+      gameUrl,
+      getFrames: () => [frameRef.current, playerFrameRef.current],
+      onTrack: (event, payload) => {
+        if (event === "win" || event === "lose" || event === "start") {
+          trackGameEvent(`Game ${event}`, title, Number.isFinite(payload?.score) ? payload.score : undefined);
+        }
+      },
+    });
+  }, [gameUrl, title]);
 
   function openPlayer() {
     // flushSync renders the player straight away, so requestFullscreen still runs inside the
@@ -153,7 +169,7 @@ export default function GamePageRenderer({ page }) {
               display: "flex", flexDirection: "column", width: "100vw", height: "100dvh",
             }}
           >
-            <iframe {...frameProps} style={{ flex: "1 1 auto", width: "100%", height: "100%", border: 0, display: "block" }} />
+            <iframe ref={playerFrameRef} {...frameProps} style={{ flex: "1 1 auto", width: "100%", height: "100%", border: 0, display: "block" }} />
             <button
               type="button"
               onClick={closePlayer}

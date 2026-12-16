@@ -29,6 +29,7 @@ model User {
   achievements       ReaderAchievement[]
   readerEvents       ReaderEvent[]
   readingProgress    ReadingProgress[]
+  gameScores         GameScore[]
 }
 
 model MagazineIssue {
@@ -431,4 +432,26 @@ enum ReportStatus {
   REVIEWED
   RESOLVED
   DISMISSED
+}
+
+
+// One finished game run reported by an embedded Impilo game (games.impilomag.co.za/<game>/).
+model GameScore {
+  id         String   @id @default(uuid())
+  userId     String
+  game       String
+  runId      String
+  mode       String?
+  score      Int
+  xp         Int?
+  level      Int?
+  mistakes   Int?
+  durationMs Int?
+  completed  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, game, runId])
+  @@index([game, score])
+  @@index([game, createdAt])
 }
