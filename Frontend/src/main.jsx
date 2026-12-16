@@ -19,7 +19,9 @@ const app = (
   </React.StrictMode>
 );
 
-if (el.firstElementChild) {
+// Pages the server renders only as a readable summary (the magazine reader) are rebuilt in the
+// browser instead of hydrated: createRoot replaces the summary with the real flipbook.
+if (el.firstElementChild && !el.hasAttribute("data-client-only")) {
   hydrateRoot(el, app);
 } else {
   createRoot(el).render(app);

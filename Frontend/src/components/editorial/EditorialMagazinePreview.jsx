@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import {
   EDITORIAL_TEMPLATES,
   EDITORIAL_THEMES,
-} from "./editorialTemplates.js";
+} from "../../lib/editorialDesign.js";
 
 function plainText(value) {
   return String(value || "")

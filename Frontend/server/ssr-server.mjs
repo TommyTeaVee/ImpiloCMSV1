@@ -438,6 +438,86 @@ function notFoundPage() {
   };
 }
 
+/* Magazine issue (/read/<slug> and /read/<slug>/page/<n>) */
+async function readerPage(slug) {
+  const key = `page:/read/${slug}`;
+  const cached = cacheGet(key);
+  if (cached) return cached;
+
+  let magazine;
+  try {
+    const { status, data } = await apiGet(`/magazines/public/${encodeURIComponent(slug)}/pages`);
+    if (status === 404) return notFoundPage();
+    magazine = data?.magazine;
+  } catch (err) {
+    console.error("[ssr] reader page", slug, err.message);
+    return shellResponse(); // API down: plain app, still indexable
+  }
+  if (!magazine) return notFoundPage();
+
+  const pages = Array.isArray(magazine.pages) ? magazine.pages : [];
+  const issueLabel = [magazine.volume && `Volume ${magazine.volume}`, magazine.issueNumber && `Issue ${magazine.issueNumber}`]
+    .filter(Boolean).join(" · ");
+  const items = [];
+  for (const p of pages) {
+    const c = p.content && typeof p.content === "object" ? p.content : {};
+    if (p.article?.slug) {
+      items.push({
+        title: p.article.title || p.title || "Story",
+        text: p.article.excerpt || "",
+        href: `/articles/${p.article.slug}`,
+        kind: "Story",
+      });
+    } else if (p.type === "GAME" || c.game) {
+      const g = c.game || {};
+      items.push({ title: g.title || p.title || "Game", text: g.description || c.description || "", kind: "Play" });
+    } else if (p.title && !["COVER", "CONTENTS", "HIGHLIGHTS"].includes(p.type)) {
+      items.push({ title: p.title, text: typeof c.description === "string" ? c.description : "", kind: "" });
+    }
+  }
+  const games = items.filter((i) => i.kind === "Play").map((i) => i.title);
+  const stories = items.filter((i) => i.kind === "Story").map((i) => i.title);
+  const desc = [
+    `${magazine.title}${issueLabel ? ` (${issueLabel})` : ""} from Impilo Magazine.`,
+    stories.length ? `Inside: ${stories.slice(0, 4).join(", ")}.` : "",
+    games.length ? `Play: ${games.slice(0, 3).join(", ")}.` : "",
+  ].filter(Boolean).join(" ").slice(0, 300);
+
+  const html = `<main class="uk-container uk-container-small uk-margin-top impilo-reader-summary">
+<p class="uk-text-meta">IMPILO MAGAZINE${issueLabel ? ` · ${esc(issueLabel)}` : ""}</p>
+<h1>${esc(magazine.title)}</h1>
+${magazine.coverUrl ? `<img src="${esc(magazine.coverUrl)}" alt="${esc(magazine.title)} cover" style="max-width:100%;height:auto" loading="eager">` : ""}
+<h2>In this issue</h2>
+<ol>${items.map((i) => `<li>${i.kind ? `<strong>${esc(i.kind)}:</strong> ` : ""}${i.href ? `<a href="${esc(i.href)}">${esc(i.title)}</a>` : esc(i.title)}${i.text ? `<p>${esc(i.text)}</p>` : ""}</li>`).join("")}</ol>
+<p><a href="/">More from Impilo Magazine</a></p>
+</main>`;
+
+  const result = {
+    status: 200,
+    headers: { "Content-Type": HTML, "Cache-Control": PUBLIC_CACHE },
+    body: buildPage({
+      head: headFor({
+        title: `${magazine.title} | ${SITE_NAME}`,
+        desc,
+        canonicalPath: `/read/${magazine.slug || slug}`,
+        image: magazine.coverUrl || "",
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "PublicationIssue",
+          name: magazine.title,
+          ...(magazine.issueNumber ? { issueNumber: String(magazine.issueNumber) } : {}),
+          url: `${SITE}/read/${magazine.slug || slug}`,
+          ...(magazine.coverUrl ? { image: magazine.coverUrl } : {}),
+          isPartOf: { "@type": "Periodical", name: SITE_NAME, publisher: PUBLISHER },
+        },
+      }),
+      html,
+    }).replace('<div id="root">', '<div id="root" data-client-only="true">'),
+  };
+  cacheSet(key, result);
+  return result;
+}
+
 function shellResponse({ status = 200, noindex = false, robots = "" } = {}) {
   const tag = robots || (noindex ? "noindex, nofollow" : "");
   return {
@@ -459,6 +539,11 @@ async function sitemap() {
 
   const { data } = await apiGet("/articles");
   const articles = listArticles(data);
+  let issues = [];
+  try {
+    const mags = await apiGet("/magazines");
+    issues = (mags.data?.magazines || []).filter((m) => m?.slug);
+  } catch { /* sitemap still works without the issues */ }
 
   const urls = [
     `<url><loc>${esc(SITE)}</loc></url>`,
@@ -471,6 +556,9 @@ async function sitemap() {
           last ? `<lastmod>${new Date(last).toISOString()}</lastmod>` : ""
         }</url>`;
       }),
+    ...issues.map((m) => `<url><loc>${esc(`${SITE}/read/${m.slug}`)}</loc>${
+      m.updatedAt || m.publishedAt ? `<lastmod>${new Date(m.updatedAt || m.publishedAt).toISOString()}</lastmod>` : ""
+    }</url>`),
   ];
 
   const result = {
@@ -570,7 +658,12 @@ async function route(pathname) {
   // Magazine reader: client-rendered (page-flip needs the browser). Search engines see an empty
   // page here, so keep these out of the index; each story is indexed at /articles/<slug> instead.
   // "follow" lets crawlers still follow links once they render the page.
-  if (/^\/read\/[^/]+(\/page\/\d+)?$/.test(pathname)) return shellResponse({ robots: "noindex, follow" });
+  // Magazine reader: the flipbook itself is drawn in the browser, but every reader address is sent
+  // with the issue's real contents (cover, stories with links, games with their descriptions) so
+  // search engines and AdSense see a proper page. It used to be an empty page marked noindex, which
+  // AdSense reported on every game page.
+  const reader = pathname.match(/^\/read\/([A-Za-z0-9_-]+)(\/page\/\d+)?$/);
+  if (reader) return readerPage(reader[1]);
 
   return notFoundPage();
 }

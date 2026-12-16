@@ -21646,4 +21646,32 @@ a.impilo-contents-link:hover {
 }
 
 /* build marker */
-:root { --impilo-css-build: "2026-12-04T00:40"; }
+/* ===== styles/25-public-article-theme.css ===== */
+/* Public article page (/articles/<slug>): the article's own theme colours, so it matches the
+   editor preview and the magazine. Colours come from --impilo-theme-* set on the <article>. */
+.impilo-public-article.is-themed h1 {
+  color: var(--impilo-theme-ink);
+  padding-bottom: 0.35em;
+  border-bottom: 3px solid var(--impilo-theme-accent-strong);
+}
+.impilo-public-article.is-themed .uk-text-lead { color: var(--impilo-theme-muted); }
+.impilo-public-article.is-themed h2,
+.impilo-public-article.is-themed h3,
+.impilo-public-article.is-themed h4 { color: var(--impilo-theme-accent); }
+.impilo-public-article.is-themed blockquote {
+  border-left: 4px solid var(--impilo-theme-accent-strong);
+  background: var(--impilo-theme-soft);
+  color: var(--impilo-theme-ink);
+  padding: 0.8em 1.1em;
+}
+.impilo-public-article.is-themed a { color: var(--impilo-theme-accent); }
+.impilo-public-article.is-themed a:hover { color: var(--impilo-theme-accent-strong); }
+
+/* Formatted text blocks in the magazine: a block can hold several paragraphs and lists. */
+.impilo-magazine-text.is-rich > p { margin: 0 0 0.85em; }
+.impilo-magazine-text.is-rich > p:last-child { margin-bottom: 0; }
+.impilo-magazine-text.is-rich ul,
+.impilo-magazine-text.is-rich ol { margin: 0 0 0.85em 1.2em; padding: 0; }
+.impilo-magazine-text.is-rich a { color: var(--impilo-theme-accent, #a58216); text-decoration: underline; }
+
+:root { --impilo-css-build: "2026-12-16T21:30"; }

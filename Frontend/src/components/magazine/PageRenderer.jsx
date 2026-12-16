@@ -1,6 +1,15 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { cleanTitle } from "../../lib/articleBlocks";
+import { readEditorialSettings, makeThemeStyle } from "../../lib/editorialDesign";
+import RichTextRenderer from "../editorial/RichTextRenderer";
+
+// The block's formatted text (bold, italics, links, lists, paragraphs) when the editor saved it.
+const richOf = (block) => (block?.content?.richText?.type === "doc" ? block.content.richText : null);
+const columnsStyle = (block) => {
+  const n = Math.max(1, Math.min(3, Number(block?.content?.editorialLayout?.columns) || 1));
+  return n > 1 ? { columnCount: n, columnGap: "1.5em" } : undefined;
+};
 import GamePageRenderer from "../editorial/GamePageRenderer";
 import About from "../../pages/AboutPage";
 
@@ -8,117 +17,6 @@ import About from "../../pages/AboutPage";
 
 const DEV_COVER =
   "https://pub-3b74daf955444cf484ba5da4777ce1ec.r2.dev/assets/mag_cover/flow.png?auto=compress&cs=tinysrgb&dpr=1&w=1500";
-
-const EDITORIAL_THEMES = {
-  NEUTRAL: {
-    name: "Neutral",
-    accent: "#a58216",
-    accentStrong: "#d4af37",
-    soft: "#f1eee8",
-    paper: "#fffdf9",
-    ink: "#161616",
-    muted: "#666666",
-    header: "#f7f3ee",
-    headerInk: "#151515",
-  },
-  SIGNATURE_GOLD: {
-    name: "Signature Gold",
-    accent: "#9a7511",
-    accentStrong: "#d4af37",
-    soft: "#f3e8bf",
-    paper: "#fffdf8",
-    ink: "#17130b",
-    muted: "#6f654e",
-    header: "#f4ecd4",
-    headerInk: "#16130c",
-  },
-  NOIR: {
-    name: "Noir",
-    accent: "#242424",
-    accentStrong: "#111111",
-    soft: "#e9e9e9",
-    paper: "#ffffff",
-    ink: "#111111",
-    muted: "#646464",
-    header: "#151515",
-    headerInk: "#ffffff",
-  },
-  RED_WINE: {
-    name: "Red Wine",
-    accent: "#7a0c0c",
-    accentStrong: "#4e0707",
-    soft: "#efdddd",
-    paper: "#fffafa",
-    ink: "#1c1111",
-    muted: "#765e5e",
-    header: "#7a0c0c",
-    headerInk: "#ffffff",
-  },
-  DARK_BLUE: {
-    name: "Dark Blue",
-    accent: "#0b2a55",
-    accentStrong: "#021027",
-    soft: "#e2ecf6",
-    paper: "#fbfdff",
-    ink: "#0e1721",
-    muted: "#617080",
-    header: "#0b2a55",
-    headerInk: "#ffffff",
-  },
-  EMERALD: {
-    name: "Emerald",
-    accent: "#008c5b",
-    accentStrong: "#062e2a",
-    soft: "#dcefe7",
-    paper: "#fbfffd",
-    ink: "#102019",
-    muted: "#60786e",
-    header: "#062e2a",
-    headerInk: "#ffffff",
-  },
-  PURPLE: {
-    name: "Purple Silk",
-    accent: "#6f3697",
-    accentStrong: "#341147",
-    soft: "#eadcf0",
-    paper: "#fffaff",
-    ink: "#1b1020",
-    muted: "#6f5f75",
-    header: "#341147",
-    headerInk: "#ffffff",
-  },
-  LIME: {
-    name: "Lime",
-    accent: "#697d16",
-    accentStrong: "#b8d232",
-    soft: "#e9f1bd",
-    paper: "#fefff7",
-    ink: "#172006",
-    muted: "#687348",
-    header: "#283001",
-    headerInk: "#ffffff",
-  },
-  SILVER: {
-    name: "Silver",
-    accent: "#667078",
-    accentStrong: "#34383d",
-    soft: "#e4e7e9",
-    paper: "#ffffff",
-    ink: "#1a1d20",
-    muted: "#646b71",
-    header: "#34383d",
-    headerInk: "#ffffff",
-  },
-};
-
-const EDITORIAL_TEMPLATES = {
-  EDITORIAL_FEATURE: { name: "Editorial Feature", eyebrow: "IMPILO EDITORIAL", ribbon: "FEATURE" },
-  PROFILE: { name: "Profile / Model", eyebrow: "PROFILE / EDITORIAL", ribbon: "THE PROFILE" },
-  BRAND_POWER: { name: "Brand Power", eyebrow: "EDITORIAL · BRAND POWER", ribbon: "BRAND POWER" },
-  EDUCATIONAL: { name: "Educational / Essay", eyebrow: "IMPILO INSIGHT", ribbon: "INSIGHT" },
-  MEDIA_FEATURE: { name: "Media Feature", eyebrow: "IMPILO MEDIA", ribbon: "WATCH · LISTEN · READ" },
-  PORTFOLIO: { name: "Visual Portfolio", eyebrow: "VISUAL PORTFOLIO", ribbon: "PORTFOLIO" },
-};
 
 function getText(block) {
   const content = block?.content;
@@ -157,39 +55,8 @@ function safeClassPart(value) {
     .replace(/^-+|-+$/g, "");
 }
 
-function getEditorialSettings(blocks = []) {
-  const metadataBlock = blocks.find((block) => {
-    const metadata = block?.content?.editorialLayout;
-    return metadata && (metadata.template || metadata.theme);
-  });
-  const metadata = metadataBlock?.content?.editorialLayout || null;
-  const templateId = EDITORIAL_TEMPLATES[metadata?.template]
-    ? metadata.template
-    : "EDITORIAL_FEATURE";
-  const themeId = EDITORIAL_THEMES[metadata?.theme]
-    ? metadata.theme
-    : "NEUTRAL";
-  return {
-    hasMetadata: Boolean(metadata),
-    templateId,
-    themeId,
-    template: EDITORIAL_TEMPLATES[templateId],
-    theme: EDITORIAL_THEMES[themeId],
-  };
-}
-
-function makeThemeStyle(theme) {
-  return {
-    "--impilo-theme-accent": theme.accent,
-    "--impilo-theme-accent-strong": theme.accentStrong,
-    "--impilo-theme-soft": theme.soft,
-    "--impilo-theme-paper": theme.paper,
-    "--impilo-theme-ink": theme.ink,
-    "--impilo-theme-muted": theme.muted,
-    "--impilo-theme-header": theme.header,
-    "--impilo-theme-header-ink": theme.headerInk,
-  };
-}
+// Layout + theme of the article on this page: the shared rules in lib/editorialDesign.js.
+const getEditorialSettings = (blocks = []) => readEditorialSettings(blocks);
 
 function ReferenceSection({ blocks }) {
   const notes = blocks.filter(isFootnoteBlock);
@@ -387,16 +254,24 @@ export default function PageRenderer({ page }) {
               {...roleProps}
             >
               <span className="impilo-magazine-callout-kicker">IMPILO INSIGHT</span>
-              <p>{text}</p>
+              {richOf(block) ? <RichTextRenderer richText={richOf(block)} /> : <p>{text}</p>}
             </aside>
           );
         }
+        const paragraphClass = `impilo-editorial-paragraph impilo-magazine-text${roleClass}${role === "dropcap" ? " impilo-editorial-dropcap" : ""}`;
+        if (richOf(block)) {
+          return (
+            <div key={key} {...roleProps}>
+              <RichTextRenderer
+                richText={richOf(block)}
+                className={`${paragraphClass} is-rich`}
+                style={columnsStyle(block)}
+              />
+            </div>
+          );
+        }
         return (
-          <p
-            key={key}
-            className={`impilo-editorial-paragraph impilo-magazine-text${roleClass}${role === "dropcap" ? " impilo-editorial-dropcap" : ""}`}
-            {...roleProps}
-          >
+          <p key={key} className={paragraphClass} {...roleProps}>
             {text}
           </p>
         );
@@ -427,7 +302,7 @@ export default function PageRenderer({ page }) {
           >
             <span className="impilo-magazine-quote-mark" aria-hidden="true">“</span>
             <span className="impilo-magazine-quote-kicker">IMPILO PERSPECTIVE</span>
-            <p>{text}</p>
+            {richOf(block) ? <RichTextRenderer richText={richOf(block)} /> : <p>{text}</p>}
             <span className="impilo-magazine-quote-ornament" aria-hidden="true" />
           </blockquote>
         );

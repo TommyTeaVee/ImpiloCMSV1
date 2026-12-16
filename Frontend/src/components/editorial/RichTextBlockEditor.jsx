@@ -1,10 +1,9 @@
 import React, { useEffect } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Underline from "@tiptap/extension-underline";
-import Link from "@tiptap/extension-link";
 import TextAlign from "@tiptap/extension-text-align";
 import { legacyTextToRichText, textFromRichText } from "./RichTextRenderer";
+import { cleanPastedHtml } from "../../lib/articleImport";
 
 
 export default function RichTextBlockEditor({
@@ -32,13 +31,27 @@ export default function RichTextBlockEditor({
   const editor = useEditor({
     editable: !disabled,
     extensions: [
-      StarterKit.configure({ heading: { levels: [2, 3, 4] } }),
-      Underline,
-      Link.configure({ openOnClick: false, autolink: true, linkOnPaste: true }),
+      // TipTap v3's StarterKit already contains Link and Underline: adding them again loaded them
+      // twice. Its "trailing node" adds an empty paragraph by itself, which changed the text
+      // without anyone typing (part of the stuck "unsaved" state), so it is off.
+      StarterKit.configure({
+        heading: { levels: [2, 3, 4] },
+        link: { openOnClick: false, autolink: true, linkOnPaste: true },
+        trailingNode: false,
+      }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
     ],
     content: initialDocument,
     editorProps: {
+      // Pasting from Word or Google Docs: keep bold, italics, links, lists and headings, drop
+      // their clutter (and Google's habit of wrapping everything in bold).
+      transformPastedHTML: (html) => {
+        try {
+          return cleanPastedHtml(html).replace(/<(\/?)h1>/g, "<$1h2>");
+        } catch {
+          return html;
+        }
+      },
       attributes: {
         class: `impilo-richtext-surface ${blockType === "HEADING" ? "is-heading-block" : ""}`,
         spellcheck: "true",

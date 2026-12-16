@@ -11,6 +11,9 @@ import {
   isHeaderRole,
   sortedBlocks,
 } from "../lib/articleBlocks";
+import { sanitizeHtml } from "../lib/safeHtml";
+import RichTextRenderer from "../components/editorial/RichTextRenderer";
+import { readEditorialSettings, makeThemeStyle } from "../lib/editorialDesign";
 
 const unwrap = (j) => j?.article ?? j?.data ?? j;
 
@@ -22,7 +25,8 @@ const formatDate = (d) =>
 function Text({ text, className }) {
   if (!text || !text.trim()) return null;
   if (text.trim().startsWith("<")) {
-    return <div className={className} dangerouslySetInnerHTML={{ __html: text }} />;
+    // cleaned first: nothing in an article can run code in a reader's browser
+    return <div className={className} dangerouslySetInnerHTML={{ __html: sanitizeHtml(text) }} />;
   }
   return text
     .split(/\n+/)
@@ -44,6 +48,13 @@ function Media({ media, children }) {
   );
 }
 
+// Text with its formatting (bold, italics, links, lists) when the editor saved it, else plain text.
+function BodyText({ block, className }) {
+  const rich = blockContent(block).richText;
+  if (rich?.type === "doc") return <RichTextRenderer richText={rich} className={className} />;
+  return <Text text={blockText(block)} className={className} />;
+}
+
 // Every block type the magazine reader shows is shown here too.
 function Block({ block }) {
   const content = blockContent(block);
@@ -58,11 +69,11 @@ function Block({ block }) {
       if (role === "callout") {
         return (
           <aside className="uk-card uk-card-default uk-card-body uk-margin">
-            <Text text={blockText(block)} />
+            <BodyText block={block} />
           </aside>
         );
       }
-      return <Text text={blockText(block)} />;
+      return <BodyText block={block} />;
 
     case "HEADING":
     case "SUBHEADING": {
@@ -73,7 +84,7 @@ function Block({ block }) {
     case "QUOTE":
       return (
         <blockquote>
-          <Text text={blockText(block)} />
+          <BodyText block={block} />
           {content.author && <footer>{content.author}</footer>}
         </blockquote>
       );
@@ -163,9 +174,15 @@ export default function ArticlePage() {
   const blocks = sortedBlocks(article);
   const footnotes = blocks.filter((b) => blockRole(b) === "footnote");
   const author = article.author?.displayName ?? article.author?.username;
+  // the same theme the article has in the editor and the magazine
+  const design = readEditorialSettings(blocks);
 
   return (
-    <article className="uk-container uk-container-small uk-margin-top">
+    <article
+      className={`uk-container uk-container-small uk-margin-top impilo-public-article${design.hasMetadata ? " is-themed" : ""}`}
+      style={design.hasMetadata ? makeThemeStyle(design.theme) : undefined}
+      data-theme={design.themeId}
+    >
       <h1>{headline.title}</h1>
       {headline.subtitle && <p className="uk-text-lead">{headline.subtitle}</p>}
       <p className="uk-text-meta">

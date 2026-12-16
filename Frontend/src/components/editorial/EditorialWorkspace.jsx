@@ -15,161 +15,18 @@ import MediaPicker from "./MediaPicker.jsx";
 import EditorialArticlePreview from "./EditorialArticlePreview.jsx";
 import RichTextBlockEditor from "../../components/editorial/RichTextBlockEditor.jsx";
 import LayoutBuilder from "../../components/editorial/LayoutBuilder.jsx";
+import ImportArticleDialog from "./ImportArticleDialog.jsx";
+import {
+  EDITORIAL_TEMPLATES,
+  EDITORIAL_THEMES,
+  EDITORIAL_BLUEPRINTS,
+  readEditorialSettings,
+  stampEditorialSettings
+} from "../../lib/editorialDesign";
 
 
-/* ============================================================
-   IMPILO EDITORIAL DESIGN SYSTEM
-   Self-contained in this workspace so this update does not
-   require changes to the API, Prisma schema, public reader,
-   Home.jsx, or existing article routes.
-   ============================================================ */
-
-const EDITORIAL_TEMPLATES = {
-  EDITORIAL_FEATURE: {
-    id: "EDITORIAL_FEATURE",
-    name: "Editorial Feature",
-    shortName: "Feature",
-    description: "Hero-led feature with editorial columns and a pull quote.",
-    eyebrow: "IMPILO EDITORIAL"
-  },
-  PROFILE: {
-    id: "PROFILE",
-    name: "Profile / Model",
-    shortName: "Profile",
-    description: "Portrait-led profile with biography columns and quote treatment.",
-    eyebrow: "PROFILE / EDITORIAL"
-  },
-  BRAND_POWER: {
-    id: "BRAND_POWER",
-    name: "Brand Power",
-    shortName: "Brand",
-    description: "Thought-leadership layout with insight panels and media.",
-    eyebrow: "BRAND POWER"
-  },
-  EDUCATIONAL: {
-    id: "EDUCATIONAL",
-    name: "Educational / Essay",
-    shortName: "Insight",
-    description: "Structured essay with sections, columns and key ideas.",
-    eyebrow: "IMPILO INSIGHT"
-  },
-  MEDIA_FEATURE: {
-    id: "MEDIA_FEATURE",
-    name: "Media Feature",
-    shortName: "Media",
-    description: "Mixed-media story built around video, image and editorial text.",
-    eyebrow: "IMPILO MEDIA"
-  },
-  PORTFOLIO: {
-    id: "PORTFOLIO",
-    name: "Visual Portfolio",
-    shortName: "Portfolio",
-    description: "Image-forward composition for models, photographers and visual work.",
-    eyebrow: "VISUAL PORTFOLIO"
-  }
-};
-
-const EDITORIAL_THEMES = {
-  NEUTRAL: {
-    id: "NEUTRAL",
-    name: "Neutral",
-    description: "White editorial page with restrained gold accents.",
-    accent: "#a58216",
-    accentStrong: "#d4af37",
-    surface: "#f7f3ee",
-    soft: "#f1eee8",
-    ink: "#161616",
-    muted: "#666666"
-  },
-  SIGNATURE_GOLD: {
-    id: "SIGNATURE_GOLD",
-    name: "Signature Gold",
-    description: "IMPILO's core luxury finish.",
-    accent: "#a58216",
-    accentStrong: "#d4af37",
-    surface: "#f8f2df",
-    soft: "#efe4bd",
-    ink: "#17130b",
-    muted: "#675d44"
-  },
-  NOIR: {
-    id: "NOIR",
-    name: "Noir",
-    description: "Black editorial accents while keeping the page white.",
-    accent: "#222222",
-    accentStrong: "#111111",
-    surface: "#f3f3f3",
-    soft: "#e9e9e9",
-    ink: "#0d0d0d",
-    muted: "#5f5f5f"
-  },
-  RED_WINE: {
-    id: "RED_WINE",
-    name: "Red Wine",
-    description: "Dramatic editorial accent for culture and showbiz.",
-    accent: "#7a0c0c",
-    accentStrong: "#4e0707",
-    surface: "#f8eded",
-    soft: "#efdbdb",
-    ink: "#1d1111",
-    muted: "#6d5858"
-  },
-  DARK_BLUE: {
-    id: "DARK_BLUE",
-    name: "Dark Blue",
-    description: "Cinema, technology and serious feature storytelling.",
-    accent: "#0b2a55",
-    accentStrong: "#020b1a",
-    surface: "#eef4fa",
-    soft: "#dfeaf5",
-    ink: "#0f1720",
-    muted: "#5c6875"
-  },
-  EMERALD: {
-    id: "EMERALD",
-    name: "Emerald",
-    description: "Growth, heritage and premium natural themes.",
-    accent: "#008c5b",
-    accentStrong: "#062e2a",
-    surface: "#edf8f3",
-    soft: "#d8eee5",
-    ink: "#0d2019",
-    muted: "#5b7268"
-  },
-  PURPLE: {
-    id: "PURPLE",
-    name: "Purple Silk",
-    description: "Creative identity and fashion-forward editorial work.",
-    accent: "#6f3697",
-    accentStrong: "#341147",
-    surface: "#f5eff8",
-    soft: "#eadcf0",
-    ink: "#1b1020",
-    muted: "#6b5c70"
-  },
-  LIME: {
-    id: "LIME",
-    name: "Lime",
-    description: "Youth culture, innovation and energetic features.",
-    accent: "#6f821b",
-    accentStrong: "#b8d232",
-    surface: "#f4f8df",
-    soft: "#e9f1bd",
-    ink: "#182007",
-    muted: "#657044"
-  },
-  SILVER: {
-    id: "SILVER",
-    name: "Silver",
-    description: "Industrial luxe with a cool editorial finish.",
-    accent: "#67707a",
-    accentStrong: "#34383d",
-    surface: "#f1f2f3",
-    soft: "#e3e5e7",
-    ink: "#191b1e",
-    muted: "#61676d"
-  }
-};
+/* Themes, layouts and their block blueprints: the ONE shared list in lib/editorialDesign.js,
+   also used by the preview, the magazine pages and game pages, so they always agree. */
 
 const BLOCK_TYPE_OPTIONS = [
   { value: "TEXT", label: "Paragraph" },
@@ -195,87 +52,6 @@ function isFootnoteBlock(block) {
       block?.content?.footnote === true)
   );
 }
-
-const EDITORIAL_BLUEPRINTS = {
-  EDITORIAL_FEATURE: [
-    ["TEXT", "eyebrow", "IMPILO EDITORIAL"],
-    ["HEADING", "title", ""],
-    ["TEXT", "deck", ""],
-    ["IMAGE", "hero", ""],
-    ["TEXT", "body-left", ""],
-    ["TEXT", "body-right", ""],
-    ["QUOTE", "pull-quote", ""],
-    ["HEADING", "section-heading", "The Story Continues"],
-    ["TEXT", "body-left", ""],
-    ["TEXT", "body-right", ""],
-    ["IMAGE", "inline-image", ""]
-  ],
-  PROFILE: [
-    ["TEXT", "eyebrow", "PROFILE / EDITORIAL"],
-    ["HEADING", "title", ""],
-    ["TEXT", "deck", ""],
-    ["IMAGE", "portrait-hero", ""],
-    ["QUOTE", "signature-quote", ""],
-    ["HEADING", "section-heading", "Editorial Biography"],
-    ["TEXT", "body-left", ""],
-    ["TEXT", "body-right", ""],
-    ["HEADING", "section-heading", "Career & Direction"],
-    ["TEXT", "body-left", ""],
-    ["TEXT", "body-right", ""],
-    ["IMAGE", "portrait-small", ""]
-  ],
-  BRAND_POWER: [
-    ["TEXT", "eyebrow", "BRAND POWER"],
-    ["HEADING", "title", ""],
-    ["TEXT", "deck", ""],
-    ["TEXT", "body-full", ""],
-    ["VIDEO", "hero-video", ""],
-    ["HEADING", "section-heading", "Value Is Framed"],
-    ["TEXT", "body-left", ""],
-    ["TEXT", "body-right", ""],
-    ["QUOTE", "pull-quote", ""],
-    ["TEXT", "body-full", ""],
-    ["HEADING", "insight-heading", "Perspective as Competitive Edge"],
-    ["TEXT", "callout", ""]
-  ],
-  EDUCATIONAL: [
-    ["TEXT", "eyebrow", "IMPILO INSIGHT"],
-    ["HEADING", "title", ""],
-    ["TEXT", "deck", ""],
-    ["IMAGE", "hero", ""],
-    ["TEXT", "dropcap", ""],
-    ["HEADING", "section-heading", ""],
-    ["TEXT", "body-left", ""],
-    ["TEXT", "body-right", ""],
-    ["QUOTE", "pull-quote", ""],
-    ["HEADING", "section-heading", "Key Considerations"],
-    ["TEXT", "callout", ""],
-    ["TEXT", "body-full", ""]
-  ],
-  MEDIA_FEATURE: [
-    ["TEXT", "eyebrow", "IMPILO MEDIA"],
-    ["HEADING", "title", ""],
-    ["TEXT", "deck", ""],
-    ["VIDEO", "hero-video", ""],
-    ["TEXT", "body-full", ""],
-    ["IMAGE", "split-image", ""],
-    ["TEXT", "body-right", ""],
-    ["QUOTE", "pull-quote", ""],
-    ["TEXT", "body-full", ""]
-  ],
-  PORTFOLIO: [
-    ["TEXT", "eyebrow", "VISUAL PORTFOLIO"],
-    ["HEADING", "title", ""],
-    ["TEXT", "deck", ""],
-    ["IMAGE", "gallery-1", ""],
-    ["IMAGE", "gallery-2", ""],
-    ["IMAGE", "gallery-3", ""],
-    ["IMAGE", "gallery-4", ""],
-    ["QUOTE", "gallery-quote", ""],
-    ["IMAGE", "gallery-5", ""],
-    ["IMAGE", "gallery-6", ""]
-  ]
-};
 
 function makeEditorialBlock(type, role, text = "", extra = {}) {
   return {
@@ -392,315 +168,8 @@ function applyTemplateToBlocks(blockList, templateId, themeId) {
 }
 
 function detectEditorialMetadata(blockList = []) {
-  for (const item of blockList) {
-    const metadata = item?.content?.editorialLayout;
-    if (metadata?.template || metadata?.theme) {
-      return {
-        templateId:
-          EDITORIAL_TEMPLATES[metadata.template]
-            ? metadata.template
-            : "EDITORIAL_FEATURE",
-        themeId:
-          EDITORIAL_THEMES[metadata.theme]
-            ? metadata.theme
-            : "NEUTRAL"
-      };
-    }
-  }
-
-  return {
-    templateId: "EDITORIAL_FEATURE",
-    themeId: "NEUTRAL"
-  };
-}
-
-function splitArticleParagraphs(value) {
-  return String(value || "")
-    .replace(/\r\n/g, "\n")
-    .replace(/\r/g, "\n")
-    .split(/\n\s*\n/)
-    .map((part) => part.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
-}
-
-function makeFeederBlock(type, text = "") {
-  return {
-    clientId: crypto.randomUUID(),
-    type,
-    content: { text },
-    mediaId: null
-  };
-}
-
-function ArticleFeeder({ onApply, onCancel }) {
-  const [rawText, setRawText] = useState("");
-  const [layout, setLayout] = useState("EDITORIAL");
-  const [feederError, setFeederError] = useState("");
-
-  const paragraphs = useMemo(
-    () => splitArticleParagraphs(rawText),
-    [rawText]
-  );
-
-  function generateArticle() {
-    if (!paragraphs.length) {
-      setFeederError("Paste your article text first.");
-      return;
-    }
-
-    let generatedBlocks = [];
-
-    if (layout === "EDITORIAL") {
-      generatedBlocks = paragraphs.map((text) =>
-        makeFeederBlock("TEXT", text)
-      );
-    }
-
-    if (layout === "MAGAZINE") {
-      generatedBlocks = [
-        makeFeederBlock("HEADING", paragraphs[0]),
-        ...paragraphs.slice(1).map((text) =>
-          makeFeederBlock("TEXT", text)
-        )
-      ];
-    }
-
-    if (layout === "FEATURE") {
-      generatedBlocks = [
-        makeFeederBlock("HEADING", paragraphs[0]),
-        ...paragraphs.slice(1).flatMap((text, index) => {
-          if (index > 0 && index % 3 === 0) {
-            return [
-              makeFeederBlock("QUOTE", ""),
-              makeFeederBlock("TEXT", text)
-            ];
-          }
-          return [makeFeederBlock("TEXT", text)];
-        })
-      ];
-    }
-
-    setFeederError("");
-    onApply(generatedBlocks);
-  }
-
-  return (
-    <div
-      className="impilo-feeder-overlay"
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 9999,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "32px",
-        background: "rgba(0, 0, 0, 0.78)"
-      }}
-    >
-      <section
-        className="impilo-article-feeder"
-        style={{
-          width: "min(900px, 100%)",
-          maxHeight: "90vh",
-          overflowY: "auto",
-          padding: "32px",
-          border: "1px solid rgba(212, 175, 55, 0.35)",
-          borderRadius: "16px",
-          background: "#111",
-          boxShadow: "0 30px 90px rgba(0,0,0,.65)"
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            gap: "24px",
-            alignItems: "flex-start",
-            marginBottom: "24px"
-          }}
-        >
-          <div>
-            <span
-              style={{
-                color: "#d4af37",
-                fontSize: "12px",
-                fontWeight: 700,
-                letterSpacing: "2px"
-              }}
-            >
-              IMPILO FEEDER
-            </span>
-            <h2 style={{ margin: "8px 0" }}>
-              Feed Your Article
-            </h2>
-            <p style={{ margin: 0, opacity: 0.7 }}>
-              Paste the article and generate editorial blocks for the canvas.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onCancel}
-            aria-label="Close article feeder"
-            style={{
-              border: "0",
-              background: "transparent",
-              color: "#fff",
-              fontSize: "24px",
-              cursor: "pointer"
-            }}
-          >
-            ×
-          </button>
-        </div>
-
-        <label
-          style={{
-            display: "block",
-            marginBottom: "8px",
-            fontWeight: 700
-          }}
-        >
-          Raw Article
-        </label>
-
-        <textarea
-          value={rawText}
-          onChange={(event) => setRawText(event.target.value)}
-          placeholder={
-            "Paste your complete article here...\n\nKeep a blank line between paragraphs."
-          }
-          rows={16}
-          autoFocus
-          style={{
-            width: "100%",
-            boxSizing: "border-box",
-            resize: "vertical",
-            padding: "16px",
-            borderRadius: "10px",
-            border: "1px solid #333",
-            background: "#090909",
-            color: "#fff",
-            font: "inherit",
-            lineHeight: 1.6
-          }}
-        />
-
-        <div style={{ marginTop: "20px" }}>
-          <label
-            style={{
-              display: "block",
-              marginBottom: "10px",
-              fontWeight: 700
-            }}
-          >
-            Default Layout
-          </label>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-              gap: "10px"
-            }}
-          >
-            {[
-              ["EDITORIAL", "Editorial", "Clean paragraph flow"],
-              ["MAGAZINE", "Magazine", "Heading + story flow"],
-              ["FEATURE", "Feature", "Feature with quote breaks"]
-            ].map(([value, label, description]) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setLayout(value)}
-                style={{
-                  textAlign: "left",
-                  padding: "14px",
-                  borderRadius: "10px",
-                  border:
-                    layout === value
-                      ? "1px solid #d4af37"
-                      : "1px solid #333",
-                  background:
-                    layout === value
-                      ? "rgba(212,175,55,.12)"
-                      : "#0b0b0b",
-                  color: "#fff",
-                  cursor: "pointer"
-                }}
-              >
-                <strong style={{ display: "block" }}>{label}</strong>
-                <small style={{ opacity: 0.65 }}>{description}</small>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: "16px",
-            marginTop: "20px"
-          }}
-        >
-          <div style={{ opacity: 0.65 }}>
-            {paragraphs.length} paragraph{paragraphs.length === 1 ? "" : "s"} detected
-          </div>
-
-          {feederError && (
-            <div style={{ color: "#ff8d8d" }}>
-              {feederError}
-            </div>
-          )}
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: "10px",
-            marginTop: "24px"
-          }}
-        >
-          <button
-            type="button"
-            onClick={onCancel}
-            style={{
-              padding: "12px 18px",
-              borderRadius: "8px",
-              border: "1px solid #444",
-              background: "transparent",
-              color: "#fff",
-              cursor: "pointer"
-            }}
-          >
-            Cancel
-          </button>
-
-          <button
-            type="button"
-            disabled={!rawText.trim()}
-            onClick={generateArticle}
-            style={{
-              padding: "12px 20px",
-              borderRadius: "8px",
-              border: "0",
-              background: "#d4af37",
-              color: "#111",
-              fontWeight: 800,
-              cursor: rawText.trim() ? "pointer" : "not-allowed",
-              opacity: rawText.trim() ? 1 : 0.45
-            }}
-          >
-            ✦ Generate Article
-          </button>
-        </div>
-      </section>
-    </div>
-  );
+  const { templateId, themeId } = readEditorialSettings(blockList);
+  return { templateId, themeId };
 }
 
 export default function EditorialWorkspace() {
@@ -1835,8 +1304,10 @@ async function saveDraft() {
     // PREPARE BLOCKS
     // ==================================================
 
+    // Every block carries the article's layout + theme, so the editor, the preview and the
+    // magazine all read the same design (a block added after a theme change used to have none).
     const preparedBlocks =
-      blocks.map(
+      stampEditorialSettings(blocks, layoutTemplate, themeId).map(
         (block, index) => ({
           type: block.type,
 
@@ -2206,20 +1677,27 @@ async function saveDraft() {
 
       </section>
 
-      {showFeeder && !isEditing && (
-        <ArticleFeeder
+      {showFeeder && (
+        <ImportArticleDialog
+          hasContent={blocks.some((b) => (b.content?.text || "").trim() || b.mediaId)}
+          hasTitle={Boolean(title.trim())}
           onCancel={() => setShowFeeder(false)}
-          onApply={(generatedBlocks) => {
-            setBlocks(
-              applyTemplateToBlocks(
-                generatedBlocks,
-                layoutTemplate,
-                themeId
-              )
-            );
+          onApply={({ blocks: imported, title: importedTitle, deck, mode, notes }) => {
+            if (importedTitle) {
+              setTitle(importedTitle);
+              if (!isEditing) setSlug(createSlug(importedTitle));
+            }
+            if (deck && !excerpt.trim()) setExcerpt(deck);
+            // roles come from the document (heading, quote, picture...); layout + theme from this article
+            const styled = applyEditorialMetadata(imported, layoutTemplate, themeId);
+            setBlocks((current) => {
+              // an untouched starter layout (empty blocks) is replaced, real content is kept
+              const realContent = current.filter((b) => (b.content?.text || "").trim() || b.mediaId);
+              return mode === "replace" || !realContent.length ? styled : [...current, ...styled];
+            });
             setShowFeeder(false);
             setMessage(
-              "Article generated. Review the structure before saving."
+              ["Article imported. Check it, then save.", ...(notes || [])].join(" ")
             );
             setError("");
           }}
@@ -2238,30 +1716,28 @@ async function saveDraft() {
             Add Content
           </h2>
 
-          {!isEditing && (
-            <button
-              type="button"
-              onClick={() => setShowFeeder(true)}
-              style={{
-                width: "100%",
-                marginBottom: "12px",
-                padding: "14px",
-                textAlign: "left",
-                borderRadius: "10px",
-                border: "1px solid rgba(212,175,55,.45)",
-                background: "rgba(212,175,55,.08)",
-                color: "#fff",
-                cursor: "pointer"
-              }}
-            >
-              <strong style={{ display: "block", color: "#d4af37" }}>
-                ✦ Feed Article
-              </strong>
-              <small style={{ opacity: 0.7 }}>
-                Paste raw text and build the article automatically.
-              </small>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setShowFeeder(true)}
+            style={{
+              width: "100%",
+              marginBottom: "12px",
+              padding: "14px",
+              textAlign: "left",
+              borderRadius: "10px",
+              border: "1px solid rgba(212,175,55,.45)",
+              background: "rgba(212,175,55,.08)",
+              color: "#fff",
+              cursor: "pointer"
+            }}
+          >
+            <strong style={{ display: "block", color: "#d4af37" }}>
+              ✦ Import article
+            </strong>
+            <small style={{ opacity: 0.7 }}>
+              From a Word file (.docx) or paste from Word / Google Docs, with formatting.
+            </small>
+          </button>
 
           <button
             type="button"

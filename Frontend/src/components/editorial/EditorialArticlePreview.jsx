@@ -1,123 +1,19 @@
 import React, { useEffect, useMemo } from "react";
+import {
+  EDITORIAL_THEMES,
+  EDITORIAL_TEMPLATES,
+  readEditorialSettings,
+  resolveTemplateId,
+  resolveThemeId,
+} from "../../lib/editorialDesign";
+import RichTextRenderer, { textFromRichText } from "../../components/editorial/RichTextRenderer.jsx";
 
-const THEMES = {
-  NEUTRAL: {
-    name: "Neutral",
-    accent: "#a58216",
-    accentStrong: "#d4af37",
-    soft: "#f1eee8",
-    paper: "#fffdf9",
-    ink: "#161616",
-    muted: "#666",
-    header: "#f7f3ee",
-    headerInk: "#151515",
-  },
-  SIGNATURE_GOLD: {
-    name: "Signature Gold",
-    accent: "#9a7511",
-    accentStrong: "#d4af37",
-    soft: "#f3e8bf",
-    paper: "#fffdf8",
-    ink: "#17130b",
-    muted: "#6f654e",
-    header: "#f4ecd4",
-    headerInk: "#16130c",
-  },
-  NOIR: {
-    name: "Noir",
-    accent: "#242424",
-    accentStrong: "#111",
-    soft: "#e9e9e9",
-    paper: "#fff",
-    ink: "#111",
-    muted: "#646464",
-    header: "#151515",
-    headerInk: "#fff",
-  },
-  RED_WINE: {
-    name: "Red Wine",
-    accent: "#7a0c0c",
-    accentStrong: "#4e0707",
-    soft: "#efdddd",
-    paper: "#fffafa",
-    ink: "#1c1111",
-    muted: "#765e5e",
-    header: "#7a0c0c",
-    headerInk: "#fff",
-  },
-  DARK_BLUE: {
-    name: "Dark Blue",
-    accent: "#0b2a55",
-    accentStrong: "#021027",
-    soft: "#e2ecf6",
-    paper: "#fbfdff",
-    ink: "#0e1721",
-    muted: "#617080",
-    header: "#0b2a55",
-    headerInk: "#fff",
-  },
-  EMERALD: {
-    name: "Emerald",
-    accent: "#008c5b",
-    accentStrong: "#062e2a",
-    soft: "#dcefe7",
-    paper: "#fbfffd",
-    ink: "#102019",
-    muted: "#60786e",
-    header: "#062e2a",
-    headerInk: "#fff",
-  },
-  PURPLE: {
-    name: "Purple Silk",
-    accent: "#6f3697",
-    accentStrong: "#341147",
-    soft: "#eadcf0",
-    paper: "#fffaff",
-    ink: "#1b1020",
-    muted: "#6f5f75",
-    header: "#341147",
-    headerInk: "#fff",
-  },
-  LIME: {
-    name: "Lime",
-    accent: "#697d16",
-    accentStrong: "#b8d232",
-    soft: "#e9f1bd",
-    paper: "#fefff7",
-    ink: "#172006",
-    muted: "#687348",
-    header: "#283001",
-    headerInk: "#fff",
-  },
-  BROWN_NUDE: {
-    id: "BROWN_NUDE", name: "Brown & Nude", description: "Warm editorial tones for model portfolios and portraits.",
-    accent: "#8a5a44", accentStrong: "#4a3028", surface: "#f6ede5", soft: "#e8d3c3",
-    ink: "#2c211c", muted: "#786459",
-  },
-  SILVER: {
-    name: "Silver",
-    accent: "#667078",
-    accentStrong: "#34383d",
-    soft: "#e4e7e9",
-    paper: "#fff",
-    ink: "#1a1d20",
-    muted: "#646b71",
-    header: "#34383d",
-    headerInk: "#fff",
-  },
-};
+// Themes and layouts: the shared list in lib/editorialDesign.js (same colours as the magazine).
+const THEMES = EDITORIAL_THEMES;
 
-const TEMPLATE_NAMES = {
-  EDITORIAL_FEATURE: "Editorial Feature",
-  PROFILE: "Profile / Model",
-  BRAND_POWER: "Brand Power",
-  EDUCATIONAL: "Educational / Essay",
-  MEDIA_FEATURE: "Media Feature",
-  PORTFOLIO: "Visual Portfolio",
-  MODEL_ALBUM: "Model Album",
-  FASHION_RUNWAY: "Fashion Runway",
-  PHOTO_ESSAY: "Photo Essay",
-};
+const TEMPLATE_NAMES = Object.fromEntries(
+  Object.values(EDITORIAL_TEMPLATES).map((t) => [t.id, t.name])
+);
 
 function plainText(value) {
   return String(value || "")
@@ -127,7 +23,21 @@ function plainText(value) {
 }
 
 function blockText(block) {
+  const rich = block?.content?.richText;
+  if (rich?.type === "doc") return textFromRichText(rich);
   return plainText(block?.content?.text || "");
+}
+
+function RichBlock({ block, className = "" }) {
+  const columns = Math.max(1, Math.min(3, Number(block?.content?.editorialLayout?.columns) || 1));
+  return (
+    <RichTextRenderer
+      richText={block?.content?.richText}
+      legacyText={block?.content?.text || ""}
+      className={`impilo-richtext-rendered ${className}`.trim()}
+      style={columns > 1 ? { columnCount: columns, columnGap: "1.5em" } : undefined}
+    />
+  );
 }
 
 function blockRole(block) {
@@ -149,22 +59,8 @@ function mediaUrl(block) {
 }
 
 export function getEditorialPreviewMetadata(blocks = []) {
-  for (const block of blocks) {
-    const metadata = block?.content?.editorialLayout;
-    if (!metadata) continue;
-
-    if (TEMPLATE_NAMES[metadata.template]) {
-      return {
-        templateId: metadata.template,
-        themeId: THEMES[metadata.theme] ? metadata.theme : "NEUTRAL",
-      };
-    }
-  }
-
-  return {
-    templateId: "EDITORIAL_FEATURE",
-    themeId: "NEUTRAL",
-  };
+  const { templateId, themeId } = readEditorialSettings(blocks);
+  return { templateId, themeId };
 }
 
 function slotPool(blocks) {
@@ -257,13 +153,14 @@ function Media({ block, className = "", aspect = "landscape" }) {
 function Paragraph({ block, className = "" }) {
   const text = blockText(block);
   if (!text) return null;
-  return <p className={className}>{text}</p>;
+  return <RichBlock block={block} className={className} />;
 }
 
 function Heading({ block, fallback, className = "" }) {
   const text = blockText(block) || fallback;
   if (!text) return null;
-  return <h2 className={className}>{text}</h2>;
+  if (!block?.content?.richText?.type) return <h2 className={className}>{text}</h2>;
+  return <RichBlock block={block} className={className} />;
 }
 
 function Quote({ block }) {
@@ -273,7 +170,7 @@ function Quote({ block }) {
     <blockquote className="impilo-article-preview-quote">
       <span className="quote-mark">“</span>
       <span className="quote-kicker">IMPILO PERSPECTIVE</span>
-      <p>{text}</p>
+      <RichBlock block={block} className="impilo-preview-quote-content" />
       <span className="quote-ornament" aria-hidden="true" />
     </blockquote>
   );
@@ -599,8 +496,8 @@ export function ArticlePreviewDocument({
   templateId = "EDITORIAL_FEATURE",
   themeId = "NEUTRAL",
 }) {
-  const theme = THEMES[themeId] || THEMES.NEUTRAL;
-  const resolvedTemplate = TEMPLATE_NAMES[templateId] ? templateId : "EDITORIAL_FEATURE";
+  const theme = EDITORIAL_THEMES[resolveThemeId(themeId)];
+  const resolvedTemplate = resolveTemplateId(templateId);
   const titleBlock = blocks.find((block) => blockRole(block) === "title");
   const deckBlock = blocks.find((block) => blockRole(block) === "deck");
   const displayTitle = blockText(titleBlock) || title || "Untitled Article";
