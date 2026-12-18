@@ -2,7 +2,35 @@ import React, { useEffect } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
-import { legacyTextToRichText, textFromRichText } from "./RichTextRenderer";
+import { Mark, mergeAttributes } from "@tiptap/react";
+import { legacyTextToRichText, textFromRichText, THEME_TONES } from "./RichTextRenderer";
+import { makeThemeStyle } from "../../lib/editorialDesign";
+
+// Text colour from the article's theme: stored as a name ("accent"), shown with CSS.
+const ToneMark = Mark.create({
+  name: "tone",
+  addAttributes() {
+    return {
+      tone: {
+        default: "accent",
+        parseHTML: (el) => el.getAttribute("data-tone"),
+        renderHTML: (attrs) => ({ "data-tone": attrs.tone, class: `impilo-tone impilo-tone-${attrs.tone}` }),
+      },
+    };
+  },
+  parseHTML() {
+    return [{ tag: "span[data-tone]", getAttrs: (el) => (THEME_TONES.includes(el.getAttribute("data-tone")) ? {} : false) }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ["span", mergeAttributes(HTMLAttributes), 0];
+  },
+});
+
+const TONE_BUTTONS = [
+  { tone: "accent", title: "Theme colour" },
+  { tone: "gold", title: "IMPILO gold" },
+  { tone: "muted", title: "Soft grey" },
+];
 import { cleanPastedHtml } from "../../lib/articleImport";
 
 
@@ -13,6 +41,8 @@ export default function RichTextBlockEditor({
   onChange,
   placeholder = "Write your content...",
   disabled = false,
+  theme = null, // the article's theme: the block is shown in its colours, as in the preview
+  role = "",    // the block's place in the layout (title, deck, eyebrow, pull-quote...)
 }) {
   const toEditorDocument = (json, text) => {
     if (json?.type === "doc") return json;
@@ -40,6 +70,7 @@ export default function RichTextBlockEditor({
         trailingNode: false,
       }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
+      ToneMark,
     ],
     content: initialDocument,
     editorProps: {
@@ -111,7 +142,12 @@ export default function RichTextBlockEditor({
   ];
 
   return (
-    <div className="impilo-richtext-editor">
+    <div
+      className={`impilo-richtext-editor${theme ? " is-themed" : ""}`}
+      style={theme ? makeThemeStyle(theme) : undefined}
+      data-role={role || undefined}
+      data-block-type={blockType}
+    >
       <div className="impilo-richtext-toolbar" role="toolbar" aria-label="Text formatting">
         {tools.map((tool) => (
           <button
@@ -135,6 +171,29 @@ export default function RichTextBlockEditor({
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => editor.chain().focus().setTextAlign(align).run()}>{label}</button>
         ))}
+        <span className="impilo-richtext-toolbar-divider" />
+        <span className="impilo-richtext-toolbar-label" aria-hidden="true">Colour</span>
+        {TONE_BUTTONS.map(({ tone, title }) => (
+          <button
+            key={tone}
+            type="button"
+            title={`${title} (follows the article theme)`}
+            aria-label={`Text colour: ${title}`}
+            aria-pressed={editor.isActive("tone", { tone })}
+            className={`impilo-richtext-swatch impilo-tone-swatch-${tone}${editor.isActive("tone", { tone }) ? " is-active" : ""}`}
+            disabled={disabled}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => editor.chain().focus().setMark("tone", { tone }).run()}
+          ><span aria-hidden="true">A</span></button>
+        ))}
+        <button
+          type="button"
+          title="Normal text colour"
+          aria-label="Remove text colour"
+          disabled={disabled || !editor.isActive("tone")}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => editor.chain().focus().unsetMark("tone").run()}
+        >✕</button>
         <span className="impilo-richtext-toolbar-spacer" />
         <button type="button" title="Undo" onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().undo().run()} disabled={disabled || !editor.can().undo()}>↶</button>
         <button type="button" title="Redo" onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().redo().run()} disabled={disabled || !editor.can().redo()}>↷</button>

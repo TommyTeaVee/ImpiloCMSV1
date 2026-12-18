@@ -5,6 +5,7 @@ import {
   readEditorialSettings,
   resolveTemplateId,
   resolveThemeId,
+  makeThemeStyle,
 } from "../../lib/editorialDesign";
 import RichTextRenderer, { textFromRichText } from "../../components/editorial/RichTextRenderer.jsx";
 
@@ -517,6 +518,7 @@ export function ArticlePreviewDocument({
     <div
       className={`impilo-article-preview-document template-${resolvedTemplate.toLowerCase()}`}
       style={{
+        ...makeThemeStyle(theme),
         "--iap-accent": theme.accent,
         "--iap-accent-strong": theme.accentStrong,
         "--iap-soft": theme.soft,

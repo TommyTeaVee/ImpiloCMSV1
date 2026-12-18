@@ -6,6 +6,10 @@ import React from "react";
  */
 const TEXT_ALIGNMENTS = new Set(["left", "center", "right", "justify"]);
 
+// Text colours an editor can pick. They are names, not hex codes: the colour itself comes from
+// the article's theme (CSS --impilo-theme-*), so coloured text follows a theme change.
+export const THEME_TONES = ["accent", "gold", "muted"];
+
 function nodeStyle(node) {
   const align = node?.attrs?.textAlign;
   return TEXT_ALIGNMENTS.has(align) ? { textAlign: align } : undefined;
@@ -27,6 +31,13 @@ function renderMark(child, mark, key) {
       return <a key={key} href={href} target="_blank" rel="noopener noreferrer">{child}</a>;
     }
     case "highlight": return <mark key={key}>{child}</mark>;
+    case "tone": {
+      // text colour picked from the article's theme (see THEME_TONES); colours come from CSS
+      const tone = THEME_TONES.includes(mark?.attrs?.tone) ? mark.attrs.tone : null;
+      return tone
+        ? <span key={key} className={`impilo-tone impilo-tone-${tone}`}>{child}</span>
+        : <React.Fragment key={key}>{child}</React.Fragment>;
+    }
     default: return <React.Fragment key={key}>{child}</React.Fragment>;
   }
 }

@@ -21708,4 +21708,67 @@ a.impilo-contents-link:hover {
   .impilo-game-play-large { display: inline-flex; }
 }
 
-:root { --impilo-css-build: "2026-12-16T21:40"; }
+/* ===== styles/26-editor-theme-colours.css ===== */
+/* =========================================================
+   TEXT COLOURS FROM THE THEME + THE EDITOR SHOWS THE ARTICLE'S THEME
+   Coloured text is saved as a name (accent / gold / muted); the colour comes from the article's
+   theme here, so it matches everywhere and follows a theme change. In the editor, each text
+   block now looks like it will in the preview: theme paper, ink, headings, labels and quotes.
+   ========================================================= */
+.impilo-tone-accent { color: var(--impilo-theme-accent, #a58216); }
+.impilo-tone-gold   { color: #9a7511; }
+.impilo-tone-muted  { color: var(--impilo-theme-muted, #666666); }
+
+/* colour buttons in the editor toolbar */
+.impilo-richtext-toolbar-label { color: #7a7264; font: 600 11px/1 system-ui, sans-serif; margin: 0 2px 0 4px; }
+.impilo-richtext-toolbar .impilo-richtext-swatch { min-width: 30px; font: 800 14px/1 Georgia, serif; }
+.impilo-richtext-swatch span { display: inline-block; padding-bottom: 1px; border-bottom: 3px solid currentColor; }
+.impilo-tone-swatch-accent span { color: var(--impilo-theme-accent, #a58216); }
+.impilo-tone-swatch-gold span   { color: #9a7511; }
+.impilo-tone-swatch-muted span  { color: var(--impilo-theme-muted, #666666); }
+.impilo-richtext-toolbar .impilo-richtext-swatch.is-active { background: #fff; border-color: #a58216; color: inherit; }
+
+/* the block itself in the article's theme */
+.impilo-richtext-editor.is-themed { border-top: 3px solid var(--impilo-theme-accent-strong, #d4af37); }
+.impilo-richtext-editor.is-themed .impilo-richtext-surface {
+  background: var(--impilo-theme-paper, #fffdf9);
+  color: var(--impilo-theme-ink, #24211b);
+}
+.impilo-richtext-editor.is-themed .impilo-richtext-surface h2,
+.impilo-richtext-editor.is-themed .impilo-richtext-surface h3,
+.impilo-richtext-editor.is-themed .impilo-richtext-surface h4,
+.impilo-richtext-editor.is-themed .impilo-richtext-surface a { color: var(--impilo-theme-accent, #a58216); }
+.impilo-richtext-editor.is-themed .impilo-richtext-surface blockquote { border-left-color: var(--impilo-theme-accent-strong, #d4af37); }
+
+/* roles from the layout */
+.impilo-richtext-editor.is-themed[data-role="title"] .impilo-richtext-surface,
+.impilo-richtext-editor.is-themed[data-role="title"] .impilo-richtext-surface h2 {
+  color: var(--impilo-theme-ink, #161616);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.impilo-richtext-editor.is-themed[data-role="eyebrow"] .impilo-richtext-surface {
+  min-height: 0;
+  color: var(--impilo-theme-accent, #a58216);
+  font: 700 12px/1.4 Montserrat, Arial, sans-serif;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.impilo-richtext-editor.is-themed[data-role="deck"] .impilo-richtext-surface {
+  color: var(--impilo-theme-muted, #666666);
+  font-size: 17px;
+  font-style: italic;
+}
+.impilo-richtext-editor.is-themed[data-block-type="QUOTE"] .impilo-richtext-surface {
+  border-left: 5px solid var(--impilo-theme-accent-strong, #d4af37);
+  background: var(--impilo-theme-soft, #f1eee8);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 19px;
+  font-style: italic;
+}
+.impilo-richtext-editor.is-themed[data-role="callout"] .impilo-richtext-surface {
+  background: var(--impilo-theme-soft, #f1eee8);
+}
+
+:root { --impilo-css-build: "2026-12-18T23:20"; }

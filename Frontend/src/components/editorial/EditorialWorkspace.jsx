@@ -2078,6 +2078,8 @@ async function saveDraft() {
                           <>
                             <RichTextBlockEditor
                               blockType={block.type}
+                              theme={EDITORIAL_THEMES[themeId] || EDITORIAL_THEMES.NEUTRAL}
+                              role={block.content?.editorialLayout?.role || ""}
                               richText={block.content?.richText}
                               legacyText={block.content?.text || ""}
                               onChange={({ text, richText }) =>
