@@ -14,8 +14,8 @@ import api from "../../services/api";
 import MediaPicker from "./MediaPicker.jsx";
 import EditorialArticlePreview from "./EditorialArticlePreview.jsx";
 import RichTextBlockEditor from "../../components/editorial/RichTextBlockEditor.jsx";
-import LayoutBuilder from "../../components/editorial/LayoutBuilder.jsx";
 import ImportArticleDialog from "./ImportArticleDialog.jsx";
+import DesignPanel from "./DesignPanel.jsx";
 import {
   EDITORIAL_TEMPLATES,
   EDITORIAL_THEMES,
@@ -23,6 +23,7 @@ import {
   readEditorialSettings,
   stampEditorialSettings
 } from "../../lib/editorialDesign";
+import { readTextColumns } from "../../lib/editorialDesign";
 
 
 /* Themes, layouts and their block blueprints: the ONE shared list in lib/editorialDesign.js,
@@ -172,6 +173,7 @@ function detectEditorialMetadata(blockList = []) {
   return { templateId, themeId };
 }
 
+
 export default function EditorialWorkspace() {
   const navigate = useNavigate();
 
@@ -207,10 +209,9 @@ export default function EditorialWorkspace() {
     useState(false);
   const [previewOpen, setPreviewOpen] =
     useState(false);
-  const [layoutBuilderOpen, setLayoutBuilderOpen] =
-    useState(false);
-  const [columnLayout, setColumnLayout] =
-    useState("two");
+  // text columns for full-width text on wide screens (1 to 3); phones always show one
+  const [textColumns, setTextColumns] =
+    useState(1);
   const [loadingArticle, setLoadingArticle] =
     useState(isEditing);
 
@@ -421,6 +422,10 @@ const [
           detected.themeId
         );
 
+        setTextColumns(
+          readTextColumns(hydratedBlocks)
+        );
+
         setBlocks(
           hydratedBlocks
         );
@@ -593,6 +598,20 @@ const [
       default:
         return;
     }
+
+    // a new block starts with the article's layout, colour and text columns
+    block = {
+      ...block,
+      content: {
+        ...(block.content || {}),
+        editorialLayout: {
+          ...(block.content?.editorialLayout || {}),
+          template: layoutTemplate,
+          theme: themeId,
+          columns: textColumns
+        }
+      }
+    };
 
     setBlocks(
       (current) => [
@@ -1185,6 +1204,7 @@ function resetToOriginal() {
   setBlocks(snapshot.blocks);
   setLayoutTemplate(snapshot.layoutTemplate);
   setThemeId(snapshot.themeId);
+  setTextColumns(readTextColumns(snapshot.blocks));
   setMediaPickerIndex(null);
   setPreviewOpen(false);
   setShowFeeder(false);
@@ -1268,6 +1288,26 @@ function handleThemeChange(nextThemeId) {
 
   setMessage(
     `${EDITORIAL_THEMES[nextThemeId]?.name || "Editorial theme"} selected.`
+  );
+  setError("");
+}
+
+function handleTextColumns(n) {
+  const columns = Math.max(1, Math.min(3, Number(n) || 1));
+  setTextColumns(columns);
+  setBlocks((current) =>
+    current.map((block) => {
+      const { columnLayout, ...layout } = block.content?.editorialLayout || {}; // drop the old builder's id
+      return {
+        ...block,
+        content: { ...(block.content || {}), editorialLayout: { ...layout, columns } }
+      };
+    })
+  );
+  setMessage(
+    columns === 1
+      ? "Text in one column."
+      : `Full-width text in ${columns} columns on wide screens (one column on phones).`
   );
   setError("");
 }
@@ -1809,74 +1849,15 @@ async function saveDraft() {
 
           <div className="impilo-tool-divider" />
 
-          <div className="impilo-design-panel">
-            <div className="impilo-design-panel-heading">
-              <span>EDITORIAL DESIGN</span>
-              <h2>Magazine Layout</h2>
-            </div>
-
-            <p className="impilo-design-panel-copy">
-              Choose a structured IMPILO composition. The content blocks remain editable,
-              while the template controls the magazine rhythm, columns and visual hierarchy.
-            </p>
-
-            <div className="impilo-template-list impilo-template-grid">
-              {Object.values(EDITORIAL_TEMPLATES).map((template) => (
-                <button
-                  key={template.id}
-                  type="button"
-                  className={
-                    layoutTemplate === template.id
-                      ? "is-selected"
-                      : ""
-                  }
-                  onClick={() =>
-                    applyTemplateSelection(template.id)
-                  }
-                >
-                  <span className="impilo-template-number">
-                    {String(
-                      Object.keys(EDITORIAL_TEMPLATES).indexOf(template.id) + 1
-                    ).padStart(2, "0")}
-                  </span>
-                  <strong>{template.name}</strong>
-                  <small>{template.description}</small>
-                </button>
-              ))}
-            </div>
-
-            <div className="impilo-theme-panel">
-              <div className="impilo-theme-panel-heading">
-                <span>PAGE THEME</span>
-                <strong>{EDITORIAL_THEMES[themeId]?.name || "Neutral"}</strong>
-              </div>
-
-              <div className="impilo-theme-grid">
-                {Object.values(EDITORIAL_THEMES).map((theme) => (
-                  <button
-                    key={theme.id}
-                    type="button"
-                    title={theme.description}
-                    aria-label={`Use ${theme.name} theme`}
-                    className={
-                      themeId === theme.id
-                        ? "is-selected"
-                        : ""
-                    }
-                    onClick={() => handleThemeChange(theme.id)}
-                  >
-                    <span
-                      className="impilo-theme-swatch"
-                      style={{
-                        background: `linear-gradient(135deg, ${theme.surface}, ${theme.accentStrong})`
-                      }}
-                    />
-                    <span>{theme.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+          <DesignPanel
+            layoutTemplate={layoutTemplate}
+            themeId={themeId}
+            textColumns={textColumns}
+            onLayout={applyTemplateSelection}
+            onTheme={handleThemeChange}
+            onColumns={handleTextColumns}
+            onPreview={() => setPreviewOpen(true)}
+          />
 
         </aside>
 
@@ -1903,15 +1884,6 @@ async function saveDraft() {
               {blocks.length} blocks
             </span>
 
-          </div>
-
-          <div className="impilo-layout-launcher-row">
-            <div>
-              <span className="impilo-editorial-preview-launcher-kicker">VISUAL PAGE DESIGN</span>
-              <strong>Arrange your story in magazine columns</strong>
-              <small>Preview one, two, or three columns and feature spreads before applying a layout.</small>
-            </div>
-            <button type="button" className="impilo-layout-open-button" onClick={() => setLayoutBuilderOpen(true)}>Open Layout Builder</button>
           </div>
 
           <div className="impilo-editorial-preview-launcher">
@@ -2343,33 +2315,6 @@ async function saveDraft() {
 
       </section>
 
-      <LayoutBuilder
-        open={layoutBuilderOpen}
-        title={title}
-        excerpt={excerpt}
-        blocks={blocks}
-        initialLayout={columnLayout}
-        onClose={() => setLayoutBuilderOpen(false)}
-        onApply={(layout) => {
-          setColumnLayout(layout.id);
-          setBlocks((current) => current.map((block) => ({
-            ...block,
-            content: {
-              ...(block.content || {}),
-              editorialLayout: {
-                ...(block.content?.editorialLayout || {}),
-                template: layoutTemplate,
-                theme: themeId,
-                columnLayout: layout.id,
-                columns: layout.columns
-              }
-            }
-          })));
-          setLayoutBuilderOpen(false);
-          setMessage(`Magazine layout applied: ${layout.id}. Save the article to keep the changes.`);
-          setError("");
-        }}
-      />
 
       <EditorialArticlePreview
         open={previewOpen}

@@ -1,3 +1,4 @@
+import { textColumnsStyle } from "../../lib/editorialDesign.js";
 import React from "react";
 import { Link } from "react-router-dom";
 import { cleanTitle } from "../../lib/articleBlocks";
@@ -6,10 +7,8 @@ import RichTextRenderer from "../editorial/RichTextRenderer";
 
 // The block's formatted text (bold, italics, links, lists, paragraphs) when the editor saved it.
 const richOf = (block) => (block?.content?.richText?.type === "doc" ? block.content.richText : null);
-const columnsStyle = (block) => {
-  const n = Math.max(1, Math.min(3, Number(block?.content?.editorialLayout?.columns) || 1));
-  return n > 1 ? { columnCount: n, columnGap: "1.5em" } : undefined;
-};
+// text columns only where the layout has not already placed the block (see lib/editorialDesign.js)
+const columnsStyle = (block) => textColumnsStyle(block);
 import GamePageRenderer from "../editorial/GamePageRenderer";
 import About from "../../pages/AboutPage";
 

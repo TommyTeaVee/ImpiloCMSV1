@@ -1,0 +1,79 @@
+/* =========================================================
+   EDITOR SIDEBAR: "How the story looks" in three steps
+   (layout with a sketch, colour swatches, text columns)
+   ========================================================= */
+.impilo-design-steps { display: grid; gap: 16px; }
+.impilo-design-step { display: grid; gap: 9px; }
+.impilo-design-step h3 {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font: 800 12px/1 Montserrat, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #f3efe6;
+}
+.impilo-design-step h3 b {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: #d4af37; color: #15120a; font-size: 11px; letter-spacing: 0;
+}
+.impilo-design-step h3 em { margin-left: auto; font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none; color: #d4af37; }
+.impilo-design-hint { font-size: 12px; line-height: 1.45; color: #a9a39a; }
+
+/* 1. layout cards */
+.impilo-layout-cards { display: grid; gap: 7px; }
+.impilo-layout-cards button {
+  display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 11px; align-items: center; width: 100%;
+  padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .02);
+  color: #f3efe6; text-align: left; cursor: pointer; transition: border-color .15s ease, background .15s ease;
+}
+.impilo-layout-cards button:hover { border-color: rgba(212, 175, 55, .55); }
+.impilo-layout-cards button.is-selected { border-color: #d4af37; background: rgba(212, 175, 55, .1); box-shadow: inset 0 0 0 1px rgba(212, 175, 55, .25); }
+.impilo-layout-cards strong { display: block; font: 700 13px/1.25 Montserrat, Arial, sans-serif; color: inherit; word-break: normal; overflow-wrap: normal; }
+.impilo-layout-cards small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.35; color: #a9a39a; }
+
+.impilo-layout-sketch {
+  display: grid; gap: 2px; padding: 5px; height: 64px; box-sizing: border-box; border-radius: 5px;
+  background: #f4efe4; align-content: start; overflow: hidden;
+}
+.impilo-layout-sketch .row { display: flex; gap: 2px; }
+.impilo-layout-sketch i { display: block; flex: 1; border-radius: 1.5px; background: #b9ad95; }
+.impilo-layout-sketch .h-1 { height: 8px; } .impilo-layout-sketch .h-2 { height: 6px; } .impilo-layout-sketch .h-3 { height: 18px; }
+.impilo-layout-sketch .k-img, .impilo-layout-sketch .k-img-tall { background: #8f8268; }
+.impilo-layout-sketch .k-img-tall { height: 22px !important; }
+.impilo-layout-sketch .k-video { background: #3b3a37; position: relative; }
+.impilo-layout-sketch .k-video::after { content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-40%, -50%); border-left: 6px solid #f4efe4; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+.impilo-layout-sketch .k-txt { background: repeating-linear-gradient(#b9ad95 0 1.5px, transparent 1.5px 3px); }
+.impilo-layout-sketch .k-drop { background: linear-gradient(90deg, #d4af37 0 6px, transparent 6px), repeating-linear-gradient(#b9ad95 0 1.5px, transparent 1.5px 3px); }
+.impilo-layout-sketch .k-quote { background: transparent; border-left: 3px solid #d4af37; margin-left: 6px; flex: .8; height: 5px; }
+.impilo-layout-sketch .k-box { background: rgba(212, 175, 55, .35); border: 1px solid #d4af37; }
+.impilo-layout-cards button.is-selected .impilo-layout-sketch { box-shadow: 0 0 0 2px #d4af37; }
+
+/* 2. colour swatches */
+.impilo-colour-swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.impilo-colour-swatches button {
+  display: grid; gap: 5px; min-width: 0; padding: 6px 6px 7px; border-radius: 9px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .02); color: #f3efe6; text-align: left;
+}
+.impilo-colour-swatches button:hover { border-color: rgba(212, 175, 55, .55); }
+.impilo-colour-swatches button.is-selected { border-color: #d4af37; background: rgba(212, 175, 55, .1); }
+.impilo-colour-chip { display: flex; width: 100%; height: 16px; border-radius: 5px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .15); }
+.impilo-colour-chip i { display: block; flex: 1; }
+.impilo-colour-chip i:first-child { flex: 1.4; }
+.impilo-colour-name { min-width: 0; font-size: 11.5px; line-height: 1.2; font-weight: 600; text-align: center; }
+
+/* 3. text columns */
+.impilo-columns-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.impilo-columns-switch button {
+  display: flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 6px; border-radius: 9px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .02); color: #f3efe6; font: 700 13px/1 Montserrat, Arial, sans-serif;
+}
+.impilo-columns-switch button.is-selected { border-color: #d4af37; background: #d4af37; color: #15120a; }
+.impilo-columns-glyph { display: inline-flex; gap: 2px; width: 22px; height: 16px; }
+.impilo-columns-glyph i { flex: 1; background: repeating-linear-gradient(currentColor 0 1.5px, transparent 1.5px 3.5px); opacity: .8; }
+
+.impilo-design-preview {
+  width: 100%; padding: 12px; border-radius: 10px; border: 0; cursor: pointer;
+  background: #d4af37; color: #15120a; font: 800 13px/1 Montserrat, Arial, sans-serif; letter-spacing: .03em;
+}
+.impilo-design-preview:hover { background: #e3c24f; }
+
+/* text columns are for wide screens only */
+@media (max-width: 760px) {
+  .impilo-richtext-rendered[style*="column-count"], [style*="column-count"] { column-count: 1 !important; }
+}

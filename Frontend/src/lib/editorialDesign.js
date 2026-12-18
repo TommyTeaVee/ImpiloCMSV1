@@ -222,3 +222,38 @@ export function makeThemeStyle(theme) {
     "--impilo-theme-header-ink": t.headerInk,
   };
 }
+
+/* ------------------------------------------------------------------ text columns */
+
+// Blocks the layout already places (side-by-side columns, quotes, labels, the header) never get
+// extra text columns: stacking both used to squeeze body-left/right into four narrow columns.
+const NO_TEXT_COLUMNS = new Set([
+  "body-left", "body-right", "callout", "deck", "eyebrow", "title", "footnote",
+  "pull-quote", "signature-quote", "gallery-quote", "section-heading", "insight-heading",
+]);
+
+/** 1 to 3: the text columns a block shows on wide screens (phones always show one). */
+export function textColumnsOf(block) {
+  if (String(block?.type || "").toUpperCase() !== "TEXT") return 1;
+  const layout = block?.content?.editorialLayout || {};
+  if (block?.content?.footnote || NO_TEXT_COLUMNS.has(layout.role)) return 1;
+  return Math.max(1, Math.min(3, Number(layout.columns) || 1));
+}
+
+export function textColumnsStyle(block) {
+  const n = textColumnsOf(block);
+  return n > 1 ? { columnCount: n, columnGap: "1.6em" } : undefined;
+}
+
+/** The article's text-column setting: the most common value on its text blocks (1 if none). */
+export function readTextColumns(blocks = []) {
+  const tally = new Map();
+  for (const b of blocks || []) {
+    if (String(b?.type || "").toUpperCase() !== "TEXT") continue;
+    const n = Number(b?.content?.editorialLayout?.columns) || 1;
+    tally.set(n, (tally.get(n) || 0) + 1);
+  }
+  let best = 1, count = 0;
+  for (const [n, c] of tally) if (c > count) { best = n; count = c; }
+  return Math.max(1, Math.min(3, best));
+}

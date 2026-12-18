@@ -7,6 +7,7 @@ import {
   resolveThemeId,
   makeThemeStyle,
 } from "../../lib/editorialDesign";
+import { textColumnsStyle } from "../../lib/editorialDesign.js";
 import RichTextRenderer, { textFromRichText } from "../../components/editorial/RichTextRenderer.jsx";
 
 // Themes and layouts: the shared list in lib/editorialDesign.js (same colours as the magazine).
@@ -30,13 +31,12 @@ function blockText(block) {
 }
 
 function RichBlock({ block, className = "" }) {
-  const columns = Math.max(1, Math.min(3, Number(block?.content?.editorialLayout?.columns) || 1));
   return (
     <RichTextRenderer
       richText={block?.content?.richText}
       legacyText={block?.content?.text || ""}
       className={`impilo-richtext-rendered ${className}`.trim()}
-      style={columns > 1 ? { columnCount: columns, columnGap: "1.5em" } : undefined}
+      style={textColumnsStyle(block)}
     />
   );
 }
