@@ -62,13 +62,27 @@ export default function GamePageRenderer({ page }) {
 
   const theme = EDITORIAL_THEMES[themeId];
 
-  // Track game opening
   useEffect(() => {
-    if (game.title || page?.title) {
-      trackGameEvent("Game Opened", title);
-    }
-
     setLoadError(false);
+  }, [game.gameId, title]);
+
+  // Count the game as opened only when its page is actually on screen. The magazine builds every
+  // page at once, so counting on load reported all the games as opened on every visit.
+  useEffect(() => {
+    const node = pageRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return undefined;
+    let sent = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (sent || !entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5)) return;
+        sent = true;
+        trackGameEvent("Game Opened", title);
+        observer.disconnect();
+      },
+      { threshold: [0.5] }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [game.gameId, title]);
 
   // ==================================================
@@ -94,7 +108,9 @@ export default function GamePageRenderer({ page }) {
       gameUrl,
       getFrames: () => [frameRef.current, playerFrameRef.current],
       onTrack: (event, payload) => {
-        if (event === "win" || event === "lose" || event === "start") {
+        if (event === "Score") {
+          trackGameEvent(payload?.completed ? "Game Finished" : "Game Over", title, Number.isFinite(payload?.score) ? payload.score : undefined);
+        } else if (event === "win" || event === "lose" || event === "start") {
           trackGameEvent(`Game ${event}`, title, Number.isFinite(payload?.score) ? payload.score : undefined);
         }
       },
