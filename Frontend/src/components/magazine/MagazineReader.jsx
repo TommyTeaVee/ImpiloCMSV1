@@ -20,6 +20,8 @@ const isPreview = location.pathname.startsWith("/preview/");
   const [magazine, setMagazine] = useState(null);
   const [loadedSlug, setLoadedSlug] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
+  // "landscape" when the book shows two pages side by side (desktop), "portrait" for one page
+  const [bookMode, setBookMode] = useState("portrait");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -156,6 +158,12 @@ const isPreview = location.pathname.startsWith("/preview/");
   }, [databasePages]);
 
   const totalPages = displayPages.length;
+  // In a two-page spread the book reports the left page; the right one is on screen too.
+  const lastVisiblePage =
+    bookMode === "landscape" && currentPage > 0
+      ? Math.min(currentPage + 1, Math.max(totalPages - 1, 0))
+      : currentPage;
+  const atEnd = lastVisiblePage >= totalPages - 1;
 
   // ==================================================
   // INITIALIZE PAGE FROM URL UPON LOAD / ISSUE CHANGE
@@ -227,7 +235,7 @@ const isPreview = location.pathname.startsWith("/preview/");
   };
 
   const nextPage = () => {
-    console.log("READER: NEXT PAGE");
+    if (atEnd) return; // the keyboard and swipe paths use this too
     bookRef.current?.next();
   };
 
@@ -280,7 +288,7 @@ const isPreview = location.pathname.startsWith("/preview/");
   // PROGRESS
   // ==================================================
   const progress =
-    totalPages > 0 ? ((currentPage + 1) / totalPages) * 100 : 0;
+    totalPages > 0 ? ((lastVisiblePage + 1) / totalPages) * 100 : 0;
 
   // ==================================================
   // RENDER
@@ -298,7 +306,9 @@ const isPreview = location.pathname.startsWith("/preview/");
       </div>
 
       <div className="impilo-reader-counter">
-        📖 Page {currentPage + 1} of {totalPages}
+        📖 {lastVisiblePage > currentPage
+          ? `Pages ${currentPage + 1}–${lastVisiblePage + 1}`
+          : `Page ${currentPage + 1}`} of {totalPages}
       </div>
 
       {/* ==========================================
@@ -312,6 +322,7 @@ const isPreview = location.pathname.startsWith("/preview/");
           allPages={displayPages}
           initialPage={currentPage}
           onPageChange={handlePageChange}
+          onOrientationChange={setBookMode}
           onJumpToPage={(targetIndex) => {
             bookRef.current?.flipTo(targetIndex);
           }}
@@ -335,7 +346,8 @@ const isPreview = location.pathname.startsWith("/preview/");
           type="button"
           className="impilo-glass-btn"
           onClick={nextPage}
-          disabled={currentPage >= totalPages - 1}
+          disabled={atEnd}
+          aria-label={atEnd ? "Last page" : "Next page"}
         >
           Next →
         </button>

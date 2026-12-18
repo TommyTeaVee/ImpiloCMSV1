@@ -65,6 +65,27 @@ class MagazineBook extends React.Component {
     return this.getFlip();
   };
 
+  // On a wide screen the book shows two pages side by side ("landscape") and reports the LEFT page
+  // as the current one; the cover is shown alone. This is the last page actually on screen.
+  lastVisible = (page) => {
+    const spread = this.getFlip()?.getOrientation?.() === "landscape";
+    return spread && page > 0 ? page + 1 : page;
+  };
+
+  reportOrientation = (mode) => {
+    if (typeof this.props.onOrientationChange === "function") {
+      this.props.onOrientationChange(mode === "landscape" ? "landscape" : "portrait");
+    }
+  };
+
+  onInit = (event) => {
+    this.reportOrientation(event?.data?.mode || this.getFlip()?.getOrientation?.());
+  };
+
+  onOrientation = (event) => {
+    this.reportOrientation(event?.data);
+  };
+
   // Track magazine page changes
   onPage = (event) => {
     const page = Number(event.data);
@@ -82,7 +103,7 @@ class MagazineBook extends React.Component {
 
     // Track completion once per reader session
     if (
-      page === pages.length - 1 &&
+      this.lastVisible(page) >= pages.length - 1 &&
       !this.completionTracked
     ) {
       this.completionTracked = true;
@@ -177,6 +198,8 @@ class MagazineBook extends React.Component {
           usePortrait={true}
           startPage={initialPage}
           onFlip={this.onPage}
+          onInit={this.onInit}
+          onChangeOrientation={this.onOrientation}
           drawShadow={false}
           flippingTime={1000}
           useMouseEvents={false}
