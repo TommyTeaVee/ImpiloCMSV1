@@ -16,6 +16,7 @@ const SECTIONS = [
   "in-review",
   "magazine",
   "media",
+  "leaderboard",
   "users",
   "settings"
 ];
@@ -33,6 +34,9 @@ import AdminMedia
 
 import MagazineManagement
   from "../components/editorial/MagazineManagement.jsx";
+
+import LeaderboardAdmin
+  from "../components/editorial/LeaderboardAdmin.jsx";
 
 import InReviewArticles
   from "../pages/InReviewArticle";
@@ -339,7 +343,30 @@ export default function AdminDashboard() {
               </button>
 
 
-              {/* USERS */}
+              {/* LEADERBOARD */}
+              <button
+                type="button"
+                className="impilo-admin-overview-card"
+                onClick={() => selectTab("leaderboard")}
+              >
+                <span>READERS</span>
+                <strong>Leaderboard</strong>
+                <p>
+                  Game scores and quiz points,
+                  and removing bad scores.
+                </p>
+              </button>
+
+              {/* LEADERBOARD */}
+          <button
+            type="button"
+            className={activeTab === "leaderboard" ? "active" : ""}
+            onClick={() => selectTab("leaderboard")}
+          >
+            <span>Leaderboard</span>
+          </button>
+
+          {/* USERS */}
 
               <button
                 type="button"
@@ -586,6 +613,22 @@ export default function AdminDashboard() {
       // ==============================================
       // USERS
       // ==============================================
+
+      case "leaderboard":
+        return (
+          <section className="impilo-admin-module">
+            <div className="impilo-admin-module-header">
+              <div>
+                <span>READERS &amp; GAMES</span>
+                <h2>Leaderboard</h2>
+              </div>
+              <button type="button" className="impilo-admin-back-module" onClick={() => selectTab("overview")}>
+                ← Overview
+              </button>
+            </div>
+            <LeaderboardAdmin role={user?.role} />
+          </section>
+        );
 
       case "users":
 
