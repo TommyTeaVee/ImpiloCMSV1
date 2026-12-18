@@ -21856,4 +21856,41 @@ a.impilo-contents-link:hover {
   .impilo-cms-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
 
-:root { --impilo-css-build: "2026-12-18T23:55"; }
+/* Preview header: the title and subtitle always use the header's own ink colour, so a dark
+   header (Dark Blue, Noir…) never shows a dark title on it. */
+.impilo-article-preview-header h1,
+.impilo-article-preview-header p,
+.impilo-article-preview-header .impilo-article-preview-eyebrow {
+  color: inherit !important;
+}
+
+/* Blocks the chosen layout has no place for follow after it, in normal reading order. */
+.impilo-article-preview-continued {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+/* Editor sidebar: one layout card per row, so names like "Editorial Feature" never break mid-word. */
+.impilo-template-grid {
+  grid-template-columns: 1fr !important;
+}
+.impilo-template-grid button {
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: start;
+}
+.impilo-template-grid button .impilo-template-number { grid-row: span 2; margin: 0 !important; }
+.impilo-template-grid button strong,
+.impilo-template-grid button small {
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  hyphens: none;
+  min-width: 0;
+}
+.impilo-template-grid button strong { font-size: 0.78rem !important; margin-bottom: 3px !important; }
+.impilo-template-grid button small { font-size: 0.68rem; line-height: 1.4; color: #a9a39a; }
+
+:root { --impilo-css-build: "2026-12-19T00:20"; }

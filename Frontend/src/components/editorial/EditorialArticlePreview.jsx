@@ -75,7 +75,11 @@ function slotPool(blocks) {
     groups[key].push(block);
   });
 
-  const consumed = new Set();
+  // The header shows the title, subtitle (deck) and label (eyebrow), and footnotes have their own
+  // section: never hand these to a layout slot as well.
+  const consumed = new Set(
+    blocks.filter((block) => ["title", "deck", "eyebrow"].includes(blockRole(block)) || isFootnoteBlock(block))
+  );
 
   function take(role, type = null) {
     const direct = groups[role] || [];
@@ -476,17 +480,45 @@ function PortfolioTemplate({ slots }) {
   );
 }
 
+function renderFlowBlock(block, index) {
+  const key = block.id || block.clientId || index;
+  if (block.type === "HEADING") return <Heading key={key} block={block} />;
+  if (block.type === "QUOTE") return <Quote key={key} block={block} />;
+  if (["IMAGE", "VIDEO", "AUDIO"].includes(block.type)) return <Media key={key} block={block} />;
+  return <Paragraph key={key} block={block} />;
+}
+
 function GenericTemplate({ slots }) {
+  return <div className="impilo-article-preview-generic">{slots.rest().map(renderFlowBlock)}</div>;
+}
+
+const TEMPLATE_COMPONENTS = {
+  EDITORIAL_FEATURE: FeatureTemplate,
+  PROFILE: ProfileTemplate,
+  BRAND_POWER: BrandPowerTemplate,
+  EDUCATIONAL: EducationalTemplate,
+  MEDIA_FEATURE: MediaFeatureTemplate,
+  PORTFOLIO: PortfolioTemplate,
+};
+
+// The chosen layout places the blocks it was designed for; every other block of the article
+// follows after it, in order, so nothing an editor wrote is ever left out of the preview.
+// The pool is made fresh on each render, so drawing twice (React StrictMode in development)
+// gives the same result: a shared pool used to run dry on the second draw and show empty slots.
+function TemplateBody({ templateId, blocks, theme }) {
+  const slots = slotPool(blocks);
+  const Template = TEMPLATE_COMPONENTS[templateId] || GenericTemplate;
+  const designed = Template({ slots, theme });
+  const remaining = slots.rest();
   return (
-    <div className="impilo-article-preview-generic">
-      {slots.rest().map((block, index) => {
-        if (isFootnoteBlock(block)) return null;
-        if (block.type === "HEADING") return <Heading key={block.id || block.clientId || index} block={block} />;
-        if (block.type === "QUOTE") return <Quote key={block.id || block.clientId || index} block={block} />;
-        if (["IMAGE", "VIDEO", "AUDIO"].includes(block.type)) return <Media key={block.id || block.clientId || index} block={block} />;
-        return <Paragraph key={block.id || block.clientId || index} block={block} />;
-      })}
-    </div>
+    <>
+      {designed}
+      {remaining.length > 0 && (
+        <div className="impilo-article-preview-generic impilo-article-preview-continued">
+          {remaining.map(renderFlowBlock)}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -512,7 +544,6 @@ export function ArticlePreviewDocument({
     PORTFOLIO: "VISUAL PORTFOLIO",
   };
 
-  const slots = useMemo(() => slotPool(blocks), [blocks]);
 
   return (
     <div
@@ -535,13 +566,7 @@ export function ArticlePreviewDocument({
       />
 
       <main className="impilo-article-preview-body">
-        {resolvedTemplate === "EDITORIAL_FEATURE" && <FeatureTemplate slots={slots} theme={theme} />}
-        {resolvedTemplate === "PROFILE" && <ProfileTemplate slots={slots} />}
-        {resolvedTemplate === "BRAND_POWER" && <BrandPowerTemplate slots={slots} theme={theme} />}
-        {resolvedTemplate === "EDUCATIONAL" && <EducationalTemplate slots={slots} theme={theme} />}
-        {resolvedTemplate === "MEDIA_FEATURE" && <MediaFeatureTemplate slots={slots} theme={theme} />}
-        {resolvedTemplate === "PORTFOLIO" && <PortfolioTemplate slots={slots} />}
-        {!TEMPLATE_NAMES[resolvedTemplate] && <GenericTemplate slots={slots} />}
+        <TemplateBody templateId={resolvedTemplate} blocks={blocks} theme={theme} />
 
         <FootnoteSection blocks={blocks} />
 
