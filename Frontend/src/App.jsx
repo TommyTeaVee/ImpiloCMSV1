@@ -63,6 +63,7 @@ function App() {
 
         {/* Administration */}
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/:section" element={<AdminDashboard />} />
 
         {/* Development and testing */}
         <Route path="/media-picker-test" element={<MediaPickerTest />} />

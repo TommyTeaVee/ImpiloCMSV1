@@ -11,6 +11,11 @@ const {
   approveArticle,
   publishArticle
 } = require("../controllers/articleController");
+const {
+  deleteArticle,
+  unpublishArticle,
+  duplicateArticle
+} = require("../controllers/articleManageController");
 
 const {
   authenticate,
@@ -105,5 +110,33 @@ router.post(
   publishArticle
 );
 
+
+// ==================================================
+// HOUSEKEEPING: delete, unpublish, duplicate
+// ==================================================
+
+// Delete (ADMIN / EDITOR any article, WRITER own drafts; refused while placed in an issue)
+router.delete(
+  "/manage/:id",
+  authenticate,
+  requireRole("ADMIN", "EDITOR", "WRITER"),
+  deleteArticle
+);
+
+// Take a published / approved article off the site, back to draft
+router.post(
+  "/:id/unpublish",
+  authenticate,
+  requireRole("ADMIN", "EDITOR"),
+  unpublishArticle
+);
+
+// Make a draft copy
+router.post(
+  "/:id/duplicate",
+  authenticate,
+  requireRole("ADMIN", "EDITOR", "WRITER"),
+  duplicateArticle
+);
 
 module.exports = router;

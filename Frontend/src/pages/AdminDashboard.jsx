@@ -4,8 +4,21 @@ import React, {
 } from "react";
 
 import {
-  useNavigate
+  useNavigate,
+  useParams
 } from "react-router-dom";
+
+// Each CMS section has its own address (/admin/<section>), so refresh, Back/Forward and
+// bookmarks work. /admin is the overview.
+const SECTIONS = [
+  "overview",
+  "editorial",
+  "in-review",
+  "magazine",
+  "media",
+  "users",
+  "settings"
+];
 
 import api from "../services/api";
 
@@ -34,8 +47,12 @@ export default function AdminDashboard() {
   const [loading, setLoading] =
     useState(true);
 
-  const [activeTab, setActiveTab] =
-    useState("overview");
+  const { section } = useParams();
+
+  const activeTab =
+    SECTIONS.includes(section)
+      ? section
+      : "overview";
 
 
   // ==================================================
@@ -176,12 +193,14 @@ export default function AdminDashboard() {
   // ==================================================
 
   function selectTab(tab) {
-
-    setActiveTab(
-      tab
+    navigate(
+      tab === "overview"
+        ? "/admin"
+        : `/admin/${tab}`
     );
-
+    window.scrollTo({ top: 0 });
   }
+
 
 
   // ==================================================

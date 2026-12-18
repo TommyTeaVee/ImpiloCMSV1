@@ -588,13 +588,11 @@ async function updateArticle(req, res) {
 
       data.wordCount = wordCount;
 
-      await prisma.articleBlock.deleteMany({
-        where: {
-          articleId: id
-        }
-      });
-
+      // Old blocks are removed and new ones written in the SAME update, which Prisma runs as one
+      // transaction: if anything fails (a slug already in use, a bad block), the article keeps its
+      // content. (Deleting first and updating after used to wipe the article on any error.)
       data.blocks = {
+        deleteMany: {},
         create: blocks.map((block, index) => ({
           type: block.type,
           position: index,
@@ -638,6 +636,12 @@ async function updateArticle(req, res) {
       "Update article error:",
       error
     );
+
+    if (error.code === "P2002") {
+      return res.status(409).json({
+        message: "Another article already uses this slug (web address). Change the slug and save again."
+      });
+    }
 
     return res.status(400).json({
       message: error.message || "Unable to update article"

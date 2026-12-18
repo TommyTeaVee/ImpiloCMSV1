@@ -1,74 +1,57 @@
-
-import React, {
-  useEffect,
-  useState
-} from "react";
-
-import {
-  useLocation,
-  useNavigate
-} from "react-router-dom";
-import InReviewArticles from "./InReviewArticle";
+import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import api from "../services/api";
 
-export default function EditorialCMS({
-  onOpenInReview
-}) {
+// The CMS article list: search, filter by status, and every action on an article
+// (edit, view on the site, submit / approve / publish, unpublish, duplicate, delete).
+// Search and filter live in the address (?q=…&status=…), so refresh and Back keep them.
 
+const STATUSES = [
+  ["ALL", "All"],
+  ["DRAFT", "Drafts"],
+  ["IN_REVIEW", "In review"],
+  ["APPROVED", "Approved"],
+  ["PUBLISHED", "Published"],
+];
+
+const STATUS_CLASS = { PUBLISHED: "published", APPROVED: "approved", IN_REVIEW: "review", DRAFT: "draft" };
+
+function statusOf(article) {
+  return String(article?.status || "DRAFT").toUpperCase();
+}
+
+function formatDate(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export default function EditorialCMS({ onOpenInReview }) {
   const navigate = useNavigate();
-  const location = useLocation();
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") || "";
+  const statusFilter = STATUSES.some(([id]) => id === params.get("status")) ? params.get("status") : "ALL";
 
-  const [articles, setArticles] =
-    useState([]);
+  const [articles, setArticles] = useState([]);
+  const [me, setMe] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(null); // "<articleId>-<action>"
+  const [confirmDelete, setConfirmDelete] = useState(null); // article waiting for "Yes, delete"
 
-  const [loading, setLoading] =
-    useState(true);
-
-  const [error, setError] =
-    useState("");
-
-  const [message, setMessage] =
-    useState("");
-
-  const [actionLoading, setActionLoading] =
-    useState(null);
-
-  // ==================================================
-  // LOAD ARTICLES
-  // ==================================================
+  const isStaff = me && (me.role === "ADMIN" || me.role === "EDITOR");
 
   async function loadArticles() {
     try {
       setLoading(true);
       setError("");
-
-      const response =
-        await api.get("/articles/manage");
-
-      const data =
-        response.data;
-
-      if (Array.isArray(data)) {
-        setArticles(data);
-      } else if (
-        Array.isArray(data?.articles)
-      ) {
-        setArticles(data.articles);
-      } else {
-        setArticles([]);
-      }
-
+      const { data } = await api.get("/articles/manage");
+      setArticles(Array.isArray(data) ? data : Array.isArray(data?.articles) ? data.articles : []);
     } catch (err) {
-      console.error(
-        "Load articles error:",
-        err
-      );
-
-      setError(
-        err.response?.data?.message ||
-        "Unable to load articles."
-      );
-
+      setError(err.response?.data?.message || "Unable to load articles.");
     } finally {
       setLoading(false);
     }
@@ -76,527 +59,239 @@ export default function EditorialCMS({
 
   useEffect(() => {
     loadArticles();
+    api.get("/auth/me").then(({ data }) => setMe(data?.user || null)).catch(() => setMe(null));
   }, []);
 
-  // ==================================================
-  // BACK
-  // ==================================================
-
-  function goBack() {
-    navigate(
-      "/admin",
-      {
-        replace: true
-      }
-    );
-  }
-
-  // ==================================================
-  // NEW ARTICLE
-  // ==================================================
-
-  function createNewArticle() {
-    navigate(
-      "/editorial/new"
-    );
-  }
-
-  // ==================================================
-  // OPEN ARTICLE
-  // ==================================================
-
-  function openArticle(article) {
-    navigate(
-      `/editorial/new?articleId=${article.id}`
-    );
-  }
-
-  // ==================================================
-  // STATUS
-  // ==================================================
-
-  function getStatusClass(status) {
-
-    switch (
-      String(status || "")
-        .toUpperCase()
-    ) {
-
-      case "PUBLISHED":
-        return "published";
-
-      case "APPROVED":
-        return "approved";
-
-      case "IN_REVIEW":
-        return "review";
-
-      case "DRAFT":
-      default:
-        return "draft";
+  function setFilter(next) {
+    const p = new URLSearchParams(params);
+    for (const [k, v] of Object.entries(next)) {
+      if (!v || v === "ALL") p.delete(k);
+      else p.set(k, v);
     }
+    setParams(p, { replace: true });
   }
 
-  // ==================================================
-  // STATUS LABEL
-  // ==================================================
+  const counts = useMemo(() => {
+    const c = { ALL: articles.length };
+    for (const a of articles) c[statusOf(a)] = (c[statusOf(a)] || 0) + 1;
+    return c;
+  }, [articles]);
 
-  function getStatusLabel(status) {
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return articles.filter((a) => {
+      if (statusFilter !== "ALL" && statusOf(a) !== statusFilter) return false;
+      if (!q) return true;
+      const author = a.author?.displayName || a.author?.username || "";
+      return [a.title, a.slug, a.excerpt, author].some((v) => String(v || "").toLowerCase().includes(q));
+    });
+  }, [articles, query, statusFilter]);
 
-    if (!status) {
-      return "DRAFT";
-    }
-
-    return String(status)
-      .replace(
-        /_/g,
-        " "
-      )
-      .toUpperCase();
-  }
-
-  // ==================================================
-  // ARTICLE WORKFLOW
-  // ==================================================
-
-  async function runArticleAction(
-    article,
-    action
-  ) {
-
-    if (!article?.id) {
-      return;
-    }
-
-    const actionKey =
-      `${article.id}-${action}`;
-
+  async function run(article, action) {
+    const key = `${article.id}-${action}`;
+    const calls = {
+      submit: () => api.post(`/articles/${article.id}/submit`),
+      approve: () => api.post(`/articles/${article.id}/approve`),
+      publish: () => api.post(`/articles/${article.id}/publish`),
+      unpublish: () => api.post(`/articles/${article.id}/unpublish`),
+      duplicate: () => api.post(`/articles/${article.id}/duplicate`),
+      delete: () => api.delete(`/articles/manage/${article.id}`),
+    };
+    if (!calls[action]) return;
     try {
-
-      setActionLoading(actionKey);
+      setBusy(key);
       setError("");
       setMessage("");
-
-      let endpoint = "";
-
-      switch (action) {
-
-        case "submit":
-          endpoint =
-            `/articles/${article.id}/submit`;
-          break;
-
-        case "approve":
-          endpoint =
-            `/articles/${article.id}/approve`;
-          break;
-
-        case "publish":
-          endpoint =
-            `/articles/${article.id}/publish`;
-          break;
-
-        default:
-          return;
-      }
-
-      const response =
-        await api.post(endpoint);
-
-      setMessage(
-        response.data?.message ||
-        "Article workflow updated."
-      );
-
+      const { data } = await calls[action]();
+      setMessage(data?.message || "Done.");
+      setConfirmDelete(null);
       await loadArticles();
-
     } catch (err) {
-
-      console.error(
-        `Article ${action} error:`,
-        err
-      );
-
-      setError(
-        err.response?.data?.message ||
-        `Unable to ${action} article.`
-      );
-
+      setError(err.response?.data?.message || `Unable to ${action} the article.`);
     } finally {
-
-      setActionLoading(null);
+      setBusy(null);
     }
   }
 
-  // ==================================================
-  // WORKFLOW ACTIONS
-  // ==================================================
-
-  function renderWorkflowActions(article) {
-
-    const status =
-      String(
-        article.status || "DRAFT"
-      ).toUpperCase();
-
-    const submitKey =
-      `${article.id}-submit`;
-
-    const approveKey =
-      `${article.id}-approve`;
-
-    const publishKey =
-      `${article.id}-publish`;
-
-    if (status === "DRAFT") {
-
-      return (
-        <button
-          type="button"
-          className="impilo-glass-btn"
-          onClick={() =>
-            runArticleAction(
-              article,
-              "submit"
-            )
-          }
-          disabled={
-            actionLoading !== null
-          }
-        >
-          {actionLoading === submitKey
-            ? "Submitting..."
-            : "Submit for Review"}
-        </button>
-      );
-    }
-
-    if (status === "IN_REVIEW") {
-
-      return (
-        <button
-          type="button"
-          className="impilo-glass-btn"
-          onClick={() =>
-            runArticleAction(
-              article,
-              "approve"
-            )
-          }
-          disabled={
-            actionLoading !== null
-          }
-        >
-          {actionLoading === approveKey
-            ? "Approving..."
-            : "Approve"}
-        </button>
-      );
-    }
-
-    if (status === "APPROVED") {
-
-      return (
-        <button
-          type="button"
-          className="impilo-glass-btn"
-          onClick={() =>
-            runArticleAction(
-              article,
-              "publish"
-            )
-          }
-          disabled={
-            actionLoading !== null
-          }
-        >
-          {actionLoading === publishKey
-            ? "Publishing..."
-            : "Publish"}
-        </button>
-      );
-    }
-
-    return null;
+  function workflowButton(article) {
+    const status = statusOf(article);
+    const step =
+      status === "DRAFT" ? ["submit", "Submit for review"]
+        : status === "IN_REVIEW" && isStaff ? ["approve", "Approve"]
+          : status === "APPROVED" && isStaff ? ["publish", "Publish"]
+            : null;
+    if (!step) return null;
+    const [action, label] = step;
+    return (
+      <button type="button" className="impilo-glass-btn is-primary" disabled={busy !== null} onClick={() => run(article, action)}>
+        {busy === `${article.id}-${action}` ? "Working…" : label}
+      </button>
+    );
   }
-
-  // ==================================================
-  // RENDER
-  // ==================================================
 
   return (
     <main className="impilo-editorial-cms">
-
-      {/* ==========================================
-          HEADER
-      ========================================== */}
-
-      <header
-        className="impilo-editorial-cms-header"
-      >
-
+      <header className="impilo-editorial-cms-header">
         <div>
-
-          <span>
-            IMPILO EDITORIAL CMS
-          </span>
-
-          <h1>
-            Articles
-          </h1>
-
-          <p>
-            Create, edit and manage
-            editorial content.
-          </p>
-
+          <span>IMPILO EDITORIAL CMS</span>
+          <h1>Articles</h1>
+          <p>Create, edit and manage editorial content.</p>
         </div>
-
-<div
-  className="impilo-editorial-cms-actions"
->
-  <button
-    type="button"
-    className="impilo-editorial-back-button"
-    onClick={goBack}
-  >
-    ← Back
-  </button>
-
-  <button
-    type="button"
-    className="impilo-glass-btn"
-    onClick={onOpenInReview}
-  >
-    In Review
-  </button>
-
-  <button
-    type="button"
-    className="impilo-glass-btn"
-    onClick={createNewArticle}
-  >
-    + New Article
-  </button>
-</div>
-
+        <div className="impilo-editorial-cms-actions">
+          <button type="button" className="impilo-editorial-back-button" onClick={() => navigate("/admin")}>
+            ← Back
+          </button>
+          {onOpenInReview && (
+            <button type="button" className="impilo-glass-btn" onClick={onOpenInReview}>
+              In Review
+            </button>
+          )}
+          <button type="button" className="impilo-glass-btn" onClick={() => navigate("/editorial/new")}>
+            + New Article
+          </button>
+        </div>
       </header>
 
-      {/* ==========================================
-          MESSAGE
-      ========================================== */}
-
-      {message && (
-        <div
-          className="impilo-editorial-message"
-          role="status"
-        >
-          ✓ {message}
-        </div>
-      )}
-
-      {/* ==========================================
-          ERROR
-      ========================================== */}
-
-      {error && (
-        <div
-          className="impilo-editorial-error"
-          role="alert"
-        >
-          {error}
-        </div>
-      )}
-
-      {/* ==========================================
-          LOADING
-      ========================================== */}
-
-      {loading && (
-        <div
-          className="impilo-editorial-loading"
-        >
-          Loading articles...
-        </div>
-      )}
-
-      {/* ==========================================
-          EMPTY
-      ========================================== */}
-
-      {!loading &&
-        !error &&
-        articles.length === 0 && (
-
-          <section
-            className="impilo-editorial-empty"
-          >
-
-            <div>
-              ✦
-            </div>
-
-            <h2>
-              No articles yet
-            </h2>
-
-            <p>
-              Start your first IMPILO
-              editorial story.
-            </p>
-
+      {/* search + status filter */}
+      <div className="impilo-cms-toolbar">
+        <label className="impilo-cms-search">
+          <span className="impilo-visually-hidden">Search articles</span>
+          <input
+            type="search"
+            placeholder="Search title, slug or author…"
+            value={query}
+            onChange={(e) => setFilter({ q: e.target.value })}
+          />
+        </label>
+        <div className="impilo-cms-filters" role="tablist" aria-label="Filter by status">
+          {STATUSES.map(([id, label]) => (
             <button
+              key={id}
               type="button"
-              className="impilo-glass-btn"
-              onClick={createNewArticle}
+              role="tab"
+              aria-selected={statusFilter === id}
+              className={statusFilter === id ? "is-active" : ""}
+              onClick={() => setFilter({ status: id })}
             >
-              Create First Article
+              {label} <small>{counts[id] || 0}</small>
             </button>
+          ))}
+        </div>
+      </div>
 
-          </section>
-        )}
+      {message && <div className="impilo-editorial-message" role="status">✓ {message}</div>}
+      {error && <div className="impilo-editorial-error" role="alert">{error}</div>}
+      {loading && <div className="impilo-editorial-loading">Loading articles...</div>}
 
-      {/* ==========================================
-          ARTICLE LIST
-      ========================================== */}
+      {!loading && !error && articles.length === 0 && (
+        <section className="impilo-editorial-empty">
+          <div>✦</div>
+          <h2>No articles yet</h2>
+          <p>Start your first IMPILO editorial story.</p>
+          <button type="button" className="impilo-glass-btn" onClick={() => navigate("/editorial/new")}>
+            Create First Article
+          </button>
+        </section>
+      )}
 
-      {!loading &&
-        articles.length > 0 && (
+      {!loading && articles.length > 0 && visible.length === 0 && (
+        <p className="impilo-cms-nothing">
+          No articles match. <button type="button" onClick={() => setFilter({ q: "", status: "ALL" })}>Clear search and filter</button>
+        </p>
+      )}
 
-          <section
-            className="impilo-article-list"
-          >
+      {!loading && visible.length > 0 && (
+        <section className="impilo-article-list impilo-cms-list">
+          <div className="impilo-article-list-header">
+            <span>Article</span>
+            <span>Status</span>
+            <span>Words</span>
+            <span>Actions</span>
+          </div>
 
-            {/* LIST HEADER */}
-
-            <div
-              className="impilo-article-list-header"
-            >
-
-              <span>
-                Article
-              </span>
-
-              <span>
-                Status
-              </span>
-
-              <span>
-                Words
-              </span>
-
-              <span>
-                Action
-              </span>
-
-            </div>
-
-            {/* ARTICLES */}
-
-            {articles.map(
-              (article) => (
-
-                <article
-                  key={article.id}
-                  className="impilo-article-row"
-                >
-
-                  {/* ARTICLE */}
-
-                  <div
-                    className="impilo-article-info"
-                  >
-
-                    <h2>
-                      {article.title ||
-                        "Untitled Article"}
-                    </h2>
-
-                    {article.slug && (
-                      <p>
-                        /{article.slug}
-                      </p>
-                    )}
-
-                    {article.author && (
-                      <small>
-                        By{" "}
-                        {article.author.displayName ||
-                          article.author.username}
-                      </small>
-                    )}
-
-                  </div>
-
-                  {/* STATUS */}
-
-                  <div>
-
-                    <span
-                      className={
-                        `impilo-article-status ${
-                          getStatusClass(
-                            article.status
-                          )
-                        }`
-                      }
+          {visible.map((article) => {
+            const status = statusOf(article);
+            const mine = me && article.authorId === me.id;
+            const canDelete = isStaff || (mine && status === "DRAFT");
+            const confirming = confirmDelete === article.id;
+            return (
+              <article key={article.id} className="impilo-article-row">
+                <div className="impilo-article-info">
+                  <h2>
+                    <a
+                      href={`/editorial/new?articleId=${article.id}`}
+                      onClick={(e) => { e.preventDefault(); navigate(`/editorial/new?articleId=${article.id}`); }}
                     >
-                      {getStatusLabel(
-                        article.status
+                      {article.title || "Untitled Article"}
+                    </a>
+                  </h2>
+                  {article.slug && <p>/{article.slug}</p>}
+                  <small>
+                    {article.author && <>By {article.author.displayName || article.author.username} · </>}
+                    Updated {formatDate(article.updatedAt || article.createdAt)}
+                    {status === "PUBLISHED" && article.publishedAt && <> · Published {formatDate(article.publishedAt)}</>}
+                  </small>
+                </div>
+
+                <div>
+                  <span className={`impilo-article-status ${STATUS_CLASS[status] || "draft"}`}>
+                    {status.replace(/_/g, " ")}
+                  </span>
+                </div>
+
+                <div>
+                  <strong>{article.wordCount ?? 0}</strong>
+                  <span> words</span>
+                </div>
+
+                <div className="impilo-article-actions impilo-cms-actions">
+                  {confirming ? (
+                    <div className="impilo-cms-confirm" role="alert">
+                      <span>Delete "{article.title || "this article"}" for good?</span>
+                      <button type="button" className="impilo-glass-btn is-danger" disabled={busy !== null} onClick={() => run(article, "delete")}>
+                        {busy === `${article.id}-delete` ? "Deleting…" : "Yes, delete"}
+                      </button>
+                      <button type="button" className="impilo-glass-btn" onClick={() => setConfirmDelete(null)}>Cancel</button>
+                    </div>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="impilo-glass-btn"
+                        disabled={busy !== null}
+                        onClick={() => navigate(`/editorial/new?articleId=${article.id}`)}
+                      >
+                        Edit
+                      </button>
+                      {workflowButton(article)}
+                      {status === "PUBLISHED" && article.slug && (
+                        <a className="impilo-glass-btn" href={`/articles/${article.slug}`} target="_blank" rel="noopener noreferrer">
+                          View ↗
+                        </a>
                       )}
-                    </span>
-
-                  </div>
-
-                  {/* WORD COUNT */}
-
-                  <div>
-
-                    <strong>
-                      {article.wordCount ?? 0}
-                    </strong>
-
-                    <span>
-                      {" "}words
-                    </span>
-
-                  </div>
-
-                  {/* ACTIONS */}
-
-                  <div
-                    className="impilo-article-actions"
-                  >
-
-                    <button
-                      type="button"
-                      className="impilo-glass-btn"
-                      onClick={() =>
-                        openArticle(
-                          article
-                        )
-                      }
-                      disabled={
-                        actionLoading !== null
-                      }
-                    >
-                      Open
-                    </button>
-
-                    {renderWorkflowActions(
-                      article
-                    )}
-
-                  </div>
-
-                </article>
-              )
-            )}
-
-          </section>
-        )}
-
+                      {isStaff && (status === "PUBLISHED" || status === "APPROVED") && (
+                        <button type="button" className="impilo-glass-btn" disabled={busy !== null} onClick={() => run(article, "unpublish")}>
+                          {busy === `${article.id}-unpublish` ? "Working…" : "Unpublish"}
+                        </button>
+                      )}
+                      {(isStaff || mine) && (
+                        <button type="button" className="impilo-glass-btn" disabled={busy !== null} onClick={() => run(article, "duplicate")}>
+                          {busy === `${article.id}-duplicate` ? "Copying…" : "Duplicate"}
+                        </button>
+                      )}
+                      {canDelete && (
+                        <button type="button" className="impilo-glass-btn is-danger" disabled={busy !== null} onClick={() => setConfirmDelete(article.id)}>
+                          Delete
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      )}
     </main>
   );
 }
-
