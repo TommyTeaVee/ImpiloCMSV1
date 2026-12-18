@@ -66,12 +66,15 @@ async function getMediaAssets(req, res) {
 
         orderBy: {
           createdAt: "desc"
-        }
+        },
+
+        include: { _count: { select: { blocks: true } } }
       });
 
 
     return res.json({
-      media: media.map(presentMedia)
+      // usedIn: how many article blocks show this file (the Media Library warns before deleting)
+      media: media.map(({ _count, ...item }) => ({ ...presentMedia(item), usedIn: _count?.blocks || 0 }))
     });
 
 
@@ -379,6 +382,22 @@ async function deleteMedia(req, res) {
       });
     }
 
+
+    // A file still shown in an article is not deleted: the article would silently lose its picture.
+    const usedBy = await prisma.articleBlock.findMany({
+      where: { mediaId: id },
+      select: { article: { select: { id: true, title: true, slug: true } } },
+      take: 50
+    });
+    if (usedBy.length) {
+      const seen = new Map();
+      for (const b of usedBy) if (b.article && !seen.has(b.article.id)) seen.set(b.article.id, b.article);
+      return res.status(409).json({
+        code: "MEDIA_IN_USE",
+        message: "This file is used in an article. Replace it there first, then delete it.",
+        articles: [...seen.values()]
+      });
+    }
 
     await prisma.mediaAsset.delete({
       where: {

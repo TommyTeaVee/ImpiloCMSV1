@@ -1,0 +1,99 @@
+/* =========================================================
+   CMS → MEDIA LIBRARY: upload, search, details, safe delete
+   ========================================================= */
+.impilo-ml { position: relative; display: grid; gap: 16px; }
+.impilo-ml-drop {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 18px 20px; border-radius: 14px; border: 1.5px dashed rgba(212, 175, 55, .45);
+  background: linear-gradient(135deg, rgba(212, 175, 55, .08), rgba(212, 175, 55, .02));
+}
+.impilo-ml-drop strong { display: block; font: 700 17px/1.3 Georgia, serif; }
+.impilo-ml-drop span { display: block; margin-top: 3px; font-size: 13px; opacity: .72; }
+.impilo-ml-upload-btn {
+  padding: 12px 20px; border-radius: 10px; border: 0; background: #d4af37; color: #15120a;
+  font: 800 13px/1 Montserrat, Arial, sans-serif; letter-spacing: .04em; cursor: pointer; white-space: nowrap;
+}
+.impilo-ml-upload-btn:hover { background: #e3c24f; }
+
+.impilo-ml-uploads { border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px; padding: 10px 14px; display: grid; gap: 6px; background: rgba(255, 255, 255, .02); }
+.impilo-ml-uploads-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.impilo-ml-uploads-head button, .impilo-ml-link { background: none; border: 0; padding: 0; color: #d4af37; text-decoration: underline; cursor: pointer; font: inherit; }
+.impilo-ml-upload { display: grid; grid-template-columns: minmax(0, 1fr) 70px minmax(120px, 220px); gap: 10px; align-items: center; font-size: 12.5px; }
+.impilo-ml-upload .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.impilo-ml-upload .size { opacity: .6; text-align: right; }
+.impilo-ml-upload .bar { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.impilo-ml-upload .bar i { display: block; height: 100%; background: #d4af37; transition: width .2s ease; }
+.impilo-ml-upload.is-done .msg { color: #7fd49a; }
+.impilo-ml-upload.is-error .msg { color: #ff9b9b; }
+
+.impilo-ml-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+.impilo-ml-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.impilo-ml-body.has-panel { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+.impilo-ml-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.impilo-ml-card {
+  width: 100%; display: grid; padding: 0; overflow: hidden; text-align: left; cursor: pointer; color: inherit;
+  border-radius: 12px; border: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .025);
+  transition: border-color .15s ease, transform .15s ease;
+}
+.impilo-ml-card:hover { border-color: rgba(212, 175, 55, .55); transform: translateY(-1px); }
+.impilo-ml-card.is-selected { border-color: #d4af37; box-shadow: 0 0 0 2px rgba(212, 175, 55, .35); }
+.impilo-ml-thumb { position: relative; display: block; aspect-ratio: 4 / 3; background: #15140f; }
+.impilo-ml-thumb img, .impilo-ml-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.impilo-ml-audio { display: grid; place-items: center; height: 100%; font-size: 40px; color: #d4af37; }
+.impilo-ml-type { position: absolute; top: 8px; left: 8px; padding: 3px 7px; border-radius: 6px; background: rgba(0, 0, 0, .65); font: 800 9px/1 Montserrat, Arial, sans-serif; letter-spacing: .1em; font-style: normal; }
+.impilo-ml-meta { display: grid; gap: 2px; padding: 9px 11px 11px; }
+.impilo-ml-meta strong { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.impilo-ml-meta small { font-size: 11px; opacity: .65; }
+.impilo-ml-meta small b { color: #ffbe3c; font-weight: 700; }
+.impilo-ml-empty { display: grid; gap: 6px; justify-items: start; padding: 30px; border: 1px dashed rgba(255, 255, 255, .15); border-radius: 12px; }
+
+.impilo-ml-panel {
+  position: sticky; top: 16px; display: grid; gap: 12px; padding: 16px; border-radius: 14px;
+  border: 1px solid rgba(212, 175, 55, .35); background: #121110; max-height: calc(100vh - 32px); overflow: auto;
+}
+.impilo-ml-panel-head { display: flex; justify-content: space-between; align-items: center; }
+.impilo-ml-panel-head strong { font: 700 18px/1 Georgia, serif; }
+.impilo-ml-panel-head button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .2); background: transparent; color: inherit; font-size: 20px; cursor: pointer; }
+.impilo-ml-preview { border-radius: 10px; overflow: hidden; background: #0a0a09; display: grid; place-items: center; min-height: 80px; }
+.impilo-ml-preview img, .impilo-ml-preview video { width: 100%; max-height: 260px; object-fit: contain; display: block; }
+.impilo-ml-preview audio { width: 100%; margin: 14px; }
+.impilo-ml-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 12.5px; }
+.impilo-ml-facts dt { opacity: .6; }
+.impilo-ml-facts dd { margin: 0; overflow-wrap: anywhere; }
+.impilo-ml-field { display: grid; gap: 5px; font-size: 12.5px; }
+.impilo-ml-field > span { font-weight: 700; }
+.impilo-ml-field small { font-weight: 400; opacity: .6; }
+.impilo-ml-field textarea, .impilo-ml-field input {
+  width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 8px; resize: vertical;
+  border: 1px solid rgba(255, 255, 255, .15); background: rgba(255, 255, 255, .04); color: inherit; font-family: inherit; font-size: 13px; line-height: 1.4;
+}
+.impilo-ml-field textarea:focus, .impilo-ml-field input:focus { outline: 2px solid #d4af37; outline-offset: 1px; }
+.impilo-ml-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.impilo-ml-actions button, .impilo-ml-actions a {
+  padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, .45); background: transparent;
+  color: #d4af37; font: 700 12px/1.2 Montserrat, Arial, sans-serif; text-decoration: none; cursor: pointer;
+}
+.impilo-ml-actions button.primary { background: #d4af37; color: #15120a; border-color: #d4af37; }
+.impilo-ml-actions button:disabled { opacity: .45; cursor: default; }
+.impilo-ml-panel-msg { margin: 0; font-size: 12.5px; color: #7fd49a; overflow-wrap: anywhere; }
+.impilo-ml-danger { border-top: 1px solid rgba(255, 255, 255, .08); padding-top: 12px; }
+.impilo-ml-delete { background: none; border: 0; padding: 0; color: #ff9b9b; text-decoration: underline; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 600; }
+.impilo-ml-confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12.5px; }
+.impilo-ml-confirm span { flex: 1 1 100%; }
+.impilo-ml-confirm button { padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .2); background: transparent; color: inherit; font-weight: 700; cursor: pointer; }
+.impilo-ml-confirm button.danger { background: #c0392b; border-color: #c0392b; color: #fff; }
+.impilo-ml-inuse { display: grid; gap: 4px; font-size: 12.5px; padding: 10px 12px; border-radius: 8px; background: rgba(255, 190, 60, .08); border: 1px solid rgba(255, 190, 60, .35); }
+.impilo-ml-inuse ul { margin: 4px 0 0; padding-left: 18px; }
+.impilo-ml-inuse a { color: #d4af37; }
+
+.impilo-ml-dropzone { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; background: rgba(10, 9, 6, .78); pointer-events: none; }
+.impilo-ml-dropzone div { padding: 40px 60px; border-radius: 20px; border: 2px dashed #d4af37; color: #d4af37; font: 700 26px/1 Georgia, serif; }
+
+@media (max-width: 900px) {
+  .impilo-ml-body.has-panel { grid-template-columns: minmax(0, 1fr); }
+  .impilo-ml-panel { position: fixed; inset: auto 0 0 0; top: auto; max-height: 82vh; border-radius: 18px 18px 0 0; z-index: 950; box-shadow: 0 -20px 60px rgba(0, 0, 0, .6); }
+  .impilo-ml-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .impilo-ml-upload { grid-template-columns: minmax(0, 1fr) minmax(90px, 140px); }
+  .impilo-ml-upload .size { display: none; }
+}
