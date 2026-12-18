@@ -10,6 +10,7 @@ import {
 
 import { trackGameEvent } from "../../services/Matomo";
 import { startGameHost } from "../../services/gameHost";
+import { gameSlugFromUrl } from "../../lib/gamesCatalog";
 
 function safeGameUrl(value) {
   if (!value || typeof value !== "string") return "";
@@ -322,7 +323,14 @@ export default function GamePageRenderer({ page }) {
         </div>
 
         <footer className="impilo-game-footer">
-          <span>AN IMPILO INTERACTIVE EXPERIENCE</span>
+          {gameSlugFromUrl(gameUrl) ? (
+            // a plain link: the reader leaves the flipbook for the game's own page
+            <a className="impilo-game-guide-link" href={`/games/${gameSlugFromUrl(gameUrl)}`}>
+              How to play &amp; leaderboard →
+            </a>
+          ) : (
+            <span>AN IMPILO INTERACTIVE EXPERIENCE</span>
+          )}
 
           {gameUrl && !playerOpen && (
             <button

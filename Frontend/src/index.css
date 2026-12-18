@@ -22064,4 +22064,107 @@ a.impilo-contents-link:hover {
   .impilo-ml-upload .size { display: none; }
 }
 
-:root { --impilo-css-build: "2026-12-19T01:10"; }
+/* =========================================================
+   PUBLIC GAME PAGES: /games and /games/<slug>
+   ========================================================= */
+.impilo-games, .impilo-gguide {
+  --g-ink: #f4efe4; --g-muted: #b9b1a2; --g-gold: #d4af37; --g-line: rgba(212, 175, 55, .22); --g-card: #15130f;
+  min-height: 100vh; background: radial-gradient(1200px 500px at 50% -10%, rgba(212, 175, 55, .12), transparent 60%), #0b0a08;
+  color: var(--g-ink); padding: 28px max(16px, calc((100vw - 1180px) / 2)) 56px; box-sizing: border-box;
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+}
+.impilo-games a, .impilo-gguide a { color: var(--g-gold); }
+.impilo-games-crumbs { margin: 0 0 18px; font-size: 13px; color: var(--g-muted); }
+.impilo-games-crumbs a { color: var(--g-muted); text-decoration: none; }
+.impilo-games-crumbs a:hover { color: var(--g-gold); }
+.impilo-games-hero h1, .impilo-gguide-head h1 { margin: 0; font: 700 clamp(34px, 6vw, 64px)/1.02 Georgia, "Times New Roman", serif; letter-spacing: -.02em; }
+.impilo-games-lead { max-width: 720px; margin: 12px 0 0; font-size: clamp(15px, 1.6vw, 18px); line-height: 1.6; color: var(--g-muted); }
+
+.impilo-games-grid { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.impilo-games-card {
+  display: grid; gap: 8px; height: 100%; box-sizing: border-box; padding: 24px; border-radius: 18px; text-decoration: none;
+  color: var(--g-ink) !important; background: linear-gradient(160deg, #1d1a13, var(--g-card)); border: 1px solid var(--g-line);
+  transition: transform .2s ease, border-color .2s ease;
+}
+.impilo-games-card:hover { transform: translateY(-3px); border-color: var(--g-gold); }
+.impilo-games-genre { font: 800 10px/1 Montserrat, Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--g-gold); }
+.impilo-games-card strong { font: 700 28px/1.1 Georgia, serif; }
+.impilo-games-tagline { font-weight: 600; }
+.impilo-games-text { font-size: 14px; line-height: 1.6; color: var(--g-muted); }
+.impilo-games-cta { margin-top: 6px; font-weight: 800; color: var(--g-gold); }
+.impilo-games-prose, .impilo-games-related { max-width: 760px; margin-top: 40px; line-height: 1.7; }
+.impilo-games-prose h2, .impilo-games-related h2 { font: 700 24px/1.2 Georgia, serif; margin: 28px 0 8px; }
+.impilo-games-prose p { color: var(--g-muted); }
+
+/* the game */
+.impilo-gguide-head { margin-bottom: 20px; }
+.impilo-gstage {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: 82vh; border-radius: 16px; overflow: hidden;
+  background: #050505; border: 1px solid var(--g-line); box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+}
+.impilo-gstage-sudoku, .impilo-gstage-crossword { aspect-ratio: 4 / 3.4; max-width: 980px; margin: 0 auto; }
+.impilo-gstage iframe { width: 100%; height: 100%; border: 0; display: block; }
+.impilo-gstage-full {
+  position: absolute; right: 12px; bottom: 12px; padding: 9px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .25); background: rgba(10, 10, 10, .72); color: #fff; font: 700 12px/1 Montserrat, Arial, sans-serif;
+}
+.impilo-gstage:fullscreen { max-height: none; border-radius: 0; border: 0; }
+.impilo-gguide-note { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--g-muted); }
+
+/* the guide */
+.impilo-gguide-columns { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 36px; margin-top: 44px; align-items: start; }
+.impilo-gguide-main { max-width: 760px; line-height: 1.75; font-size: 16px; }
+.impilo-gguide-main h2 { font: 700 26px/1.2 Georgia, serif; margin: 34px 0 10px; }
+.impilo-gguide-main section:first-child h2 { margin-top: 0; }
+.impilo-gguide-main p, .impilo-gguide-main li { color: #ddd5c5; }
+.impilo-gguide-main ol, .impilo-gguide-main ul { padding-left: 22px; }
+.impilo-gguide-main li { margin: 6px 0; }
+.impilo-gguide-stages { list-style: none; padding: 0 !important; display: grid; gap: 8px; counter-reset: stage; }
+.impilo-gguide-stages li { counter-increment: stage; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; border-radius: 10px; background: var(--g-card); border: 1px solid var(--g-line); }
+.impilo-gguide-stages li::before { content: counter(stage); font: 700 18px/1 Georgia, serif; color: var(--g-gold); min-width: 18px; }
+.impilo-gguide-stages span { color: var(--g-muted); font-size: 14px; }
+.impilo-gguide-table { overflow-x: auto; }
+.impilo-gguide-table table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.impilo-gguide-table th, .impilo-gguide-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, .08); vertical-align: top; }
+.impilo-gguide-table thead th { color: var(--g-gold); font: 800 11px/1 Montserrat, Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; border-bottom-color: var(--g-line); }
+.impilo-gguide-table tbody th { font-weight: 700; color: var(--g-ink); }
+.impilo-gguide-faq details { border-bottom: 1px solid rgba(255, 255, 255, .08); padding: 12px 0; }
+.impilo-gguide-faq summary { cursor: pointer; font-weight: 700; color: var(--g-ink); }
+.impilo-gguide-faq details p { margin: 8px 0 0; }
+
+.impilo-gguide-side { position: sticky; top: 20px; display: grid; gap: 18px; }
+.impilo-gguide-side section { padding: 18px; border-radius: 14px; background: var(--g-card); border: 1px solid var(--g-line); }
+.impilo-gguide-side h2 { margin: 0 0 12px; font: 700 20px/1.2 Georgia, serif; }
+.impilo-gguide-board ol { list-style: none; margin: 0; padding: 0; }
+.impilo-gguide-board li { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); font-size: 14px; }
+.impilo-gguide-board li:last-child { border-bottom: 0; }
+.impilo-gguide-board .rank { font: 700 15px/1.3 Georgia, serif; color: var(--g-muted); }
+.impilo-gguide-board li:nth-child(1) .rank { color: #f5c542; }
+.impilo-gguide-board li:nth-child(2) .rank { color: #d9d9d9; }
+.impilo-gguide-board li:nth-child(3) .rank { color: #d18b47; }
+.impilo-gguide-board .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.impilo-gguide-board .score { font-variant-numeric: tabular-nums; font-weight: 700; }
+.impilo-gguide-board li.is-me { color: var(--g-gold); }
+.impilo-gguide-muted { margin: 0; color: var(--g-muted); font-size: 14px; }
+.impilo-gguide-more ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.impilo-gguide-more a { display: grid; gap: 2px; text-decoration: none; }
+.impilo-gguide-more a strong { color: var(--g-ink); }
+.impilo-gguide-more a span { color: var(--g-muted); font-size: 13px; }
+.impilo-gguide-more a:hover strong { color: var(--g-gold); }
+
+/* ads: below the game area only, with space kept so nothing jumps */
+.impilo-ad { margin: 30px 0; min-height: 280px; display: grid; align-content: start; gap: 6px; }
+.impilo-ad-label { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--g-muted); }
+
+/* the magazine's game page links to the guide */
+.impilo-game-guide-link { color: inherit; font: 800 11px/1.2 Montserrat, Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; opacity: .85; }
+.impilo-game-guide-link:hover { opacity: 1; text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .impilo-gguide-columns { grid-template-columns: 1fr; gap: 10px; margin-top: 28px; }
+  .impilo-gguide-side { position: static; }
+  .impilo-gstage { aspect-ratio: 9 / 13; max-height: 78vh; border-radius: 12px; }
+  .impilo-gstage-stickman { aspect-ratio: 16 / 10; }
+}
+
+:root { --impilo-css-build: "2026-12-19T01:45"; }

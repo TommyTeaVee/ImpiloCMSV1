@@ -12,6 +12,9 @@ export default function SiteFooter() {
       <div className="uk-container">
         <ul className="uk-subnav uk-subnav-divider uk-flex-center uk-margin-small-bottom">
           <li>
+            <Link to="/games">Games</Link>
+          </li>
+          <li>
             <Link to="/about">About</Link>
           </li>
           <li>

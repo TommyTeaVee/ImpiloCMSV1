@@ -12,3 +12,5 @@ export function render(url, data) {
     </InitialDataContext.Provider>
   );
 }
+// The page server reads the game pages' titles, descriptions and FAQ from here.
+export { GAMES, gameBySlug } from "./lib/gamesCatalog";

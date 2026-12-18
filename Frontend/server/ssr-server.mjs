@@ -83,7 +83,7 @@ if (!template.includes("<!--app-head-->") || !template.includes("<!--app-html-->
   process.exit(1);
 }
 
-const { render } = await import(pathToFileURL(SERVER_ENTRY).href);
+const { render, GAMES = [], gameBySlug = () => null } = await import(pathToFileURL(SERVER_ENTRY).href);
 
 /* ------------------------------------------------------------------
    Small helpers
@@ -419,6 +419,133 @@ async function articlePage(slug) {
   return result;
 }
 
+/* ------------------------------------------------------------------
+   Game pages: /games and /games/<slug>. Real pages about each game (how to play, controls,
+   scoring, tips, FAQ, the live leaderboard) so search engines and AdSense see content, not
+   just a game frame.
+   ------------------------------------------------------------------ */
+
+// A few latest stories for the "From the magazine" links (small: slug and title only).
+async function latestStories() {
+  const cached = cacheGet("games:articles");
+  if (cached) return cached;
+  let list = [];
+  try {
+    const { data } = await apiGet("/articles");
+    list = listArticles(data)
+      .filter((a) => a?.slug && a?.title)
+      .slice(0, 4)
+      .map((a) => ({ slug: a.slug, title: articleTitle(a) || a.title }));
+  } catch { /* the page still works without them */ }
+  cacheSet("games:articles", list);
+  return list;
+}
+
+const BREADCRUMB = (items) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: items.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
+});
+
+async function gamesHubPage() {
+  const cached = cacheGet("page:/games");
+  if (cached) return cached;
+  const payload = { "games:articles": await latestStories() };
+  const result = {
+    status: 200,
+    headers: { "Content-Type": HTML, "Cache-Control": PUBLIC_CACHE },
+    body: buildPage({
+      head: headFor({
+        title: `Free Online Games | ${SITE_NAME}`,
+        desc: "Play free games on Impilo Magazine: Stickman Ninja, RPG Sudoku and RPG Crossword. Daily puzzles, no download, and a readers' leaderboard.",
+        canonicalPath: "/games",
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "CollectionPage",
+              name: "Impilo Play: free online games",
+              url: `${SITE}/games`,
+              inLanguage: "en-ZA",
+              isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE },
+            },
+            {
+              "@type": "ItemList",
+              itemListElement: GAMES.map((g, i) => ({
+                "@type": "ListItem", position: i + 1, url: `${SITE}/games/${g.slug}`, name: g.title,
+              })),
+            },
+            BREADCRUMB([[SITE_NAME, SITE], ["Games", `${SITE}/games`]]),
+          ],
+        },
+      }),
+      html: safeRender("/games", payload),
+      data: payload,
+      url: "/games",
+    }),
+  };
+  cacheSet("page:/games", result);
+  return result;
+}
+
+async function gameGuidePage(slug) {
+  const game = gameBySlug(slug);
+  if (!game) return notFoundPage();
+  const key = `page:/games/${game.slug}`;
+  const cached = cacheGet(key);
+  if (cached) return cached;
+
+  let board = null;
+  try {
+    const { data } = await apiGet(`/games/${game.slug}/leaderboard?limit=10`);
+    board = (data?.entries || []).map((e) => ({ username: e.username, score: e.score }));
+  } catch { /* the browser loads it instead */ }
+
+  const payload = { [`game:${game.slug}:board`]: board, "games:articles": await latestStories() };
+  const url = `${SITE}/games/${game.slug}`;
+  const result = {
+    status: 200,
+    headers: { "Content-Type": HTML, "Cache-Control": PUBLIC_CACHE },
+    body: buildPage({
+      head: headFor({
+        title: `${game.title}: Play Free Online | ${SITE_NAME}`,
+        desc: game.description,
+        canonicalPath: `/games/${game.slug}`,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "VideoGame",
+              name: game.title,
+              url,
+              description: game.description,
+              genre: game.genre,
+              gamePlatform: ["Web browser", "Mobile web browser"],
+              applicationCategory: "Game",
+              operatingSystem: "Any",
+              inLanguage: "en-ZA",
+              isAccessibleForFree: true,
+              offers: { "@type": "Offer", price: "0", priceCurrency: "ZAR" },
+              publisher: PUBLISHER,
+            },
+            {
+              "@type": "FAQPage",
+              mainEntity: game.faq.map(([q, a]) => ({
+                "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a },
+              })),
+            },
+            BREADCRUMB([[SITE_NAME, SITE], ["Games", `${SITE}/games`], [game.title, url]]),
+          ],
+        },
+      }),
+      html: safeRender(`/games/${game.slug}`, payload),
+      data: payload,
+      url: `/games/${game.slug}`,
+    }),
+  };
+  cacheSet(key, result);
+  return result;
+}
+
 function notFoundPage() {
   // data-path "/__404__" never matches the address bar, so the browser
   // re-renders fresh instead of trying to hydrate.
@@ -548,6 +675,8 @@ async function sitemap() {
   const urls = [
     `<url><loc>${esc(SITE)}</loc></url>`,
     ...Object.keys(STATIC_PAGES).map((p) => `<url><loc>${esc(`${SITE}${p}`)}</loc></url>`),
+    `<url><loc>${esc(`${SITE}/games`)}</loc></url>`,
+    ...GAMES.map((g) => `<url><loc>${esc(`${SITE}/games/${g.slug}`)}</loc></url>`),
     ...articles
       .filter((a) => a?.slug)
       .map((a) => {
@@ -652,6 +781,10 @@ async function route(pathname) {
 
   const article = pathname.match(/^\/articles\/([A-Za-z0-9_-]+)$/);
   if (article) return articlePage(article[1]);
+
+  if (pathname === "/games") return gamesHubPage();
+  const gameGuide = pathname.match(/^\/games\/([A-Za-z0-9_-]+)$/);
+  if (gameGuide) return gameGuidePage(gameGuide[1]);
 
   if (isPrivate(pathname)) return shellResponse({ noindex: true });
 

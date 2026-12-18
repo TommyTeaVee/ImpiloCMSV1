@@ -71,7 +71,8 @@ export function startGameHost({ gameUrl, getFrames, onTrack }) {
   // whenever a frame (re)loads, and to any game that talks to us before it has one.
   const sendToAllFrames = () => (getFrames() || []).filter(Boolean).forEach((f) => sendIdentity(f.contentWindow));
   const onFrameLoad = (event) => {
-    if ((getFrames() || []).includes(event.target)) setTimeout(() => sendIdentity(event.target.contentWindow), 300);
+    const frame = event.target; // read it now: the browser clears event.target once the event is over
+    if (frame && (getFrames() || []).includes(frame)) setTimeout(() => sendIdentity(frame.contentWindow), 300);
   };
 
   async function leaderboard(target, game, msg) {

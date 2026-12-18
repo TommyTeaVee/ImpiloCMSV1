@@ -4,6 +4,8 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
 import MagazineReader from "./components/magazine/MagazineReader.jsx";
 import ArticlePage from "./pages/ArticlePage.jsx";
+import GamesHub from "./pages/GamesHub.jsx";
+import GameGuidePage from "./pages/GameGuidePage.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import { initMatomo, trackPageView } from "./services/Matomo";
  import { ensureReader } from "./services/readerIdentity";
@@ -44,6 +46,8 @@ function App() {
         <Route path="/contact" element={<ContactsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/articles/:slug" element={<ArticlePage />} />
+        <Route path="/games" element={<GamesHub />} />
+        <Route path="/games/:slug" element={<GameGuidePage />} />
 
         {/* Magazine reader */}
         <Route path="/read/:slug" element={<MagazineReader />} />
