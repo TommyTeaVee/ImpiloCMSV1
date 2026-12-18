@@ -1,36 +1,38 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
 import { Mark, mergeAttributes } from "@tiptap/react";
-import { legacyTextToRichText, textFromRichText, THEME_TONES } from "./RichTextRenderer";
+import { legacyTextToRichText, textFromRichText, THEME_TONES, TEXT_COLOURS, safeColour } from "./RichTextRenderer";
 import { makeThemeStyle } from "../../lib/editorialDesign";
 
-// Text colour from the article's theme: stored as a name ("accent"), shown with CSS.
+// Text colour: a named colour (theme or bright, see TEXT_COLOURS) or a custom #rrggbb code.
 const ToneMark = Mark.create({
   name: "tone",
   addAttributes() {
     return {
       tone: {
-        default: "accent",
-        parseHTML: (el) => el.getAttribute("data-tone"),
-        renderHTML: (attrs) => ({ "data-tone": attrs.tone, class: `impilo-tone impilo-tone-${attrs.tone}` }),
+        default: null,
+        parseHTML: (el) => (THEME_TONES.includes(el.getAttribute("data-tone")) ? el.getAttribute("data-tone") : null),
+        renderHTML: (attrs) => (attrs.tone ? { "data-tone": attrs.tone, class: `impilo-tone impilo-tone-${attrs.tone}` } : {}),
+      },
+      color: {
+        default: null,
+        parseHTML: (el) => safeColour(el.getAttribute("data-color")),
+        renderHTML: (attrs) => {
+          const c = safeColour(attrs.color);
+          return c ? { "data-color": c, style: `color: ${c}` } : {};
+        },
       },
     };
   },
   parseHTML() {
-    return [{ tag: "span[data-tone]", getAttrs: (el) => (THEME_TONES.includes(el.getAttribute("data-tone")) ? {} : false) }];
+    return [{ tag: "span[data-tone]" }, { tag: "span[data-color]" }];
   },
   renderHTML({ HTMLAttributes }) {
     return ["span", mergeAttributes(HTMLAttributes), 0];
   },
 });
-
-const TONE_BUTTONS = [
-  { tone: "accent", title: "Theme colour" },
-  { tone: "gold", title: "IMPILO gold" },
-  { tone: "muted", title: "Soft grey" },
-];
 import { cleanPastedHtml } from "../../lib/articleImport";
 
 
@@ -118,7 +120,19 @@ export default function RichTextBlockEditor({
     editor?.setEditable(!disabled);
   }, [editor, disabled]);
 
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
   if (!editor) return <div className="impilo-richtext-loading">Loading editor…</div>;
+
+  // text colour of the selection (named colour or custom code) and how to apply one
+  const currentTone = editor.getAttributes("tone") || {};
+  const currentSwatch =
+    TEXT_COLOURS.find((c) => c.id === currentTone.tone)?.swatch || safeColour(currentTone.color) || "transparent";
+  const applyColour = (attrs) => {
+    if (!attrs.tone && !attrs.color) return;
+    editor.chain().focus().setMark("tone", attrs).run();
+    if (attrs.tone) setPaletteOpen(false); // a custom colour keeps the palette open while dragging
+  };
 
   const setLink = () => {
     const previous = editor.getAttributes("link").href || "";
@@ -172,28 +186,66 @@ export default function RichTextBlockEditor({
             onClick={() => editor.chain().focus().setTextAlign(align).run()}>{label}</button>
         ))}
         <span className="impilo-richtext-toolbar-divider" />
-        <span className="impilo-richtext-toolbar-label" aria-hidden="true">Colour</span>
-        {TONE_BUTTONS.map(({ tone, title }) => (
+        <div className="impilo-richtext-colour">
           <button
-            key={tone}
             type="button"
-            title={`${title} (follows the article theme)`}
-            aria-label={`Text colour: ${title}`}
-            aria-pressed={editor.isActive("tone", { tone })}
-            className={`impilo-richtext-swatch impilo-tone-swatch-${tone}${editor.isActive("tone", { tone }) ? " is-active" : ""}`}
+            title="Text colour"
+            aria-haspopup="true"
+            aria-expanded={paletteOpen}
             disabled={disabled}
+            className={`impilo-richtext-colour-button${editor.isActive("tone") ? " is-active" : ""}`}
             onMouseDown={(event) => event.preventDefault()}
-            onClick={() => editor.chain().focus().setMark("tone", { tone }).run()}
-          ><span aria-hidden="true">A</span></button>
-        ))}
-        <button
-          type="button"
-          title="Normal text colour"
-          aria-label="Remove text colour"
-          disabled={disabled || !editor.isActive("tone")}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => editor.chain().focus().unsetMark("tone").run()}
-        >✕</button>
+            onClick={() => setPaletteOpen((open) => !open)}
+          >
+            <span className="impilo-richtext-colour-letter" style={{ borderColor: currentSwatch }}>A</span> Colour ▾
+          </button>
+          {paletteOpen && (
+            <div
+              className="impilo-richtext-palette"
+              role="group"
+              aria-label="Text colours"
+              onKeyDown={(event) => { if (event.key === "Escape") setPaletteOpen(false); }}
+            >
+              {[["theme", "Theme colours (follow the theme)"], ["bright", "Bright colours"]].map(([group, label]) => (
+                <div key={group} className="impilo-richtext-palette-group">
+                  <span className="impilo-richtext-palette-label">{label}</span>
+                  <div className="impilo-richtext-palette-swatches">
+                    {TEXT_COLOURS.filter((c) => c.group === group).map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        title={c.name}
+                        aria-label={c.name}
+                        aria-pressed={currentTone.tone === c.id}
+                        className={`impilo-richtext-palette-swatch${currentTone.tone === c.id ? " is-active" : ""}`}
+                        style={{ background: c.swatch }}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => applyColour({ tone: c.id, color: null })}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <div className="impilo-richtext-palette-row">
+                <label className="impilo-richtext-palette-custom">
+                  <input
+                    type="color"
+                    value={safeColour(currentTone.color) || "#ff2d87"}
+                    onChange={(event) => applyColour({ tone: null, color: safeColour(event.target.value) })}
+                  />
+                  Custom…
+                </label>
+                <button
+                  type="button"
+                  className="impilo-richtext-palette-clear"
+                  disabled={!editor.isActive("tone")}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => { editor.chain().focus().unsetMark("tone").run(); setPaletteOpen(false); }}
+                >✕ Normal colour</button>
+              </div>
+            </div>
+          )}
+        </div>
         <span className="impilo-richtext-toolbar-spacer" />
         <button type="button" title="Undo" onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().undo().run()} disabled={disabled || !editor.can().undo()}>↶</button>
         <button type="button" title="Redo" onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().redo().run()} disabled={disabled || !editor.can().redo()}>↷</button>
