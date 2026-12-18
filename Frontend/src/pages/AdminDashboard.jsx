@@ -5,7 +5,8 @@ import React, {
 
 import {
   useNavigate,
-  useParams
+  useParams,
+  useSearchParams
 } from "react-router-dom";
 
 // Each CMS section has its own address (/admin/<section>), so refresh, Back/Forward and
@@ -35,6 +36,9 @@ import AdminMedia
 import MagazineManagement
   from "../components/editorial/MagazineManagement.jsx";
 
+import ReaderList
+  from "../components/editorial/ReaderList.jsx";
+
 import LeaderboardAdmin
   from "../components/editorial/LeaderboardAdmin.jsx";
 
@@ -52,6 +56,10 @@ export default function AdminDashboard() {
     useState(true);
 
   const { section } = useParams();
+
+  // Users has two tabs; ?tab=readers keeps the choice on refresh and in bookmarks
+  const [searchParams, setSearchParams] = useSearchParams();
+  const usersTab = searchParams.get("tab") === "readers" ? "readers" : "staff";
 
   const activeTab =
     SECTIONS.includes(section)
@@ -670,7 +678,28 @@ export default function AdminDashboard() {
             </div>
 
 
-            <UserManagement />
+            {/* two kinds of account: staff who sign in to the CMS, and the magazine's anonymous readers */}
+            <div className="impilo-cms-filters impilo-users-tabs" role="tablist" aria-label="Users">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={usersTab === "staff"}
+                className={usersTab === "staff" ? "is-active" : ""}
+                onClick={() => setSearchParams({}, { replace: true })}
+              >
+                Staff
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={usersTab === "readers"}
+                className={usersTab === "readers" ? "is-active" : ""}
+                onClick={() => setSearchParams({ tab: "readers" }, { replace: true })}
+              >
+                Readers
+              </button>
+            </div>
+            {usersTab === "readers" ? <ReaderList /> : <UserManagement />}
 
           </section>
 

@@ -484,12 +484,12 @@ export default function UserManagement() {
           </span>
 
           <h1>
-            Users
+            Staff
           </h1>
 
           <p>
-            Manage editorial access and
-            user roles.
+            People who sign in to the CMS, and what they are allowed to do.
+            Readers are in the Readers tab.
           </p>
 
         </div>
@@ -556,7 +556,7 @@ export default function UserManagement() {
           </option>
 
 
-          {ROLES.map(
+          {ROLES.filter((role) => role !== "READER").map(
             (role) => (
 
               <option
