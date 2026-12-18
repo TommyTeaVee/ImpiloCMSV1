@@ -54,12 +54,25 @@ export function startGameHost({ gameUrl, getFrames, onTrack }) {
     } catch { /* frame gone */ }
   };
 
+  // Windows that already have the reader's identity (one game instance each).
+  const identified = new WeakSet();
+
   async function sendIdentity(target) {
+    if (!target) return;
     const reader = await ensureReader(); // null for staff or when the profile could not be created
     if (reader?.id && reader?.username) {
+      identified.add(target);
       reply(target, "identity", { userId: String(reader.id), username: String(reader.username) });
     }
   }
+
+  // The magazine page is built on the server, so a game can start (and say "ready") before this code
+  // runs and starts listening. So: send the identity to every game frame as soon as we start, again
+  // whenever a frame (re)loads, and to any game that talks to us before it has one.
+  const sendToAllFrames = () => (getFrames() || []).filter(Boolean).forEach((f) => sendIdentity(f.contentWindow));
+  const onFrameLoad = (event) => {
+    if ((getFrames() || []).includes(event.target)) setTimeout(() => sendIdentity(event.target.contentWindow), 300);
+  };
 
   async function leaderboard(target, game, msg) {
     const limit = Math.min(Math.max(Number(msg.payload?.limit) || 20, 1), 50);
@@ -91,7 +104,11 @@ export function startGameHost({ gameUrl, getFrames, onTrack }) {
     if (!p.runId || sentScores.has(key)) return;
     sentScores.add(key);
     const reader = await ensureReader();
-    if (!reader) return; // staff and visitors without a profile: the score stays on the device
+    if (!reader) {
+      // staff (signed in to the CMS in this browser) and visitors without a profile
+      console.info("[games] score kept on this device only: no reader profile (signed in as staff?)");
+      return;
+    }
     try {
       await api.post(`/games/${game}/scores`, p);
     } catch (err) {
@@ -110,6 +127,7 @@ export function startGameHost({ gameUrl, getFrames, onTrack }) {
     const game = slugOf(msg, gameUrl);
     if (!game) return;
     const target = ev.source;
+    if (msg.type !== "ready" && !identified.has(target)) sendIdentity(target);
 
     switch (msg.type) {
       case "ready":
@@ -131,5 +149,12 @@ export function startGameHost({ gameUrl, getFrames, onTrack }) {
   }
 
   window.addEventListener("message", onMessage);
-  return () => window.removeEventListener("message", onMessage);
+  document.addEventListener("load", onFrameLoad, true); // iframe load events do not bubble: capture them
+  sendToAllFrames();
+  const retry = setTimeout(sendToAllFrames, 3000); // a slow game that was not listening yet
+  return () => {
+    clearTimeout(retry);
+    window.removeEventListener("message", onMessage);
+    document.removeEventListener("load", onFrameLoad, true);
+  };
 }
