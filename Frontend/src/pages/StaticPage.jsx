@@ -27,17 +27,19 @@ export default function StaticPage({ title, updated, embedded = false, eyebrow =
   }
 
   return (
-    <main className="uk-section uk-section-default">
-      <div className="uk-container uk-container-small">
-        <p className="uk-margin-small">
-          <Link to="/" className="uk-link-text">
-            ← Impilo Magazine
-          </Link>
-        </p>
-        <h1 className="uk-heading-medium">{title}</h1>
-        {updated && <p className="uk-text-meta">Last updated: {updated}</p>}
-        <div className="uk-margin-medium-top">{children}</div>
+    <main className="impilo-about impilo-static">
+      <header className="impilo-about-hero impilo-static-hero">
+        <div className="impilo-about-wrap">
+          <Link to="/" className="impilo-about-brand" aria-label="Impilo Magazine home">IMPILO</Link>
+          <span className="impilo-about-kicker">{eyebrow}</span>
+          <h1 className="impilo-about-title impilo-static-title">{title}</h1>
+          {updated && <p className="impilo-about-lead">Last updated: {updated}</p>}
+        </div>
+      </header>
+      <div className="impilo-about-wrap">
+        <div className="impilo-static-body">{children}</div>
       </div>
     </main>
   );
+
 }

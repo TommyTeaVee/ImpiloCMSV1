@@ -11,9 +11,9 @@ export default function SiteFooter() {
   return (
     <>
     <NewsletterSignup />
-    <footer className="uk-section uk-section-muted uk-section-small">
-      <div className="uk-container">
-        <ul className="uk-subnav uk-subnav-divider uk-flex-center uk-margin-small-bottom">
+    <footer className="impilo-site-footer">
+      <div className="impilo-site-footer-inner">
+        <ul className="impilo-site-footer-links">
           <li>
             <Link to="/games">Games</Link>
           </li>
@@ -35,7 +35,7 @@ export default function SiteFooter() {
             <a href="/sitemap.xml">Sitemap</a>
           </li>
         </ul>
-        <p className="uk-text-center uk-text-meta uk-margin-remove">
+        <p className="impilo-site-footer-copy">
           © {new Date().getFullYear()} Impilo Digital Media Group. All rights reserved.
         </p>
       </div>
