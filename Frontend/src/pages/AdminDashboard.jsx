@@ -18,6 +18,7 @@ const SECTIONS = [
   "magazine",
   "media",
   "leaderboard",
+  "leads",
   "users",
   "settings"
 ];
@@ -41,6 +42,9 @@ import ReaderList
 
 import SubscriberList
   from "../components/editorial/SubscriberList.jsx";
+
+import LeadsAdmin
+  from "../components/editorial/LeadsAdmin.jsx";
 
 import LeaderboardAdmin
   from "../components/editorial/LeaderboardAdmin.jsx";
@@ -354,6 +358,20 @@ export default function AdminDashboard() {
               </button>
 
 
+              {/* LEADS */}
+              <button
+                type="button"
+                className="impilo-admin-overview-card"
+                onClick={() => selectTab("leads")}
+              >
+                <span>BUSINESS</span>
+                <strong>Leads</strong>
+                <p>
+                  Messages from the contact form:
+                  advertising, coverage and talent.
+                </p>
+              </button>
+
               {/* LEADERBOARD */}
               <button
                 type="button"
@@ -615,6 +633,22 @@ export default function AdminDashboard() {
       // ==============================================
       // USERS
       // ==============================================
+
+      case "leads":
+        return (
+          <section className="impilo-admin-module">
+            <div className="impilo-admin-module-header">
+              <div>
+                <span>CONTACT FORM</span>
+                <h2>Leads</h2>
+              </div>
+              <button type="button" className="impilo-admin-back-module" onClick={() => selectTab("overview")}>
+                ← Overview
+              </button>
+            </div>
+            <LeadsAdmin />
+          </section>
+        );
 
       case "leaderboard":
         return (
@@ -975,6 +1009,15 @@ export default function AdminDashboard() {
 
           </button>
 
+
+          {/* LEADS */}
+          <button
+            type="button"
+            className={activeTab === "leads" ? "active" : ""}
+            onClick={() => selectTab("leads")}
+          >
+            <span>Leads</span>
+          </button>
 
           {/* LEADERBOARD */}
           <button

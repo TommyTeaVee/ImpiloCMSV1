@@ -27,6 +27,9 @@ const gameScoreLimiter = make(10, 60, "Too many scores sent. Try again in a few 
 // Newsletter sign-up: a few per hour per visitor, so the form can't be used to email-bomb people.
 const subscribeLimiter = make(60, 6, "Too many sign-ups from this connection. Please try again later.");
 
-module.exports = { subscribeLimiter, apiLimiter, loginLimiter, identityLimiter, usernameLimiter, gameScoreLimiter };
+// Contact form: a handful of messages per hour per visitor.
+const enquiryLimiter = make(60, 8, "Too many messages from this connection. Please email info@impilomag.co.za instead.");
+
+module.exports = { enquiryLimiter, subscribeLimiter, apiLimiter, loginLimiter, identityLimiter, usernameLimiter, gameScoreLimiter };
 // NOTE: the default store is in memory, per pm2 process. With "instances: max" the real limit is
 // multiplied by the number of CPU cores. Use fewer instances (see ecosystem.config.js).

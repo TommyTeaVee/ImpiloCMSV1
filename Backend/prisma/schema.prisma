@@ -470,3 +470,25 @@ model Subscriber {
 
   @@index([status, createdAt])
 }
+
+// Messages from the contact form (magazine and company site): the Leads inbox in the CMS.
+model Enquiry {
+  id         String    @id @default(uuid())
+  topic      String    // GENERAL | ADVERTISING | TALENT | COVERAGE | EDITORIAL
+  name       String
+  email      String?
+  phone      String?
+  company    String?
+  message    String
+  eventDate  String?
+  sourcePage String?
+  status     String    @default("NEW") // NEW | CONTACTED | WON | LOST | SPAM
+  notes      String?
+  followUpAt DateTime?
+  emailed    Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([topic, createdAt])
+}

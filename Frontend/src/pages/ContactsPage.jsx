@@ -1,12 +1,18 @@
 import { SOCIAL } from "./AboutPage";
 import StaticPage from "./StaticPage.jsx";
+import ContactForm from "../components/site/ContactForm";
 
 export default function Contact() {
   return (
     <StaticPage title="Contact us">
       <p className="uk-text-lead">
-        For editorial enquiries, story ideas, advertising, partnerships and corrections, email us.
+        Advertising, event coverage, talent, story ideas or corrections: send us a message and it goes straight to the
+        right person.
       </p>
+
+      <ContactForm />
+
+      <h2 className="uk-heading-small">Or email us directly</h2>
 
       <ul>
         <li><strong>General and editorial:</strong> <a href="mailto:info@impilomag.co.za">info@impilomag.co.za</a></li>
