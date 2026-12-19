@@ -368,16 +368,7 @@ export default function AdminDashboard() {
                 </p>
               </button>
 
-              {/* LEADERBOARD */}
-          <button
-            type="button"
-            className={activeTab === "leaderboard" ? "active" : ""}
-            onClick={() => selectTab("leaderboard")}
-          >
-            <span>Leaderboard</span>
-          </button>
-
-          {/* USERS */}
+              {/* USERS */}
 
               <button
                 type="button"
@@ -984,6 +975,15 @@ export default function AdminDashboard() {
 
           </button>
 
+
+          {/* LEADERBOARD */}
+          <button
+            type="button"
+            className={activeTab === "leaderboard" ? "active" : ""}
+            onClick={() => selectTab("leaderboard")}
+          >
+            <span>Leaderboard</span>
+          </button>
 
           {/* USERS */}
 
