@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 // /about, and the About page inside each magazine issue (`embedded`).
-// Facts only: founded at the UCT GSB Solution Space in Cape Town, founder-led with freelance
+// Facts only: based in Johannesburg, founded at the UCT GSB Solution Space in Cape Town, founder-led with freelance
 // creatives, published by Impilo Digital Media Group. Each section has at most one next step,
 // so the page no longer sends readers round in circles.
 
@@ -11,40 +11,40 @@ const CO = "https://co.impilomag.co.za";
 const SERVICES = [
   {
     title: "Impilo Magazine",
-    text: "Interactive issues you flip through like print, with video, stories and games built in. Free to read on any phone or computer.",
+    text: "An interactive flipbook magazine with embedded video, clickable ads, stories and games. Free to read on any phone or computer.",
     to: "/",
     cta: "Read the latest issue",
     internal: true,
   },
   {
-    title: "Talent Agency",
-    text: "Models and creatives apply once and get booked for shoots, runways and campaigns, and featured in the magazine.",
+    title: "Cinematic Advertising & VFX",
+    text: "Fashion films, commercials and VFX-driven campaigns that turn brands into visual experiences.",
+    href: `${CO}/cinematic.html`,
+    cta: "Cinematic media",
+  },
+  {
+    title: "Event Coverage & Live Broadcasting",
+    text: "Multi-camera coverage of fashion shows, launches and concerts, directed live and streamed with Brevity, a cloud broadcasting platform that runs in the browser.",
+    href: `${CO}/#streaming`,
+    cta: "Coverage and streaming",
+  },
+  {
+    title: "Exclusive Jozi Fashion Runway",
+    text: "Our Johannesburg runway showcase for emerging and established designers, mixing fashion, music and film.",
+    href: `${CO}/#jozi-fashion`,
+    cta: "The runway",
+  },
+  {
+    title: "Impilo Talent Agency",
+    text: "Runway, editorial and performance talent, developed with training, professional shoots, portfolios and media exposure.",
     href: `${CO}/ita.html`,
     cta: "About the agency",
   },
   {
-    title: "Runway & Event Coverage",
-    text: "Photo, video and written coverage of fashion shows, launches and events, published in the magazine and on social.",
-    href: `${CO}/media-production.html`,
-    cta: "Media production",
-  },
-  {
-    title: "Live Streaming",
-    text: "Multi-camera live streams for shows, launches and conferences, so audiences anywhere can watch as it happens.",
-    href: `${CO}/streaming-service.html`,
-    cta: "Streaming service",
-  },
-  {
     title: "The Impilo Catalogue",
-    text: "A curated collection of South African brands, designers and creatives featured in the magazine and at our events.",
+    text: "A curated collection of African brands, designers and creatives featured in the magazine and at our events.",
     href: `${CO}/catalogue.html`,
     cta: "Browse the catalogue",
-  },
-  {
-    title: "Advertising & Partnerships",
-    text: "Brand features, sponsored issues and campaigns that reach readers who love fashion, culture and entertainment.",
-    href: `${CO}/ads.html`,
-    cta: "Advertise with Impilo",
   },
 ];
 
@@ -57,7 +57,7 @@ const STANDARDS = [
 
 const FACTS = [
   ["Founded at", "UCT Graduate School of Business Solution Space, Cape Town"],
-  ["Based in", "Cape Town, South Africa"],
+  ["Based in", "Johannesburg, South Africa"],
   ["Published by", "Impilo Digital Media Group"],
   ["General", "info@impilomag.co.za"],
   ["Advertising", "sales@impilomag.co.za"],
@@ -72,8 +72,8 @@ function Mission() {
         To create for showbiz what Netflix created for movies.
       </h1>
       <p className="impilo-about-lead">
-        Impilo is a South African digital magazine and media house for fashion, culture and entertainment, born at the
-        UCT Graduate School of Business Solution Space in Cape Town.
+        Impilo is a Johannesburg-based digital magazine and media house for fashion, culture and entertainment, born at
+        the UCT Graduate School of Business Solution Space in Cape Town.
       </p>
     </>
   );
@@ -92,8 +92,8 @@ export default function About({ embedded = false, title }) {
           <Mission />
           <p>
             Netflix made films available anywhere, any time, and gave new storytellers a stage. Impilo does the same for
-            showbiz: fashion, music, culture and the people behind them, in an interactive magazine you can read, watch
-            and play.
+            showbiz, from Jozi streets to global runways: fashion, music, culture and the people behind them, in a
+            magazine you can read, watch and play, with our own runway, live broadcasts and talent agency behind it.
           </p>
           <dl className="impilo-about-facts">
             {FACTS.map(([k, v]) => (
@@ -121,14 +121,14 @@ export default function About({ embedded = false, title }) {
         <section className="impilo-about-section impilo-about-story">
           <h2>What we&apos;re building</h2>
           <p>
-            Netflix changed film by putting it everywhere at once and giving new storytellers a stage. Showbiz in South
-            Africa still mostly lives in print, on scattered social feeds and at events most people never get into.
+            Netflix changed film by putting it everywhere at once and giving new storytellers a stage. Showbiz in Africa
+            still mostly lives in print, on scattered social feeds and at events most people never get into.
           </p>
           <p>
-            Impilo brings it together: an interactive magazine with stories, video and games, published by a media house
-            that also covers runways and events, streams them live, and puts new talent in front of brands. Our aim is
-            simple: make South African showbiz something anyone can watch, read and be part of, and help the people in it
-            get seen.
+            Impilo brings it together, from Jozi streets to global runways: an interactive magazine with stories, video
+            and games, cinematic campaigns for brands, our own runway, live broadcasts of shows and events, and a talent
+            agency that puts new faces in front of the camera. The aim is simple: make showbiz something anyone can
+            watch, read and be part of, and help the people in it get seen.
           </p>
         </section>
 

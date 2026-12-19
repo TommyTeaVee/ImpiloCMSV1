@@ -332,7 +332,7 @@ async function homePage() {
 const STATIC_PAGES = {
   "/about": {
     title: `About | ${SITE_NAME}`,
-    desc: "Impilo is a South African digital magazine and media house for fashion, culture and entertainment, founded at the UCT GSB Solution Space in Cape Town. Our mission: to create for showbiz what Netflix created for movies.",
+    desc: "Impilo is a Johannesburg-based digital magazine and media house for fashion, culture and entertainment, founded at the UCT GSB Solution Space in Cape Town. Our mission: to create for showbiz what Netflix created for movies.",
   },
   "/contact": {
     title: `Contact | ${SITE_NAME}`,
