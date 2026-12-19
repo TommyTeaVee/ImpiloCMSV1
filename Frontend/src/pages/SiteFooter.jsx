@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import NewsletterSignup from "../components/site/NewsletterSignup";
 
 // Pages that must not show the public footer (private tools and the full-screen reader).
 const HIDE_ON = ["/editorial", "/admin", "/reader", "/read", "/preview", "/media-picker-test", "/cloudfront-test"];
@@ -8,6 +9,8 @@ export default function SiteFooter() {
   if (HIDE_ON.some((p) => pathname === p || pathname.startsWith(p + "/"))) return null;
 
   return (
+    <>
+    <NewsletterSignup />
     <footer className="uk-section uk-section-muted uk-section-small">
       <div className="uk-container">
         <ul className="uk-subnav uk-subnav-divider uk-flex-center uk-margin-small-bottom">
@@ -37,5 +40,6 @@ export default function SiteFooter() {
         </p>
       </div>
     </footer>
+    </>
   );
 }

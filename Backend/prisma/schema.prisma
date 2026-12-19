@@ -455,3 +455,18 @@ model GameScore {
   @@index([game, score])
   @@index([game, createdAt])
 }
+
+// Newsletter subscribers (sign-up boxes on the magazine and company sites).
+// Moved here from the model-registration system on 19 Dec 2026; `source` says where they signed up.
+model Subscriber {
+  id               String    @id @default(uuid())
+  email            String    @unique
+  fullName         String?
+  source           String?
+  status           String    @default("SUBSCRIBED") // SUBSCRIBED | UNSUBSCRIBED
+  unsubscribeToken String    @unique @default(uuid())
+  createdAt        DateTime  @default(now())
+  unsubscribedAt   DateTime?
+
+  @@index([status, createdAt])
+}

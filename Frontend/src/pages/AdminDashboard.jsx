@@ -39,6 +39,9 @@ import MagazineManagement
 import ReaderList
   from "../components/editorial/ReaderList.jsx";
 
+import SubscriberList
+  from "../components/editorial/SubscriberList.jsx";
+
 import LeaderboardAdmin
   from "../components/editorial/LeaderboardAdmin.jsx";
 
@@ -59,7 +62,7 @@ export default function AdminDashboard() {
 
   // Users has two tabs; ?tab=readers keeps the choice on refresh and in bookmarks
   const [searchParams, setSearchParams] = useSearchParams();
-  const usersTab = searchParams.get("tab") === "readers" ? "readers" : "staff";
+  const usersTab = ["readers", "subscribers"].includes(searchParams.get("tab")) ? searchParams.get("tab") : "staff";
 
   const activeTab =
     SECTIONS.includes(section)
@@ -698,8 +701,17 @@ export default function AdminDashboard() {
               >
                 Readers
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={usersTab === "subscribers"}
+                className={usersTab === "subscribers" ? "is-active" : ""}
+                onClick={() => setSearchParams({ tab: "subscribers" }, { replace: true })}
+              >
+                Subscribers
+              </button>
             </div>
-            {usersTab === "readers" ? <ReaderList /> : <UserManagement />}
+            {usersTab === "readers" ? <ReaderList /> : usersTab === "subscribers" ? <SubscriberList /> : <UserManagement />}
 
           </section>
 

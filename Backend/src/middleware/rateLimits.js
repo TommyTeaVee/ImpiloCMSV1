@@ -24,6 +24,9 @@ const usernameLimiter = make(60, 20, "Too many username attempts. Try again late
 // Game scores: a real player finishes at most a few runs a minute.
 const gameScoreLimiter = make(10, 60, "Too many scores sent. Try again in a few minutes.");
 
-module.exports = { apiLimiter, loginLimiter, identityLimiter, usernameLimiter, gameScoreLimiter };
+// Newsletter sign-up: a few per hour per visitor, so the form can't be used to email-bomb people.
+const subscribeLimiter = make(60, 6, "Too many sign-ups from this connection. Please try again later.");
+
+module.exports = { subscribeLimiter, apiLimiter, loginLimiter, identityLimiter, usernameLimiter, gameScoreLimiter };
 // NOTE: the default store is in memory, per pm2 process. With "instances: max" the real limit is
 // multiplied by the number of CPU cores. Use fewer instances (see ecosystem.config.js).
