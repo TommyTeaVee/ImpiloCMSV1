@@ -2,9 +2,9 @@ import StaticPage from "./StaticPage";
 
 const EXT = { rel: "noopener noreferrer", target: "_blank" };
 
-export default function Privacy() {
+export default function Privacy({ embedded = false }) {
   return (
-    <StaticPage title="Privacy Policy" updated="22 November 2026">
+    <StaticPage title="Privacy Policy" updated="22 November 2026" embedded={embedded} eyebrow="PRIVACY">
       <p>
         Impilo Magazine (impilomag.co.za) is published by Impilo Digital Media Group (“Impilo”,
         “we”, “us”). This policy explains what information we collect when you visit

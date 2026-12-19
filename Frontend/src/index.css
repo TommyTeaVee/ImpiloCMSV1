@@ -22438,4 +22438,16 @@ a.impilo-contents-link:hover {
 .impilo-leads-panel { font-family: Montserrat, Arial, sans-serif; }
 .impilo-leads-panel a { color: #d4af37; }
 .impilo-leads-panel .impilo-ml-panel-head strong { font-family: Georgia, serif; }
-:root { --impilo-css-build: "2026-12-19T06:15"; }
+
+/* magazine pages: Contact, Privacy, Static (scroll inside the page, never turn it) */
+.impilo-magazine-contact, .impilo-magazine-static { align-content: start; }
+.impilo-magazine-contact .impilo-about-title { font-size: clamp(26px, 4vw, 38px); }
+.impilo-magazine-contact .impilo-contact-form { grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; margin: 14px 0 16px; }
+.impilo-magazine-contact .impilo-contact-form input, .impilo-magazine-contact .impilo-contact-form select, .impilo-magazine-contact .impilo-contact-form textarea { padding: 9px 10px; font-size: 14px; }
+.impilo-magazine-contact .impilo-contact-form textarea { min-height: 90px; }
+.impilo-magazine-contact .impilo-contact-actions button { padding: 11px 20px; }
+.impilo-magazine-contact-inboxes { margin-top: 0 !important; }
+.impilo-magazine-scroll-page { height: 100%; overflow: auto; background: #0b0a08; }
+.impilo-magazine-static-text { font-size: 15px; line-height: 1.7; color: #ddd5c5; }
+
+:root { --impilo-css-build: "2026-12-19T06:30"; }

@@ -11,6 +11,7 @@ const richOf = (block) => (block?.content?.richText?.type === "doc" ? block.cont
 const columnsStyle = (block) => textColumnsStyle(block);
 import GamePageRenderer from "../editorial/GamePageRenderer";
 import About from "../../pages/AboutPage";
+import { MagazineContactPage, MagazinePrivacyPage, MagazineStaticPage } from "./MagazineInfoPages";
 
 
 
@@ -150,6 +151,10 @@ export default function PageRenderer({ page }) {
     // Magazine page design; does not rename the browser tab (see StaticPage `embedded`).
     return <About embedded title={page.title || "About IMPILO"} />;
   }
+
+  if (page.type === "CONTACT") return <MagazineContactPage page={page} />;
+  if (page.type === "PRIVACY") return <MagazinePrivacyPage />;
+  if (page.type === "STATIC") return <MagazineStaticPage page={page} />;
 
   if (page.type === "CONTENTS") {
     const customContent = page.content || {};
