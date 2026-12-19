@@ -24,13 +24,13 @@ const SERVICES = [
   },
   {
     title: "Event Coverage & Live Broadcasting",
-    text: "Multi-camera coverage of fashion shows, launches and concerts, directed live and streamed with Brevity, a cloud broadcasting platform that runs in the browser.",
+    text: "Multi-camera coverage of fashion shows, launches and concerts, directed live and streamed on Brevity, our own browser-based broadcasting platform.",
     href: `${CO}/#streaming`,
     cta: "Coverage and streaming",
   },
   {
     title: "Exclusive Jozi Fashion Runway",
-    text: "Our Johannesburg runway showcase for emerging and established designers, mixing fashion, music and film.",
+    text: "Our own Johannesburg runway brand: a showcase for emerging and established designers that mixes fashion, music and film.",
     href: `${CO}/#jozi-fashion`,
     cta: "The runway",
   },
@@ -58,10 +58,20 @@ const STANDARDS = [
 const FACTS = [
   ["Founded at", "UCT Graduate School of Business Solution Space, Cape Town"],
   ["Based in", "Johannesburg, South Africa"],
+  ["Address", "24 Landau Terrace, Richmond, Johannesburg, 2092"],
   ["Published by", "Impilo Digital Media Group"],
   ["General", "info@impilomag.co.za"],
   ["Advertising", "sales@impilomag.co.za"],
   ["Talent", "agency@impilomag.co.za"],
+];
+
+// One place for the social profiles (the About and Contact pages, and Google's structured data).
+export const SOCIAL = [
+  ["Instagram", "https://instagram.com/impilomag"],
+  ["Facebook", "https://facebook.com/impilomag"],
+  ["LinkedIn", "https://www.linkedin.com/company/impilomedia"],
+  ["TikTok", "https://tiktok.com/@impilomag"],
+  ["YouTube", "https://youtube.com/@impilomag"],
 ];
 
 function Mission() {
@@ -72,8 +82,9 @@ function Mission() {
         To create for showbiz what Netflix created for movies.
       </h1>
       <p className="impilo-about-lead">
-        Impilo is a Johannesburg-based digital magazine and media house for fashion, culture and entertainment, born at
-        the UCT Graduate School of Business Solution Space in Cape Town.
+        Impilo is a Johannesburg-based digital magazine and media house for global creators, where visuals, voice and
+        performance storytelling meet to elevate culture beyond borders. It was born at the UCT Graduate School of
+        Business Solution Space in Cape Town.
       </p>
     </>
   );
@@ -130,6 +141,12 @@ export default function About({ embedded = false, title }) {
             agency that puts new faces in front of the camera. The aim is simple: make showbiz something anyone can
             watch, read and be part of, and help the people in it get seen.
           </p>
+          <p>
+            Behind it is <strong>Brevity</strong>, our own browser-based broadcasting platform. Today we use it to
+            produce and stream the events we cover; the plan is to open it up, so any creator, brand or venue can run a
+            professional live broadcast from a browser. That is the &quot;Netflix for showbiz&quot; idea in practice:
+            the stage, the cameras and the audience in one place.
+          </p>
         </section>
 
         <section className="impilo-about-section">
@@ -169,6 +186,14 @@ export default function About({ embedded = false, title }) {
                 <dd>{v.includes("@") ? <a href={`mailto:${v}`}>{v}</a> : v}</dd>
               </div>
             ))}
+            <div>
+              <dt>Follow</dt>
+              <dd className="impilo-about-social">
+                {SOCIAL.map(([name, url]) => (
+                  <a key={name} href={url} rel="noopener noreferrer" target="_blank">{name}</a>
+                ))}
+              </dd>
+            </div>
           </dl>
         </section>
 

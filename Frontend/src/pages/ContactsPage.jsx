@@ -1,3 +1,4 @@
+import { SOCIAL } from "./AboutPage";
 import StaticPage from "./StaticPage.jsx";
 
 export default function Contact() {
@@ -7,35 +8,25 @@ export default function Contact() {
         For editorial enquiries, story ideas, advertising, partnerships and corrections, email us.
       </p>
 
+      <ul>
+        <li><strong>General and editorial:</strong> <a href="mailto:info@impilomag.co.za">info@impilomag.co.za</a></li>
+        <li><strong>Advertising and partnerships:</strong> <a href="mailto:sales@impilomag.co.za">sales@impilomag.co.za</a></li>
+        <li><strong>Talent and the agency:</strong> <a href="mailto:agency@impilomag.co.za">agency@impilomag.co.za</a></li>
+      </ul>
+
       <p>
-        <strong>Email:</strong>{" "}
-        <a href="mailto:info@impilomag.co.za">info@impilomag.co.za</a>
+        <strong>Address:</strong> Impilo Digital Media Group, 24 Landau Terrace, Richmond, Johannesburg, 2092, South Africa
       </p>
 
       <p>We aim to reply within a few working days.</p>
 
       <h2 className="uk-heading-small">Follow Impilo</h2>
-      <ul className="uk-list">
-        <li>
-          <a href="https://instagram.com/impilomag" rel="noopener noreferrer" target="_blank">
-            Instagram
-          </a>
-        </li>
-        <li>
-          <a href="https://facebook.com/impilomag" rel="noopener noreferrer" target="_blank">
-            Facebook
-          </a>
-        </li>
-        <li>
-          <a href="https://tiktok.com/@impilomag" rel="noopener noreferrer" target="_blank">
-            TikTok
-          </a>
-        </li>
-        <li>
-          <a href="https://youtube.com/@impilomag" rel="noopener noreferrer" target="_blank">
-            YouTube
-          </a>
-        </li>
+      <ul>
+        {SOCIAL.map(([name, url]) => (
+          <li key={name}>
+            <a href={url} rel="noopener noreferrer" target="_blank">{name}</a>
+          </li>
+        ))}
       </ul>
     </StaticPage>
   );
