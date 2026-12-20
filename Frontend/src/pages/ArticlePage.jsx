@@ -13,7 +13,8 @@ import {
 } from "../lib/articleBlocks";
 import { sanitizeHtml } from "../lib/safeHtml";
 import RichTextRenderer from "../components/editorial/RichTextRenderer";
-import { readEditorialSettings, makeThemeStyle } from "../lib/editorialDesign";
+import { readEditorialSettings, makeThemeStyle, isFlowTemplate } from "../lib/editorialDesign";
+import LayoutFlow, { layoutDrawsHeadline } from "../components/editorial/LayoutFlow";
 
 const unwrap = (j) => j?.article ?? j?.data ?? j;
 
@@ -177,22 +178,32 @@ export default function ArticlePage() {
   // the same theme the article has in the editor and the magazine
   const design = readEditorialSettings(blocks);
 
+  // newer layouts: drawn by LayoutFlow, exactly like the magazine and the editor preview
+  const flow = design.hasMetadata && isFlowTemplate(design.templateId);
+  const ownHeadline = flow && layoutDrawsHeadline(design.templateId);
+
   return (
     <article
-      className={`uk-container uk-container-small uk-margin-top impilo-public-article${design.hasMetadata ? " is-themed" : ""}`}
+      className={`uk-container${flow ? "" : " uk-container-small"} uk-margin-top impilo-public-article${design.hasMetadata ? " is-themed" : ""}${flow ? ` is-flow impilo-template-${design.templateId.toLowerCase()}` : ""}`}
       style={design.hasMetadata ? makeThemeStyle(design.theme) : undefined}
       data-theme={design.themeId}
     >
-      <h1>{headline.title}</h1>
-      {headline.subtitle && <p className="uk-text-lead">{headline.subtitle}</p>}
+      {!ownHeadline && <h1>{headline.title}</h1>}
+      {!ownHeadline && headline.subtitle && <p className="uk-text-lead">{headline.subtitle}</p>}
       <p className="uk-text-meta">
         {author && <>By {author} · </>}
         {article.publishedAt && formatDate(article.publishedAt)}
       </p>
 
-      {blocks.map((block, i) => (
-        <Block key={block.id ?? i} block={block} />
-      ))}
+      {flow ? (
+        <LayoutFlow
+          templateId={design.templateId}
+          blocks={blocks}
+          header={{ eyebrow: design.template?.eyebrow, title: headline.title, deck: headline.subtitle }}
+        />
+      ) : (
+        blocks.map((block, i) => <Block key={block.id ?? i} block={block} />)
+      )}
 
       {footnotes.length > 0 && (
         <section className="uk-margin-medium-top">

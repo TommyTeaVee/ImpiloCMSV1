@@ -13,7 +13,25 @@ const LAYOUT_SKETCHES = {
   EDUCATIONAL: [["img", 2], ["drop", 2], ["txt", 1, "txt", 1], ["box", 2]],
   MEDIA_FEATURE: [["video", 3], ["txt", 2], ["img", 1, "txt", 1]],
   PORTFOLIO: [["img", 1, "img", 1, "img", 1], ["quote", 2], ["img", 1, "img", 1, "img", 1]],
+  MODEL_EDITORIAL: [["img", 3], ["quote", 2], ["round", 3, "txt", 3], ["img", 1, "img", 1, "img", 1]],
+  COMP_CARD: [["img-tall", 1, "stats", 3], ["img", 1, "img", 1, "img", 1, "img", 1]],
+  COVER_STORY: [["cover", 3], ["drop", 2], ["txt", 2]],
+  LOOKBOOK: [["img-tall", 1, "img", 3], ["quote", 2], ["img", 3, "img-tall", 1]],
+  SPREAD: [["img-tall", 1, "txt", 3], ["img-tall", 1, "txt", 3]],
+  INTERVIEW: [["img-tall", 1, "txt", 3], ["q", 2], ["txt", 2], ["q", 2]],
+  NEWS_REPORT: [["red", 2], ["txt", 1], ["img", 3], ["txt", 1, "txt", 1]],
+  TIMELINE: [["dot", 2, "txt", 1], ["txt", 1, "dot", 2], ["dot", 2, "txt", 1]],
+  LIST_GUIDE: [["num", 3, "txt", 3], ["num", 3, "txt", 3], ["num", 3, "txt", 3]],
+  LONGREAD: [["img", 3], ["drop", 2], ["chap", 2], ["txt", 1, "quote", 1]],
 };
+
+// Layouts grouped by what the story is, so the list stays easy to scan.
+const LAYOUT_GROUPS = [
+  { name: "Stories", ids: ["EDITORIAL_FEATURE", "COVER_STORY", "SPREAD", "LONGREAD", "EDUCATIONAL", "BRAND_POWER"] },
+  { name: "People", ids: ["PROFILE", "INTERVIEW", "MODEL_EDITORIAL", "COMP_CARD"] },
+  { name: "Pictures & media", ids: ["PORTFOLIO", "LOOKBOOK", "MEDIA_FEATURE"] },
+  { name: "News & explainers", ids: ["NEWS_REPORT", "TIMELINE", "LIST_GUIDE"] },
+];
 
 function LayoutSketch({ id }) {
   const rows = LAYOUT_SKETCHES[id] || LAYOUT_SKETCHES.EDITORIAL_FEATURE;
@@ -49,8 +67,11 @@ export default function DesignPanel({ layoutTemplate, themeId, textColumns, onLa
       {/* 1. LAYOUT */}
       <section className="impilo-design-step" aria-labelledby="design-step-layout">
         <h3 id="design-step-layout"><b>1</b> Layout</h3>
-        <div className="impilo-layout-cards" role="radiogroup" aria-label="Layout">
-          {Object.values(EDITORIAL_TEMPLATES).map((template) => (
+        {LAYOUT_GROUPS.map((group) => (
+        <div key={group.name} className="impilo-layout-group">
+        <span className="impilo-layout-group-name">{group.name}</span>
+        <div className="impilo-layout-cards" role="radiogroup" aria-label={`Layout: ${group.name}`}>
+          {group.ids.map((id) => EDITORIAL_TEMPLATES[id]).filter(Boolean).map((template) => (
             <button
               key={template.id}
               type="button"
@@ -67,6 +88,8 @@ export default function DesignPanel({ layoutTemplate, themeId, textColumns, onLa
             </button>
           ))}
         </div>
+        </div>
+        ))}
       </section>
 
       {/* 2. COLOUR */}

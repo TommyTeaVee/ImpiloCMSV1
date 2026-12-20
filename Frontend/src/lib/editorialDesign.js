@@ -106,6 +106,59 @@ export const EDITORIAL_TEMPLATES = {
     description: "Image-forward composition for models, photographers and visual work.",
     eyebrow: "VISUAL PORTFOLIO", ribbon: "PORTFOLIO",
   },
+  // ---- layouts drawn by LayoutFlow (components/editorial/LayoutFlow.jsx), the same on the editor
+  // preview, the magazine and the web article. They arrange blocks by type and order, so editors
+  // only write and add pictures: no roles to set.
+  MODEL_EDITORIAL: {
+    id: "MODEL_EDITORIAL", name: "Model Editorial", shortName: "Model",
+    description: "A model's feature: wide hero, statement quote, round portrait beside the bio, then a photo grid.",
+    eyebrow: "IMPILO MODELS", ribbon: "THE MODEL", flow: true, imageLed: true,
+  },
+  COMP_CARD: {
+    id: "COMP_CARD", name: "Model Comp Card", shortName: "Comp card",
+    description: "Agency card: big photo, stats (Height: 174 cm, one per line) and a strip of looks.",
+    eyebrow: "IMPILO MODELS", ribbon: "COMP CARD", flow: true, imageLed: true,
+  },
+  COVER_STORY: {
+    id: "COVER_STORY", name: "Cover Story", shortName: "Cover",
+    description: "The first picture becomes a full cover with the headline on it, then a drop-cap story.",
+    eyebrow: "COVER STORY", ribbon: "COVER STORY", flow: true,
+  },
+  LOOKBOOK: {
+    id: "LOOKBOOK", name: "Lookbook", shortName: "Lookbook",
+    description: "Pictures first: a mosaic of looks with short captions and statement lines between them.",
+    eyebrow: "THE LOOKBOOK", ribbon: "LOOKBOOK", flow: true, imageLed: true,
+  },
+  SPREAD: {
+    id: "SPREAD", name: "Magazine Spread", shortName: "Spread",
+    description: "Print-style double page: one tall picture on the left, the story on the right.",
+    eyebrow: "IMPILO EDITORIAL", ribbon: "THE SPREAD", flow: true,
+  },
+  INTERVIEW: {
+    id: "INTERVIEW", name: "Interview / Q&A", shortName: "Q&A",
+    description: "Portrait and intro, then each heading is a question and the text under it the answer.",
+    eyebrow: "IN CONVERSATION", ribbon: "Q&A", flow: true,
+  },
+  NEWS_REPORT: {
+    id: "NEWS_REPORT", name: "News Report", shortName: "News",
+    description: "Hard news: bold standfirst, picture, two-column copy and a key-facts box.",
+    eyebrow: "IMPILO NEWS", ribbon: "REPORT", flow: true,
+  },
+  TIMELINE: {
+    id: "TIMELINE", name: "Timeline", shortName: "Timeline",
+    description: "Each heading is a date or moment on a vertical line, with its story beside it.",
+    eyebrow: "HOW IT HAPPENED", ribbon: "TIMELINE", flow: true,
+  },
+  LIST_GUIDE: {
+    id: "LIST_GUIDE", name: "List / Guide", shortName: "List",
+    description: "Numbered items: every heading becomes 01, 02, 03 with its picture and text.",
+    eyebrow: "THE GUIDE", ribbon: "THE LIST", flow: true,
+  },
+  LONGREAD: {
+    id: "LONGREAD", name: "Longread / Report", shortName: "Longread",
+    description: "Long journalism: wide opener, drop cap, numbered chapters, quotes in the margin.",
+    eyebrow: "THE LONG READ", ribbon: "LONGREAD", flow: true,
+  },
 };
 
 export const DEFAULT_TEMPLATE_ID = "EDITORIAL_FEATURE";
@@ -113,10 +166,16 @@ export const DEFAULT_TEMPLATE_ID = "EDITORIAL_FEATURE";
 // Layouts that existed in an older file but were never supported by the preview or the magazine:
 // articles saved with them are shown with the closest supported layout.
 const TEMPLATE_ALIASES = {
-  MODEL_ALBUM: "PROFILE",
-  FASHION_RUNWAY: "PORTFOLIO",
-  PHOTO_ESSAY: "PORTFOLIO",
+  MODEL_ALBUM: "MODEL_EDITORIAL",
+  FASHION_RUNWAY: "LOOKBOOK",
+  PHOTO_ESSAY: "LOOKBOOK",
 };
+
+/** Layouts drawn by LayoutFlow (the same on every screen). */
+export const isFlowTemplate = (id) => Boolean(EDITORIAL_TEMPLATES[id]?.flow);
+/** Picture-led layouts: the magazine puts fewer words on each page for these. */
+export const isImageLedTemplate = (id) =>
+  ["PORTFOLIO", "MODEL_ALBUM", "PHOTO_ESSAY", "FASHION_RUNWAY"].includes(id) || Boolean(EDITORIAL_TEMPLATES[id]?.imageLed);
 
 export function resolveTemplateId(id) {
   if (EDITORIAL_TEMPLATES[id]) return id;
@@ -164,6 +223,61 @@ export const EDITORIAL_BLUEPRINTS = {
     ["TEXT", "eyebrow", "VISUAL PORTFOLIO"], ["HEADING", "title", ""], ["TEXT", "deck", ""],
     ["IMAGE", "gallery-1", ""], ["IMAGE", "gallery-2", ""], ["IMAGE", "gallery-3", ""], ["IMAGE", "gallery-4", ""],
     ["QUOTE", "gallery-quote", ""], ["IMAGE", "gallery-5", ""], ["IMAGE", "gallery-6", ""],
+  ],
+  MODEL_EDITORIAL: [
+    ["TEXT", "eyebrow", "IMPILO MODELS"], ["HEADING", "title", ""], ["TEXT", "deck", ""],
+    ["IMAGE", "hero", ""], ["QUOTE", "pull-quote", ""], ["IMAGE", "portrait", ""],
+    ["TEXT", "body-full", ""], ["HEADING", "section-heading", "Interests & Vision"], ["TEXT", "body-full", ""],
+    ["HEADING", "section-heading", "Gallery"], ["IMAGE", "gallery", ""], ["IMAGE", "gallery", ""],
+    ["IMAGE", "gallery", ""], ["IMAGE", "gallery", ""], ["HEADING", "section-heading", "Book & Follow"], ["TEXT", "body-full", ""],
+  ],
+  COMP_CARD: [
+    ["TEXT", "eyebrow", "IMPILO MODELS"], ["HEADING", "title", ""], ["TEXT", "deck", ""],
+    ["IMAGE", "hero", ""], ["TEXT", "stats", "Height: \nBust/Chest: \nWaist: \nHips: \nShoe: \nHair: \nEyes: \nBased in: "],
+    ["TEXT", "body-full", ""], ["IMAGE", "gallery", ""], ["IMAGE", "gallery", ""], ["IMAGE", "gallery", ""], ["IMAGE", "gallery", ""],
+  ],
+  COVER_STORY: [
+    ["TEXT", "eyebrow", "COVER STORY"], ["HEADING", "title", ""], ["TEXT", "deck", ""],
+    ["IMAGE", "cover", ""], ["TEXT", "body-full", ""], ["QUOTE", "pull-quote", ""],
+    ["HEADING", "section-heading", ""], ["TEXT", "body-full", ""], ["IMAGE", "inline-image", ""], ["TEXT", "body-full", ""],
+  ],
+  LOOKBOOK: [
+    ["TEXT", "eyebrow", "THE LOOKBOOK"], ["HEADING", "title", ""], ["TEXT", "deck", ""],
+    ["TEXT", "body-full", ""], ["IMAGE", "gallery", ""], ["IMAGE", "gallery", ""], ["IMAGE", "gallery", ""],
+    ["QUOTE", "pull-quote", ""], ["IMAGE", "gallery", ""], ["IMAGE", "gallery", ""], ["IMAGE", "gallery", ""],
+  ],
+  SPREAD: [
+    ["TEXT", "eyebrow", "IMPILO EDITORIAL"], ["HEADING", "title", ""], ["TEXT", "deck", ""],
+    ["IMAGE", "spread-image", ""], ["TEXT", "body-full", ""], ["QUOTE", "pull-quote", ""],
+    ["HEADING", "section-heading", ""], ["TEXT", "body-full", ""],
+  ],
+  INTERVIEW: [
+    ["TEXT", "eyebrow", "IN CONVERSATION"], ["HEADING", "title", ""], ["TEXT", "deck", ""],
+    ["IMAGE", "portrait", ""], ["TEXT", "body-full", ""],
+    ["HEADING", "question", ""], ["TEXT", "answer", ""], ["HEADING", "question", ""], ["TEXT", "answer", ""],
+    ["QUOTE", "pull-quote", ""], ["HEADING", "question", ""], ["TEXT", "answer", ""],
+  ],
+  NEWS_REPORT: [
+    ["TEXT", "eyebrow", "IMPILO NEWS"], ["HEADING", "title", ""], ["TEXT", "deck", ""],
+    ["IMAGE", "hero", ""], ["TEXT", "standfirst", ""], ["TEXT", "body-full", ""], ["QUOTE", "pull-quote", ""],
+    ["TEXT", "callout", "What we know:\n"], ["TEXT", "body-full", ""],
+  ],
+  TIMELINE: [
+    ["TEXT", "eyebrow", "HOW IT HAPPENED"], ["HEADING", "title", ""], ["TEXT", "deck", ""], ["TEXT", "body-full", ""],
+    ["HEADING", "moment", ""], ["TEXT", "body-full", ""], ["HEADING", "moment", ""], ["TEXT", "body-full", ""],
+    ["HEADING", "moment", ""], ["TEXT", "body-full", ""], ["HEADING", "moment", ""], ["TEXT", "body-full", ""],
+  ],
+  LIST_GUIDE: [
+    ["TEXT", "eyebrow", "THE GUIDE"], ["HEADING", "title", ""], ["TEXT", "deck", ""], ["TEXT", "body-full", ""],
+    ["HEADING", "item", ""], ["IMAGE", "item-image", ""], ["TEXT", "body-full", ""],
+    ["HEADING", "item", ""], ["IMAGE", "item-image", ""], ["TEXT", "body-full", ""],
+    ["HEADING", "item", ""], ["IMAGE", "item-image", ""], ["TEXT", "body-full", ""],
+  ],
+  LONGREAD: [
+    ["TEXT", "eyebrow", "THE LONG READ"], ["HEADING", "title", ""], ["TEXT", "deck", ""],
+    ["IMAGE", "hero", ""], ["TEXT", "body-full", ""], ["HEADING", "chapter", ""], ["TEXT", "body-full", ""],
+    ["QUOTE", "pull-quote", ""], ["TEXT", "body-full", ""], ["HEADING", "chapter", ""], ["TEXT", "body-full", ""],
+    ["TEXT", "callout", ""], ["IMAGE", "inline-image", ""], ["TEXT", "body-full", ""],
   ],
 };
 
@@ -230,6 +344,7 @@ export function makeThemeStyle(theme) {
 const NO_TEXT_COLUMNS = new Set([
   "body-left", "body-right", "callout", "deck", "eyebrow", "title", "footnote",
   "pull-quote", "signature-quote", "gallery-quote", "section-heading", "insight-heading",
+  "stats", "standfirst", "question", "answer", "moment", "item", "chapter",
 ]);
 
 /** 1 to 3: the text columns a block shows on wide screens (phones always show one). */

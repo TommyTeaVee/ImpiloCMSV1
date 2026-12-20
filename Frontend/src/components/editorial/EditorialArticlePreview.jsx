@@ -7,7 +7,8 @@ import {
   resolveThemeId,
   makeThemeStyle,
 } from "../../lib/editorialDesign";
-import { textColumnsStyle } from "../../lib/editorialDesign.js";
+import { textColumnsStyle, isFlowTemplate } from "../../lib/editorialDesign.js";
+import LayoutFlow, { layoutDrawsHeadline } from "./LayoutFlow.jsx";
 import RichTextRenderer, { textFromRichText } from "../../components/editorial/RichTextRenderer.jsx";
 
 // Themes and layouts: the shared list in lib/editorialDesign.js (same colours as the magazine).
@@ -505,7 +506,9 @@ const TEMPLATE_COMPONENTS = {
 // follows after it, in order, so nothing an editor wrote is ever left out of the preview.
 // The pool is made fresh on each render, so drawing twice (React StrictMode in development)
 // gives the same result: a shared pool used to run dry on the second draw and show empty slots.
-function TemplateBody({ templateId, blocks, theme }) {
+function TemplateBody({ templateId, blocks, theme, header }) {
+  // the newer layouts are drawn by LayoutFlow, the same component the magazine and web article use
+  if (isFlowTemplate(templateId)) return <LayoutFlow templateId={templateId} blocks={blocks} header={header} />;
   const slots = slotPool(blocks);
   const Template = TEMPLATE_COMPONENTS[templateId] || GenericTemplate;
   const designed = Template({ slots, theme });
@@ -558,15 +561,22 @@ export function ArticlePreviewDocument({
         "--iap-muted": theme.muted,
       }}
     >
-      <BaseHeader
-        title={displayTitle}
-        excerpt={displayExcerpt}
-        eyebrow={eyebrowMap[resolvedTemplate]}
-        theme={theme}
-      />
+      {!layoutDrawsHeadline(resolvedTemplate) && (
+        <BaseHeader
+          title={displayTitle}
+          excerpt={displayExcerpt}
+          eyebrow={eyebrowMap[resolvedTemplate] || EDITORIAL_TEMPLATES[resolvedTemplate]?.eyebrow}
+          theme={theme}
+        />
+      )}
 
       <main className="impilo-article-preview-body">
-        <TemplateBody templateId={resolvedTemplate} blocks={blocks} theme={theme} />
+        <TemplateBody
+          templateId={resolvedTemplate}
+          blocks={blocks}
+          theme={theme}
+          header={{ title: displayTitle, deck: displayExcerpt, eyebrow: eyebrowMap[resolvedTemplate] || EDITORIAL_TEMPLATES[resolvedTemplate]?.eyebrow }}
+        />
 
         <FootnoteSection blocks={blocks} />
 

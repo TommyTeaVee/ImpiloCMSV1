@@ -3,6 +3,7 @@ import { useParams, useNavigate, useLocation } from "react-router-dom";
 import MagazineBook from "./MagazineBook";
 import paginateArticle from "./paginateArticle";
 import api from "../../services/api";
+import { isImageLedTemplate } from "../../lib/editorialDesign";
 
 export default function MagazineReader({ slug = "impilo-101" }) {
   const params = useParams();
@@ -123,13 +124,17 @@ const isPreview = location.pathname.startsWith("/preview/");
         const templateId = page.article.blocks.find(
           (block) => block?.content?.editorialLayout?.template
         )?.content?.editorialLayout?.template;
-        const isImageLed = ["PORTFOLIO", "MODEL_ALBUM", "PHOTO_ESSAY", "FASHION_RUNWAY"].includes(templateId);
+        const isImageLed = isImageLedTemplate(templateId);
         const parts = paginateArticle(page.article.blocks, {
           targetWords: isImageLed ? 240 : 430,
           maxWords: isImageLed ? 360 : 600,
         });
 
+        let headingsBefore = 0;
         parts.forEach((blocks, index) => {
+          const articleHeadingOffset = headingsBefore;
+          headingsBefore += blocks.filter((b) => ["HEADING", "SUBHEADING"].includes(String(b?.type || "").toUpperCase())
+            && !["title", "deck", "eyebrow"].includes(b?.content?.editorialLayout?.role)).length;
           result.push({
             ...page,
             // Each article part gets its own stable PageFlip ID.
@@ -139,6 +144,7 @@ const isPreview = location.pathname.startsWith("/preview/");
               blocks,
             },
             articlePart: index + 1,
+            articleHeadingOffset,
             articlePartsTotal: parts.length,
             position: result.length + 1,
           });

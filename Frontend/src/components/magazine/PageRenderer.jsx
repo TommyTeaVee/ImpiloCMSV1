@@ -2,7 +2,8 @@ import { textColumnsStyle } from "../../lib/editorialDesign.js";
 import React from "react";
 import { Link } from "react-router-dom";
 import { cleanTitle } from "../../lib/articleBlocks";
-import { readEditorialSettings, makeThemeStyle } from "../../lib/editorialDesign";
+import { readEditorialSettings, makeThemeStyle, isFlowTemplate } from "../../lib/editorialDesign";
+import LayoutFlow from "../editorial/LayoutFlow.jsx";
 import RichTextRenderer from "../editorial/RichTextRenderer";
 
 // The block's formatted text (bold, italics, links, lists, paragraphs) when the editor saved it.
@@ -462,7 +463,17 @@ export default function PageRenderer({ page }) {
         </header>
 
         <div className="impilo-editorial-layout impilo-magazine-editorial-layout">
-          {blocks.map((block, index) => renderBlock(block, index))}
+          {hasMetadata && isFlowTemplate(templateId) ? (
+            <LayoutFlow
+              templateId={templateId}
+              blocks={blocks}
+              isContinuation={isContinuation}
+              headingOffset={Number(page.articleHeadingOffset) || 0}
+              header={{ eyebrow: template?.eyebrow, title: displayTitle, deck: displaySubtitle }}
+            />
+          ) : (
+            blocks.map((block, index) => renderBlock(block, index))
+          )}
           <ReferenceSection blocks={referenceBlocks} />
         </div>
       </article>
