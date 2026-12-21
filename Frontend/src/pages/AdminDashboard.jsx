@@ -20,6 +20,7 @@ const SECTIONS = [
   "leaderboard",
   "leads",
   "models",
+  "comments",
   "users",
   "settings"
 ];
@@ -48,6 +49,8 @@ import LeadsAdmin
   from "../components/editorial/LeadsAdmin.jsx";
 import ModelsAdmin
   from "../components/editorial/ModelsAdmin.jsx";
+import CommentsAdmin
+  from "../components/editorial/CommentsAdmin.jsx";
 
 import LeaderboardAdmin
   from "../components/editorial/LeaderboardAdmin.jsx";
@@ -375,6 +378,20 @@ export default function AdminDashboard() {
                 </p>
               </button>
 
+              {/* COMMENTS */}
+              <button
+                type="button"
+                className="impilo-admin-overview-card"
+                onClick={() => selectTab("comments")}
+              >
+                <span>READERS</span>
+                <strong>Comments</strong>
+                <p>
+                  Approve readers' comments and pick
+                  the best for the Readers' Digest.
+                </p>
+              </button>
+
               {/* MODELS */}
               <button
                 type="button"
@@ -664,6 +681,22 @@ export default function AdminDashboard() {
               </button>
             </div>
             <LeadsAdmin />
+          </section>
+        );
+
+      case "comments":
+        return (
+          <section className="impilo-admin-module">
+            <div className="impilo-admin-module-header">
+              <div>
+                <span>READERS' DIGEST</span>
+                <h2>Comments</h2>
+              </div>
+              <button type="button" className="impilo-admin-back-module" onClick={() => selectTab("overview")}>
+                ← Overview
+              </button>
+            </div>
+            <CommentsAdmin />
           </section>
         );
 
@@ -1050,6 +1083,15 @@ export default function AdminDashboard() {
             onClick={() => selectTab("leads")}
           >
             <span>Leads</span>
+          </button>
+
+          {/* COMMENTS */}
+          <button
+            type="button"
+            className={activeTab === "comments" ? "active" : ""}
+            onClick={() => selectTab("comments")}
+          >
+            <span>Comments</span>
           </button>
 
           {/* MODELS */}

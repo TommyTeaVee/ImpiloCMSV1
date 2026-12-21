@@ -17,6 +17,7 @@ const PAGE_TYPES = [
   "ABOUT",
   "ARTICLE",
   "GAME",
+  "READERS_DIGEST",
   "AD",
   "STATIC",
   "PRIVACY",
@@ -886,6 +887,14 @@ function withGameField(contentText, patch) {
                   disabled={saving}
                 />
               </label>
+
+              {pageForm.type === "READERS_DIGEST" && (
+                <p className="full impilo-issue-hint">
+                  Shows readers' comments that editors starred in <strong>CMS → Comments</strong> (newest 4).
+                  To choose the number, put <code>{'{"limit": 6}'}</code> in the page content; to pick exact
+                  comments, use <code>{'{"commentIds": ["…"]}'}</code>.
+                </p>
+              )}
 
               {pageForm.type === "GAME" && (
                 <label className="full">

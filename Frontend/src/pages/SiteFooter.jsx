@@ -18,6 +18,9 @@ export default function SiteFooter() {
             <Link to="/games">Games</Link>
           </li>
           <li>
+            <Link to="/readers-digest">Readers' Digest</Link>
+          </li>
+          <li>
             <Link to="/about">About</Link>
           </li>
           <li>

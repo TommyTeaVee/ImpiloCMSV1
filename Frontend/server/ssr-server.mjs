@@ -353,11 +353,42 @@ const STATIC_PAGES = {
     title: `Contact | ${SITE_NAME}`,
     desc: "Contact Impilo Magazine for editorial enquiries, story ideas, advertising, partnerships and corrections: info@impilomag.co.za.",
   },
+  "/readers-digest": {
+    title: `Readers' Digest | ${SITE_NAME}`,
+    desc: "What Impilo Magazine readers are saying: the best reader comments on our fashion, culture and entertainment stories, picked by the editors.",
+  },
   "/privacy": {
     title: `Privacy Policy | ${SITE_NAME}`,
     desc: "How Impilo Magazine collects and uses information, including cookies, analytics and Google advertising, and how to exercise your rights under POPIA.",
   },
 };
+
+// Readers' Digest: rendered with the editors' latest picks so search engines see the comments.
+async function digestPage() {
+  const pathname = "/readers-digest";
+  const key = "page:/readers-digest";
+  const cached = cacheGet(key);
+  if (cached) return cached;
+  let digest = null;
+  try {
+    const { data } = await apiGet("/comments/digest?limit=24");
+    digest = data?.comments || [];
+  } catch { /* the page loads them in the browser instead */ }
+  const meta = STATIC_PAGES[pathname];
+  const data = digest ? { digest } : {};
+  const result = {
+    status: 200,
+    headers: { "Content-Type": HTML, "Cache-Control": "public, max-age=120" },
+    body: buildPage({
+      head: headFor({ title: meta.title, desc: meta.desc, canonicalPath: pathname }),
+      html: safeRender(pathname, data),
+      data,
+      url: pathname,
+    }),
+  };
+  cacheSet(key, result);
+  return result;
+}
 
 function staticPage(pathname) {
   const meta = STATIC_PAGES[pathname];
@@ -792,6 +823,7 @@ async function route(pathname) {
 
   if (pathname === "/") return homePage();
 
+  if (pathname === "/readers-digest") return digestPage();
   if (STATIC_PAGES[pathname]) return staticPage(pathname);
 
   const article = pathname.match(/^\/articles\/([A-Za-z0-9_-]+)$/);

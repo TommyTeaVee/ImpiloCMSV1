@@ -4,6 +4,8 @@ import MagazineBook from "./MagazineBook";
 import paginateArticle from "./paginateArticle";
 import api from "../../services/api";
 import { isImageLedTemplate } from "../../lib/editorialDesign";
+import CommentDrawer from "../comments/CommentDrawer.jsx";
+import { getCommentCounts } from "../../services/comments";
 
 export default function MagazineReader({ slug = "impilo-101" }) {
   const params = useParams();
@@ -171,6 +173,28 @@ const isPreview = location.pathname.startsWith("/preview/");
       : currentPage;
   const atEnd = lastVisiblePage >= totalPages - 1;
 
+  // ---------------- comments: the article on screen, and how many approved comments it has
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentCounts, setCommentCounts] = useState({});
+  const articleIds = useMemo(
+    () => [...new Set(displayPages.map((p) => p.type === "ARTICLE" && p.article?.id).filter(Boolean))],
+    [displayPages]
+  );
+  useEffect(() => {
+    if (isPreview || articleIds.length === 0) return;
+    let alive = true;
+    getCommentCounts(articleIds).then((c) => alive && setCommentCounts(c)).catch(() => {});
+    return () => { alive = false; };
+  }, [articleIds, isPreview]);
+  const articleOnScreen = useMemo(() => {
+    for (let i = lastVisiblePage; i >= currentPage; i--) {
+      const p = displayPages[i];
+      if (p?.type === "ARTICLE" && p.article?.id) return { id: p.article.id, title: p.article.title };
+    }
+    return null;
+  }, [displayPages, currentPage, lastVisiblePage]);
+  useEffect(() => { if (!articleOnScreen) setCommentsOpen(false); }, [articleOnScreen]);
+
   // ==================================================
   // INITIALIZE PAGE FROM URL UPON LOAD / ISSUE CHANGE
   // ==================================================
@@ -334,6 +358,29 @@ const isPreview = location.pathname.startsWith("/preview/");
           }}
         />
       </div>
+
+      {/* ==========================================
+          COMMENTS (opens a side panel; never on the pages)
+      ========================================== */}
+      {!isPreview && articleOnScreen && (
+        <button
+          type="button"
+          className="ic-fab"
+          onClick={() => setCommentsOpen(true)}
+          aria-label={`Comments on ${articleOnScreen.title}`}
+        >
+          <span aria-hidden="true">💬</span>
+          <strong>{commentCounts[articleOnScreen.id] > 0 ? commentCounts[articleOnScreen.id] : "Comment"}</strong>
+        </button>
+      )}
+      {!isPreview && (
+        <CommentDrawer
+          open={commentsOpen}
+          article={articleOnScreen}
+          onClose={() => setCommentsOpen(false)}
+          onCount={(n) => articleOnScreen && setCommentCounts((c) => ({ ...c, [articleOnScreen.id]: n }))}
+        />
+      )}
 
       {/* ==========================================
           NAVIGATION

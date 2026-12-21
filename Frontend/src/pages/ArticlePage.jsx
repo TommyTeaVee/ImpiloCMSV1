@@ -15,6 +15,7 @@ import { sanitizeHtml } from "../lib/safeHtml";
 import RichTextRenderer from "../components/editorial/RichTextRenderer";
 import { readEditorialSettings, makeThemeStyle, isFlowTemplate } from "../lib/editorialDesign";
 import LayoutFlow, { layoutDrawsHeadline } from "../components/editorial/LayoutFlow";
+import CommentThread from "../components/comments/CommentThread.jsx";
 
 const unwrap = (j) => j?.article ?? j?.data ?? j;
 
@@ -217,6 +218,8 @@ export default function ArticlePage() {
           </ol>
         </section>
       )}
+
+      {article.id && <CommentThread articleId={article.id} />}
 
       <p>
         <Link to="/">← More from Impilo</Link>

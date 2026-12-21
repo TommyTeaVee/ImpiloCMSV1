@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { cleanTitle } from "../../lib/articleBlocks";
 import { readEditorialSettings, makeThemeStyle, isFlowTemplate } from "../../lib/editorialDesign";
 import LayoutFlow from "../editorial/LayoutFlow.jsx";
+import DigestMagazinePage from "../comments/DigestMagazinePage.jsx";
 import RichTextRenderer from "../editorial/RichTextRenderer";
 
 // The block's formatted text (bold, italics, links, lists, paragraphs) when the editor saved it.
@@ -105,6 +106,11 @@ export default function PageRenderer({ page }) {
   // Interactive game pages are rendered as first-class magazine pages.
   if (page.type === "GAME") {
     return <GamePageRenderer page={page} />;
+  }
+
+  // Readers' Digest: the editors' picks from readers' comments
+  if (page.type === "READERS_DIGEST") {
+    return <DigestMagazinePage page={page} />;
   }
 
   // ------------------------------------------------------------

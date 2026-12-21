@@ -30,6 +30,10 @@ model User {
   readerEvents       ReaderEvent[]
   readingProgress    ReadingProgress[]
   gameScores         GameScore[]
+  comments           Comment[]           @relation("CommentAuthor")
+  moderatedComments  Comment[]           @relation("CommentModerator")
+  commentLikes       CommentLike[]
+  commentReports     CommentReport[]
 }
 
 model MagazineIssue {
@@ -160,6 +164,7 @@ model Article {
   tags            ArticleTag[]
   magazinePages   MagazinePage[]
   readingProgress ReadingProgress[]
+  comments        Comment[]
 
   @@index([authorId])
   @@index([status])
@@ -417,10 +422,11 @@ enum MagazinePageType {
   AD
   STATIC
   GAME
-  
+  READERS_DIGEST
 }
 
 enum CommentStatus {
+  PENDING
   VISIBLE
   HIDDEN
   FLAGGED
@@ -491,4 +497,60 @@ model Enquiry {
 
   @@index([status, createdAt])
   @@index([topic, createdAt])
+}
+
+
+// Readers' comments on articles ("Readers' Digest"). Every comment waits for an editor (PENDING)
+// before anyone else sees it. Editors can feature the best ones on the Readers' Digest page.
+model Comment {
+  id            String          @id @default(uuid())
+  articleId     String
+  userId        String
+  parentId      String?
+  content       String
+  status        CommentStatus   @default(PENDING)
+  featured      Boolean         @default(false)
+  featuredAt    DateTime?
+  likesCount    Int             @default(0)
+  moderatedById String?
+  moderatedAt   DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  article       Article         @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user          User            @relation("CommentAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  moderatedBy   User?           @relation("CommentModerator", fields: [moderatedById], references: [id], onDelete: SetNull)
+  parent        Comment?        @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies       Comment[]       @relation("CommentReplies")
+  likes         CommentLike[]
+  reports       CommentReport[]
+
+  @@index([articleId, status, createdAt])
+  @@index([status, createdAt])
+  @@index([featured, featuredAt])
+  @@index([userId])
+}
+
+model CommentLike {
+  commentId String
+  userId    String
+  createdAt DateTime @default(now())
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([commentId, userId])
+  @@index([userId])
+}
+
+model CommentReport {
+  id        String       @id @default(uuid())
+  commentId String
+  userId    String
+  reason    String?
+  status    ReportStatus @default(OPEN)
+  createdAt DateTime     @default(now())
+  comment   Comment      @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+  @@index([status])
 }
