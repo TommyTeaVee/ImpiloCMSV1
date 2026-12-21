@@ -84,6 +84,7 @@ app.use("/api/magazine-admin/issues", magazineAdminRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/subscribers", require("./routes/subscriberRoutes"));
 app.use("/api/enquiries", require("./routes/enquiryRoutes"));
+app.use("/api/models", require("./routes/modelRoutes"));
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });

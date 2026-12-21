@@ -19,6 +19,7 @@ const SECTIONS = [
   "media",
   "leaderboard",
   "leads",
+  "models",
   "users",
   "settings"
 ];
@@ -45,6 +46,8 @@ import SubscriberList
 
 import LeadsAdmin
   from "../components/editorial/LeadsAdmin.jsx";
+import ModelsAdmin
+  from "../components/editorial/ModelsAdmin.jsx";
 
 import LeaderboardAdmin
   from "../components/editorial/LeaderboardAdmin.jsx";
@@ -372,6 +375,20 @@ export default function AdminDashboard() {
                 </p>
               </button>
 
+              {/* MODELS */}
+              <button
+                type="button"
+                className="impilo-admin-overview-card"
+                onClick={() => selectTab("models")}
+              >
+                <span>TALENT</span>
+                <strong>Models</strong>
+                <p>
+                  Model profiles. Publish one and it
+                  shows on co.impilomag.co.za.
+                </p>
+              </button>
+
               {/* LEADERBOARD */}
               <button
                 type="button"
@@ -647,6 +664,22 @@ export default function AdminDashboard() {
               </button>
             </div>
             <LeadsAdmin />
+          </section>
+        );
+
+      case "models":
+        return (
+          <section className="impilo-admin-module">
+            <div className="impilo-admin-module-header">
+              <div>
+                <span>TALENT</span>
+                <h2>Models</h2>
+              </div>
+              <button type="button" className="impilo-admin-back-module" onClick={() => selectTab("overview")}>
+                ← Overview
+              </button>
+            </div>
+            <ModelsAdmin />
           </section>
         );
 
@@ -1017,6 +1050,15 @@ export default function AdminDashboard() {
             onClick={() => selectTab("leads")}
           >
             <span>Leads</span>
+          </button>
+
+          {/* MODELS */}
+          <button
+            type="button"
+            className={activeTab === "models" ? "active" : ""}
+            onClick={() => selectTab("models")}
+          >
+            <span>Models</span>
           </button>
 
           {/* LEADERBOARD */}

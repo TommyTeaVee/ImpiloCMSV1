@@ -245,6 +245,29 @@ const [
   setMediaPickerIndex
 ] = useState(null);
 
+// /editorial/new?layout=MODEL_EDITORIAL starts a new article with that layout's starter blocks
+// (CMS → Models → "+ New model" uses it)
+useEffect(() => {
+  const preset = searchParams.get("layout");
+  if (isEditing || !preset || !EDITORIAL_TEMPLATES[preset]) return;
+  setLayoutTemplate(preset);
+  setThemeId((current) => (current === "NEUTRAL" && preset === "MODEL_EDITORIAL" ? "BROWN_NUDE" : current));
+  setBlocks(
+    buildTemplateBlocks(preset, "").map((block) => ({
+      ...block,
+      content: {
+        ...(block.content || {}),
+        editorialLayout: {
+          ...(block.content?.editorialLayout || {}),
+          template: preset,
+          theme: preset === "MODEL_EDITORIAL" ? "BROWN_NUDE" : "NEUTRAL"
+        }
+      }
+    }))
+  );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, []);
+
   function cloneValue(value) {
     return JSON.parse(JSON.stringify(value));
   }
