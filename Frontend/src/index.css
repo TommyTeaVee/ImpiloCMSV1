@@ -22883,4 +22883,27 @@ p.lf-dropcap::first-letter {
 .ica-pager button { border: 1px solid rgba(255,255,255,.25); background: transparent; color: inherit; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
 .impilo-issue-hint { font-size: .8rem; opacity: .8; margin: 0; }
 
-:root { --impilo-css-build: "2026-12-21T15:00"; }
+/* ---------- inside the flipbook: undo the reader's glass-button look for comment buttons ---------- */
+.impilo-reader .ic-drawer-wrap button,
+.impilo-reader button.ic-fab {
+  min-width: 0;
+  letter-spacing: normal;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  transform: none;
+  text-transform: none;
+}
+.impilo-reader .ic-drawer-wrap .ic-btn { padding: 9px 18px; border: 0; border-radius: 999px; background: #171717; color: #fff; font: 700 .82rem Montserrat, Arial, sans-serif; }
+.impilo-reader .ic-drawer-wrap .ic-btn:disabled { opacity: .45; }
+.impilo-reader .ic-drawer-wrap .ic-btn-text { padding: 2px 4px; border: 0; border-radius: 0; background: none; color: #6b6b6b; font: 600 .8rem Montserrat, Arial, sans-serif; }
+.impilo-reader .ic-drawer-wrap .ic-btn-text:hover { color: #171717; }
+.impilo-reader .ic-drawer-wrap .ic-like { padding: 3px 10px; border: 1px solid rgba(23,23,23,.12); border-radius: 999px; background: none; color: #6b6b6b; font: 600 .78rem Montserrat, Arial, sans-serif; }
+.impilo-reader .ic-drawer-wrap .ic-like.is-on { color: #c2185b; border-color: rgba(194,24,91,.35); background: rgba(194,24,91,.06); }
+.impilo-reader .ic-drawer-wrap .ic-report { padding: 8px 12px; border: 1px solid rgba(23,23,23,.12); border-radius: 8px; background: #fff; color: #b3261e; font: 600 .8rem Montserrat, Arial, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.impilo-reader .ic-drawer-wrap .ic-drawer-close { padding: 0 4px; border: 0; border-radius: 0; background: none; color: #171717; font-size: 1.8rem; line-height: 1; }
+.impilo-reader .ic-drawer-wrap .ic-drawer-scrim { padding: 0; border: 0; border-radius: 0; background: rgba(0,0,0,.45); }
+.impilo-reader button.ic-fab { padding: 10px 16px; border: 1px solid rgba(212,175,55,.6); border-radius: 999px; background: rgba(12,12,12,.9); color: #fff; font: 700 .85rem Montserrat, Arial, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.impilo-reader button.ic-fab:hover { border-color: #d4af37; }
+
+:root { --impilo-css-build: "2026-12-24T23:30"; }
