@@ -22957,4 +22957,37 @@ p.lf-dropcap::first-letter {
 .ic-digest-page .ic-digest-grid.is-compact .ic-letter blockquote { -webkit-line-clamp: unset; display: block; font-size: 1rem; }
 
 .ic-letter-staff { font-weight: 800; letter-spacing: .12em; font-size: .62rem; }
-:root { --impilo-css-build: "2026-12-25T00:00"; }
+/* ---------- Readers' Digest page inside an issue: beat the magazine's article text rules ---------- */
+.impilo-magazine-page-content .ic-digest-magpage { text-align: left !important; font-family: Montserrat, Arial, sans-serif !important; }
+.impilo-magazine-page-content .ic-digest-magpage > header,
+.impilo-magazine-page-content .ic-digest-magpage > header * { text-align: center !important; }
+.impilo-magazine-page-content .ic-digest-magpage .ic-kicker { display: block !important; font: 800 .62rem/1.4 Montserrat, Arial, sans-serif !important; letter-spacing: .22em !important; color: #c9a227 !important; margin: 0 !important; }
+.impilo-magazine-page-content .ic-digest-magpage > header h2 { font: 700 2rem/1.05 "Playfair Display", Didot, Georgia, serif !important; color: #171717 !important; margin: 6px 0 4px !important; letter-spacing: 0 !important; }
+.impilo-magazine-page-content .ic-digest-magpage > header p { font: .8rem/1.4 Montserrat, Arial, sans-serif !important; color: #6b6b6b !important; margin: 0 !important; }
+.impilo-magazine-page-content .ic-digest-magpage .ic-letter blockquote {
+  font: italic .95rem/1.5 "Playfair Display", Didot, Georgia, serif !important;
+  text-align: left !important; color: #171717 !important; margin: 0 0 10px !important; padding: 0 28px 0 0 !important;
+  border: 0 !important; background: none !important; letter-spacing: 0 !important;
+}
+.impilo-magazine-page-content .ic-digest-magpage .ic-letter figcaption,
+.impilo-magazine-page-content .ic-digest-magpage .ic-letter figcaption * {
+  font-family: Montserrat, Arial, sans-serif !important; font-size: .72rem !important; line-height: 1.45 !important;
+  text-align: left !important; color: #6b6b6b !important; font-style: normal !important; letter-spacing: 0 !important;
+}
+.impilo-magazine-page-content .ic-digest-magpage .ic-letter figcaption strong { color: #171717 !important; font-weight: 800 !important; }
+.impilo-magazine-page-content .ic-digest-magpage .ic-letter figcaption em { color: #8a6d0f !important; }
+.impilo-magazine-page-content .ic-digest-magpage > footer { font: .62rem/1.4 Montserrat, Arial, sans-serif !important; letter-spacing: .12em !important; text-align: center !important; color: #6b6b6b !important; }
+.impilo-magazine-page-content .ic-digest-magpage .ic-empty { font-size: .85rem !important; text-align: center !important; }
+
+.impilo-magazine-page-content .ic-digest-magpage { height: auto !important; }
+.impilo-magazine-page-content .ic-digest-grid.is-compact { flex: 0 0 auto !important; overflow: visible !important; }
+.impilo-magazine-page-content .ic-digest-magpage > footer { margin-top: 4px; padding-top: 4px; }
+.impilo-magazine-page-content .ic-digest-magpage .ic-letter blockquote { padding-right: 44px !important; }
+/* the newest pick as the big dark card, like the web page */
+.impilo-magazine-page-content .ic-digest-magpage .ic-letter.is-lead { background: #171717 !important; }
+.impilo-magazine-page-content .ic-digest-magpage .ic-letter.is-lead blockquote { color: #fff !important; font-size: 1.12rem !important; line-height: 1.45 !important; }
+.impilo-magazine-page-content .ic-digest-magpage .ic-letter.is-lead figcaption,
+.impilo-magazine-page-content .ic-digest-magpage .ic-letter.is-lead figcaption * { color: #e9dfc6 !important; }
+.impilo-magazine-page-content .ic-digest-magpage .ic-letter.is-lead figcaption strong { color: #d4af37 !important; }
+
+:root { --impilo-css-build: "2026-12-25T00:35"; }

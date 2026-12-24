@@ -36,7 +36,7 @@ export default function DigestMagazinePage({ page }) {
       {comments?.length === 0 && (
         <p className="ic-empty">Read any story online and leave a comment: the best ones appear on this page.</p>
       )}
-      <DigestQuotes comments={comments} compact linkArticles={false} />
+      <DigestQuotes comments={comments} compact lead linkArticles={false} />
       <footer>Join the conversation at impilomag.co.za/readers-digest</footer>
     </section>
   );
