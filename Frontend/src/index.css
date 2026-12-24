@@ -22948,4 +22948,13 @@ p.lf-dropcap::first-letter {
 .impilo-reader .ic-drawer-wrap .ic-drawer-close { color: #f6f1e6; }
 .impilo-reader .ic-drawer-wrap .ic-drawer-scrim { background: rgba(0, 0, 0, .22); }
 
-:root { --impilo-css-build: "2026-12-24T23:45"; }
+/* Readers' Digest page sections */
+.ic-digest-section + .ic-digest-section { margin-top: 40px; }
+.ic-digest-section-title { display: flex; align-items: center; gap: 14px; margin: 0 0 20px; font: 800 .72rem Montserrat, Arial, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--ic-gold); }
+.ic-digest-section-title::after { content: ""; flex: 1; height: 1px; background: var(--ic-line); }
+.ic-digest-page .ic-digest-grid.is-compact { columns: 3 260px; column-gap: 24px; display: block; }
+.ic-digest-page .ic-digest-grid.is-compact .ic-letter { margin: 0 0 20px; background: transparent; border: 1px solid var(--ic-line); border-top: 2px solid var(--ic-gold-strong); }
+.ic-digest-page .ic-digest-grid.is-compact .ic-letter blockquote { -webkit-line-clamp: unset; display: block; font-size: 1rem; }
+
+.ic-letter-staff { font-weight: 800; letter-spacing: .12em; font-size: .62rem; }
+:root { --impilo-css-build: "2026-12-25T00:00"; }

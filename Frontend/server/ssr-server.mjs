@@ -371,8 +371,11 @@ async function digestPage() {
   if (cached) return cached;
   let digest = null;
   try {
-    const { data } = await apiGet("/comments/digest?limit=24");
-    digest = data?.comments || [];
+    const [picks, latest] = await Promise.all([
+      apiGet("/comments/digest?limit=24"),
+      apiGet("/comments/digest?limit=24&latest=1"),
+    ]);
+    digest = { picks: picks.data?.comments || [], latest: latest.data?.comments || [] };
   } catch { /* the page loads them in the browser instead */ }
   const meta = STATIC_PAGES[pathname];
   const data = digest ? { digest } : {};

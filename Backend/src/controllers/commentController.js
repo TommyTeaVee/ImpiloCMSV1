@@ -185,16 +185,20 @@ async function getDigest(req, res) {
   try {
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 24, 1), 60);
     const ids = String(req.query.ids || "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 30);
+    // ?latest=1 -> newest approved comments that are not picks (the "Latest from readers" list)
+    const latest = req.query.latest === "1";
     const where = ids.length
       ? { id: { in: ids }, status: "VISIBLE" }
-      : { featured: true, status: "VISIBLE", ...(req.query.before ? { featuredAt: { lt: new Date(req.query.before) } } : {}) };
+      : latest
+        ? { featured: false, status: "VISIBLE", parentId: null, ...(req.query.before ? { createdAt: { lt: new Date(req.query.before) } } : {}) }
+        : { featured: true, status: "VISIBLE", ...(req.query.before ? { featuredAt: { lt: new Date(req.query.before) } } : {}) };
     const comments = await prisma.comment.findMany({
       where,
-      orderBy: [{ featuredAt: "desc" }, { createdAt: "desc" }],
+      orderBy: latest ? [{ createdAt: "desc" }] : [{ featuredAt: "desc" }, { createdAt: "desc" }],
       take: ids.length ? ids.length : limit,
       include: { user: PUBLIC_USER, article: { select: { title: true, slug: true } } },
     });
-    res.set("Cache-Control", "public, max-age=120");
+    res.set("Cache-Control", "public, max-age=30");
     return res.json({
       comments: comments.map((c) => ({ ...present(c), featuredAt: c.featuredAt, article: c.article })),
     });

@@ -12,7 +12,7 @@ export default function DigestQuotes({ comments, compact = false, linkArticles =
           <span className="ic-letter-mark" aria-hidden="true">“</span>
           <blockquote>{c.content}</blockquote>
           <figcaption>
-            <strong>@{c.user?.tag}</strong>
+            <strong>@{c.user?.tag}{c.user?.staff && <span className="ic-letter-staff"> · IMPILO</span>}</strong>
             {c.article && (
               <span>
                 on{" "}
