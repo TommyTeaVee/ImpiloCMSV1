@@ -22906,4 +22906,46 @@ p.lf-dropcap::first-letter {
 .impilo-reader button.ic-fab { padding: 10px 16px; border: 1px solid rgba(212,175,55,.6); border-radius: 999px; background: rgba(12,12,12,.9); color: #fff; font: 700 .85rem Montserrat, Arial, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 .impilo-reader button.ic-fab:hover { border-color: #d4af37; }
 
-:root { --impilo-css-build: "2026-12-24T23:30"; }
+/* ---------- flipbook comments panel: frosted glass ---------- */
+.ic-drawer, .ic-drawer .ic-thread {
+  --ic-ink: #f6f1e6;
+  --ic-muted: rgba(246, 241, 230, .62);
+  --ic-line: rgba(255, 255, 255, .14);
+  --ic-soft: rgba(255, 255, 255, .06);
+  --ic-gold: #e0bd4f;
+}
+.ic-drawer {
+  background: linear-gradient(160deg, rgba(30, 27, 22, .78), rgba(10, 10, 10, .86));
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  border-left: 1px solid rgba(212, 175, 55, .35);
+  box-shadow: -24px 0 60px rgba(0, 0, 0, .35), inset 1px 0 0 rgba(255, 255, 255, .08);
+  color: var(--ic-ink);
+}
+.ic-drawer-wrap .ic-drawer-scrim { background: rgba(0, 0, 0, .22); }
+.ic-drawer-head { border-bottom: 1px solid rgba(212, 175, 55, .45); }
+.ic-drawer-head h2, .ic-drawer .ic-comment header strong { color: var(--ic-ink); }
+.ic-drawer .ic-composer { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); }
+.ic-drawer .ic-composer textarea { background: rgba(0, 0, 0, .28); border-color: rgba(255, 255, 255, .16); color: var(--ic-ink); }
+.ic-drawer .ic-composer textarea::placeholder { color: rgba(246, 241, 230, .45); }
+.ic-drawer .ic-as strong { color: var(--ic-ink); }
+.ic-drawer .ic-avatar { background: rgba(212, 175, 55, .16); border: 1px solid rgba(212, 175, 55, .5); color: #e0bd4f; }
+.ic-drawer .ic-badge { background: rgba(255, 255, 255, .14); color: var(--ic-ink); }
+.ic-drawer .ic-badge.is-gold { background: #d4af37; color: #111; }
+.ic-drawer .ic-notice { background: rgba(46, 139, 87, .22); color: #bfe8cc; }
+.ic-drawer .ic-pending { color: #e0bd4f; }
+.ic-drawer .ic-error { color: #ff9a9a; }
+.ic-drawer a { color: #e0bd4f; }
+
+/* buttons inside the panel (beat the reader's glass-button rule) */
+.impilo-reader .ic-drawer-wrap .ic-btn { background: #d4af37; color: #111; }
+.impilo-reader .ic-drawer-wrap .ic-btn:disabled { background: rgba(212, 175, 55, .35); color: rgba(17, 17, 17, .7); opacity: 1; }
+.impilo-reader .ic-drawer-wrap .ic-btn-text { color: rgba(246, 241, 230, .62); }
+.impilo-reader .ic-drawer-wrap .ic-btn-text:hover { color: #f6f1e6; }
+.impilo-reader .ic-drawer-wrap .ic-like { border-color: rgba(255, 255, 255, .18); color: rgba(246, 241, 230, .7); }
+.impilo-reader .ic-drawer-wrap .ic-like.is-on { color: #ff8fb5; border-color: rgba(255, 143, 181, .45); background: rgba(255, 143, 181, .1); }
+.impilo-reader .ic-drawer-wrap .ic-report { background: rgba(20, 20, 20, .92); border-color: rgba(255, 255, 255, .15); color: #ff9a9a; }
+.impilo-reader .ic-drawer-wrap .ic-drawer-close { color: #f6f1e6; }
+.impilo-reader .ic-drawer-wrap .ic-drawer-scrim { background: rgba(0, 0, 0, .22); }
+
+:root { --impilo-css-build: "2026-12-24T23:45"; }
