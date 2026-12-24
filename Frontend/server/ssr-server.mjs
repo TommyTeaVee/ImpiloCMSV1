@@ -357,6 +357,10 @@ const STATIC_PAGES = {
     title: `Readers' Digest | ${SITE_NAME}`,
     desc: "What Impilo Magazine readers are saying: the best reader comments on our fashion, culture and entertainment stories, picked by the editors.",
   },
+  "/competition-rules": {
+    title: `Airtime prize rules | ${SITE_NAME}`,
+    desc: "How Impilo Magazine's free airtime competition works: top 3 players in every game and top 3 readers each issue, who can win, claiming and privacy.",
+  },
   "/privacy": {
     title: `Privacy Policy | ${SITE_NAME}`,
     desc: "How Impilo Magazine collects and uses information, including cookies, analytics and Google advertising, and how to exercise your rights under POPIA.",

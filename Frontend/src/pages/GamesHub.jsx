@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { GAMES } from "../lib/gamesCatalog";
 import { useInitialData } from "../initialData";
+import PrizeBanner from "../components/prizes/PrizeBanner.jsx";
+import WinNotice from "../components/prizes/WinNotice.jsx";
 
 // /games: every Impilo game, with a short description and a link to its page.
 export default function GamesHub() {
@@ -24,6 +26,9 @@ export default function GamesHub() {
           leaderboard, and come back for a new daily puzzle every day.
         </p>
       </header>
+
+      <PrizeBanner />
+      <WinNotice />
 
       <ul className="impilo-games-grid">
         {GAMES.map((g) => (

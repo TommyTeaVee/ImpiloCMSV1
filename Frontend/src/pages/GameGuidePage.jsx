@@ -6,6 +6,7 @@ import { useInitialData } from "../initialData";
 import GameStage from "../components/games/GameStage";
 import AdSlot from "../components/games/AdSlot";
 import NotFound from "./NotFound";
+import PrizeBanner from "../components/prizes/PrizeBanner.jsx";
 
 // /games/<slug>: the game, then a real page about it (how to play, controls, scoring, tips, FAQ,
 // the live leaderboard, more games and stories). The text is what search engines and AdSense read;
@@ -77,6 +78,8 @@ export default function GameGuidePage() {
         <h1>{game.title}</h1>
         <p className="impilo-games-lead">{game.tagline} Free to play in your browser.</p>
       </header>
+
+      <PrizeBanner />
 
       <GameStage game={game} onScore={() => window.dispatchEvent(new Event("impilo:game-score"))} />
       <p className="impilo-gguide-note">

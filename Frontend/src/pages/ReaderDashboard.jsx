@@ -4,6 +4,8 @@ import {
 } from "react";
 
 import api from "../services/api";
+import PrizeBanner from "../components/prizes/PrizeBanner.jsx";
+import MyPrizes from "../components/prizes/MyPrizes.jsx";
 
 
 function ReaderDashboard() {
@@ -320,6 +322,10 @@ function ReaderDashboard() {
 
       </section>
 
+
+      {/* airtime prizes: wins, claim form, reading time */}
+      <PrizeBanner compact />
+      <MyPrizes />
 
       {/* ==================================================
           MAIN DASHBOARD GRID

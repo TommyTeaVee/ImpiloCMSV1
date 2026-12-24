@@ -21,6 +21,7 @@ const SECTIONS = [
   "leads",
   "models",
   "comments",
+  "prizes",
   "users",
   "settings"
 ];
@@ -51,6 +52,8 @@ import ModelsAdmin
   from "../components/editorial/ModelsAdmin.jsx";
 import CommentsAdmin
   from "../components/editorial/CommentsAdmin.jsx";
+import PrizesAdmin
+  from "../components/editorial/PrizesAdmin.jsx";
 
 import LeaderboardAdmin
   from "../components/editorial/LeaderboardAdmin.jsx";
@@ -378,6 +381,20 @@ export default function AdminDashboard() {
                 </p>
               </button>
 
+              {/* PRIZES */}
+              <button
+                type="button"
+                className="impilo-admin-overview-card"
+                onClick={() => selectTab("prizes")}
+              >
+                <span>PLAY</span>
+                <strong>Prizes</strong>
+                <p>
+                  Airtime for top players and readers:
+                  pick winners and send payouts.
+                </p>
+              </button>
+
               {/* COMMENTS */}
               <button
                 type="button"
@@ -681,6 +698,22 @@ export default function AdminDashboard() {
               </button>
             </div>
             <LeadsAdmin />
+          </section>
+        );
+
+      case "prizes":
+        return (
+          <section className="impilo-admin-module">
+            <div className="impilo-admin-module-header">
+              <div>
+                <span>IMPILO PLAY</span>
+                <h2>Prizes</h2>
+              </div>
+              <button type="button" className="impilo-admin-back-module" onClick={() => selectTab("overview")}>
+                ← Overview
+              </button>
+            </div>
+            <PrizesAdmin />
           </section>
         );
 
@@ -1083,6 +1116,15 @@ export default function AdminDashboard() {
             onClick={() => selectTab("leads")}
           >
             <span>Leads</span>
+          </button>
+
+          {/* PRIZES */}
+          <button
+            type="button"
+            className={activeTab === "prizes" ? "active" : ""}
+            onClick={() => selectTab("prizes")}
+          >
+            <span>Prizes</span>
           </button>
 
           {/* COMMENTS */}

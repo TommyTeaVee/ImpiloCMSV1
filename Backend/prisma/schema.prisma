@@ -34,6 +34,9 @@ model User {
   moderatedComments  Comment[]           @relation("CommentModerator")
   commentLikes       CommentLike[]
   commentReports     CommentReport[]
+  readingTimes       ReadingTime[]
+  prizeWins          PrizeWinner[]       @relation("PrizeWinnerUser")
+  prizesSent         PrizeWinner[]       @relation("PrizeSender")
 }
 
 model MagazineIssue {
@@ -48,6 +51,8 @@ model MagazineIssue {
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
   pages       MagazinePage[]
+  readingTimes ReadingTime[]
+  competitions Competition[]
 
   @@index([publishedAt])
 }
@@ -553,4 +558,84 @@ model CommentReport {
 
   @@unique([commentId, userId])
   @@index([status])
+}
+
+
+// ---------------------------------------------------------------- airtime prizes
+// Active reading time in the flipbook, per reader, issue and day (Johannesburg date).
+// The reader page sends a heartbeat every 30 s only while the reader is actually reading.
+model ReadingTime {
+  userId     String
+  issueId    String
+  day        String        // YYYY-MM-DD, Africa/Johannesburg
+  seconds    Int           @default(0)
+  pages      Int           @default(0)
+  lastBeatAt DateTime      @default(now())
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  issue      MagazineIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@id([userId, issueId, day])
+  @@index([issueId, day])
+}
+
+// One prize competition per magazine issue: top 3 per game + top 3 readers (reading time).
+model Competition {
+  id        String            @id @default(uuid())
+  issueId   String?
+  title     String
+  startsAt  DateTime
+  endsAt    DateTime
+  // [{ "rank": 1, "amount": 50 }, ...] in rands, same for every category
+  prizes    Json
+  status    CompetitionStatus @default(DRAFT)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  issue     MagazineIssue?    @relation(fields: [issueId], references: [id], onDelete: SetNull)
+  winners   PrizeWinner[]
+
+  @@index([status, endsAt])
+}
+
+model PrizeWinner {
+  id            String       @id @default(uuid())
+  competitionId String
+  userId        String
+  category      String       // "stickman" | "sudoku" | "crossword" | "reading"
+  rank          Int
+  amount        Int          // rands
+  score         Int          // game score, or reading seconds
+  status        PrizeStatus  @default(AWAITING_CLAIM)
+  claimBy       DateTime
+  // filled when the winner claims; the number is erased once the airtime is sent
+  phone         String?
+  phoneLast3    String?
+  network       String?
+  declaredAt    DateTime?    // 18+ (or guardian), not connected to Impilo, consent to use the number
+  showTag       Boolean      @default(false)
+  claimedAt     DateTime?
+  sentAt        DateTime?
+  sentById      String?
+  reference     String?      // e.g. bank/airtime voucher reference
+  note          String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  competition   Competition  @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  user          User         @relation("PrizeWinnerUser", fields: [userId], references: [id], onDelete: Cascade)
+  sentBy        User?        @relation("PrizeSender", fields: [sentById], references: [id], onDelete: SetNull)
+
+  @@unique([competitionId, category, rank])
+  @@index([userId])
+}
+
+enum CompetitionStatus {
+  DRAFT
+  OPEN
+  CLOSED
+}
+
+enum PrizeStatus {
+  AWAITING_CLAIM
+  CLAIMED
+  SENT
+  FORFEITED
 }

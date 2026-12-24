@@ -22990,4 +22990,116 @@ p.lf-dropcap::first-letter {
 .impilo-magazine-page-content .ic-digest-magpage .ic-letter.is-lead figcaption * { color: #e9dfc6 !important; }
 .impilo-magazine-page-content .ic-digest-magpage .ic-letter.is-lead figcaption strong { color: #d4af37 !important; }
 
-:root { --impilo-css-build: "2026-12-25T00:35"; }
+/* ==================================================================
+   Airtime prizes: banner, "You won" notice, Your prizes + claim form,
+   rules page, CMS → Prizes   (components/prizes/*, PrizesAdmin.jsx)
+   ================================================================== */
+
+/* banner (games hub, game pages, reader dashboard) */
+.ipz-banner { display: flex; align-items: center; gap: 14px; margin: 0 auto 24px; max-width: 1100px; padding: 14px 18px; border-radius: 16px; border: 1px solid rgba(212,175,55,.55); background: linear-gradient(120deg, rgba(212,175,55,.18), rgba(212,175,55,.04) 60%), #14110b; color: #f4efe4; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+.ipz-banner.is-compact { margin: 0 0 18px; }
+.ipz-banner-icon { font-size: 1.8rem; line-height: 1; }
+.ipz-banner-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font: .85rem/1.45 Montserrat, Arial, sans-serif; }
+.ipz-banner-text strong { font: 700 1.05rem/1.25 "Playfair Display", Georgia, serif; color: #f1d27a; }
+.ipz-banner-text em { font-style: normal; color: #f1d27a; font-weight: 700; }
+.ipz-banner-link { flex: 0 0 auto; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(212,175,55,.7); color: #f1d27a !important; text-decoration: none !important; font: 700 .78rem Montserrat, Arial, sans-serif; }
+.ipz-banner-link:hover { background: rgba(212,175,55,.15); }
+@media (max-width: 600px) { .ipz-banner { flex-wrap: wrap; } .ipz-banner-link { margin-left: 44px; } }
+
+/* "You won" notice */
+.ipz-win-notice { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 16px; border-radius: 999px; background: #d4af37; color: #111; font: 700 .88rem Montserrat, Arial, sans-serif; box-shadow: 0 12px 34px rgba(0,0,0,.35); animation: ipzDrop .5s ease; }
+.ipz-win-notice a { color: #111 !important; text-decoration: none !important; }
+.ipz-win-notice a strong { text-decoration: underline; }
+.ipz-win-notice button { min-width: 0 !important; padding: 0 4px !important; border: 0 !important; background: none !important; box-shadow: none !important; color: #111 !important; font-size: 1.2rem !important; line-height: 1; cursor: pointer; }
+@keyframes ipzDrop { from { opacity: 0; transform: translate(-50%, -20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* Your prizes (reader dashboard) */
+.ipz-mine { margin: 0 0 24px; padding: 20px; border-radius: 18px; border: 1px solid rgba(212,175,55,.4); background: rgba(212,175,55,.06); color: inherit; display: flex; flex-direction: column; gap: 12px; }
+.ipz-mine > header span { font: 800 .62rem Montserrat, Arial, sans-serif; letter-spacing: .22em; color: #d4af37; }
+.ipz-mine > header h2 { margin: 4px 0 0; font: 700 1.5rem "Playfair Display", Georgia, serif; }
+.ipz-win { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 14px; border-radius: 14px; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.1); }
+.ipz-win.is-awaiting_claim { border-color: #d4af37; }
+.ipz-win-amount { font: 800 1.6rem "Playfair Display", Georgia, serif; color: #d4af37; min-width: 72px; text-align: center; }
+.ipz-win-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ipz-win-main small { opacity: .7; font-size: .78rem; }
+.ipz-win-status { font-size: .78rem; opacity: .8; }
+.ipz-win.is-forfeited { opacity: .55; }
+.ipz-claim { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); }
+.ipz-claim-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ipz-claim label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; }
+.ipz-claim input[type="tel"], .ipz-claim select { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.3); color: inherit; font: 15px Montserrat, Arial, sans-serif; }
+.ipz-claim select option { color: #111; }
+.ipz-claim .ipz-check { flex-direction: row; align-items: flex-start; gap: 8px; font-size: .84rem; line-height: 1.45; }
+.ipz-claim .ipz-check input { margin-top: 3px; accent-color: #d4af37; }
+.ipz-claim .ipz-check.is-optional { opacity: .8; }
+@media (max-width: 560px) { .ipz-claim-row { grid-template-columns: 1fr; } .ipz-win { grid-template-columns: auto 1fr; } .ipz-win > .ipz-btn, .ipz-win > .ipz-win-status { grid-column: 1 / -1; } }
+.ipz-btn { border: 0 !important; border-radius: 999px !important; padding: 10px 18px !important; min-width: 0 !important; background: #d4af37 !important; color: #111 !important; font: 800 .82rem Montserrat, Arial, sans-serif !important; letter-spacing: .02em !important; cursor: pointer; box-shadow: none !important; }
+.ipz-btn:disabled { opacity: .45; cursor: default; }
+.ipz-notice { margin: 0; padding: 10px 14px; border-radius: 10px; background: rgba(46,139,87,.2); color: #bfe8cc; font-size: .88rem; }
+.ipz-error { margin: 0; color: #ff9a9a; font-size: .85rem; }
+.ipz-reading { margin: 0; font-size: .85rem; opacity: .85; }
+.ipz-reading a, .ipz-mine a { color: #d4af37; }
+
+/* rules page */
+.ipz-rules { max-width: 760px; margin: 0 auto; padding: 40px 16px 56px; color: #171717; font: 16px/1.7 Montserrat, Arial, sans-serif; }
+.ipz-kicker { display: block; font: 800 .66rem Montserrat, Arial, sans-serif; letter-spacing: .22em; color: #b8901a; }
+.ipz-rules h1 { font: 700 clamp(2rem, 6vw, 3rem)/1.05 "Playfair Display", Georgia, serif; margin: 8px 0 10px; }
+.ipz-lead { font-size: 1.05rem; color: #555; }
+.ipz-rules h2 { font: 700 1.2rem "Playfair Display", Georgia, serif; margin: 28px 0 6px; }
+.ipz-rules ul { padding-left: 20px; }
+.ipz-rules li { margin: 4px 0; }
+.ipz-rules a { color: #9a7511; }
+.ipz-rules-current { display: flex; flex-direction: column; gap: 2px; margin: 20px 0 8px; padding: 16px 18px; border-left: 4px solid #d4af37; background: #f7f2e7; font-size: .92rem; }
+
+/* CMS → Prizes */
+.ipa { display: flex; flex-direction: column; gap: 14px; }
+.ipa-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.ipa-tabs button, .ipa-actions button, .ipa-list button, .ipa-send button, .ipa-back, .ipa-bar button { border: 1px solid rgba(255,255,255,.25); background: transparent; color: inherit; border-radius: 999px; padding: 6px 14px; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.ipa-tabs button.is-on { border-color: #d4af37; color: #d4af37; }
+.ipa button.is-go { background: #2e8b57; border-color: #2e8b57; color: #fff; }
+.ipa button.is-gold { border-color: #d4af37; color: #d4af37; }
+.ipa button.is-danger { border-color: rgba(255,138,143,.5); color: #ff8a8f; }
+.ipa button:disabled { opacity: .5; cursor: default; }
+.ipa-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.ipa-help { margin: 0; font-size: .85rem; opacity: .8; }
+.ipa-help a { color: #d4af37; }
+.ipa-error { margin: 0; color: #ff8a8f; }
+.ipa-empty { margin: 0; opacity: .7; }
+.ipa-new { padding: 16px; border: 1px solid rgba(212,175,55,.4); border-radius: 14px; display: flex; flex-direction: column; gap: 12px; }
+.ipa-new h3 { margin: 0; }
+.ipa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.ipa-grid label, .ipa-amounts label { display: flex; flex-direction: column; gap: 4px; font-size: .75rem; opacity: .9; }
+.ipa input, .ipa select { padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.05); color: inherit; }
+.ipa select option { color: #111; }
+.ipa-amounts { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.ipa-amounts > span { width: 100%; font-size: .75rem; opacity: .8; }
+.ipa-amounts input { width: 90px; }
+.ipa-amounts small { opacity: .65; }
+.ipa-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ipa-actions small { opacity: .7; }
+.ipa-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ipa-list > li { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: rgba(255,255,255,.03); }
+.ipa-who { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 3px; }
+.ipa-who small { opacity: .7; }
+.ipa-amount { font: 800 1.4rem "Playfair Display", Georgia, serif; color: #d4af37; min-width: 64px; }
+.ipa-phone { font: 700 1rem monospace; color: #f1d27a; display: flex; gap: 10px; align-items: center; }
+.ipa-phone button { padding: 2px 10px; }
+.ipa-send { display: flex; gap: 8px; }
+.ipa-chip { display: inline-block; margin-left: 6px; font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
+.ipa-chip.is-live { border-color: #2e8b57; color: #7fd8a4; }
+.ipa-chip.is-gold { border-color: #d4af37; color: #d4af37; }
+.ipa-standings { display: flex; flex-direction: column; gap: 16px; }
+.ipa-standings h3 { margin: 0; }
+.ipa-back { align-self: flex-start; }
+.ipa-cat { border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ipa-cat > header { display: flex; align-items: center; gap: 10px; }
+.ipa-cat h4 { margin: 0; font-size: 1.05rem; }
+.ipa-cat table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.ipa-cat th { text-align: left; font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; opacity: .6; padding: 6px 8px; }
+.ipa-cat td { padding: 8px; border-top: 1px solid rgba(255,255,255,.08); vertical-align: top; }
+.ipa-cat tr.is-picked td { background: rgba(212,175,55,.08); }
+.ipa-cat input[type="checkbox"] { accent-color: #d4af37; }
+.ipa-flag { display: inline-block; margin: 0 4px 4px 0; padding: 2px 8px; border-radius: 999px; background: rgba(215,25,32,.18); color: #ff9a9a; font-size: .72rem; }
+.ipa-ok { font-size: .72rem; color: #7fd8a4; }
+
+:root { --impilo-css-build: "2026-12-25T02:00"; }
