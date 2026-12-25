@@ -654,6 +654,7 @@ model ModelProfile {
   socials       Json?    // { instagram, tiktok, x, facebook, youtube, linkedin, website }
   bookingEmail  String?
   bookingPhone  String?  // WhatsApp, international format without +, e.g. 27688542416
+  portfolio     Json?    // [{ url, caption }] in order; empty = use the story's photos
   featured      Boolean  @default(false)
   sortOrder     Int      @default(0)
   updatedAt     DateTime @updatedAt

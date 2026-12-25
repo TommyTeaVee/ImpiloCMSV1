@@ -60,3 +60,52 @@
 .impilo-mp-error { color: #ff8a8f; font-size: .85rem; }
 .impilo-mp-ok { color: #8fdc9f; font-size: .85rem; }
 @media (max-width: 560px) { .impilo-mp-two, .impilo-mp-socials { grid-template-columns: 1fr; } }
+
+/* CMS → Models → Edit model (studio with tabs) */
+.impilo-ms { width: min(1080px, 100%); position: relative; }
+.impilo-ms header small { color: #d4af37; }
+.impilo-ms-head-actions { display: flex; align-items: center; gap: 16px; }
+.impilo-ms-head-actions a { color: #d4af37; font-size: .88rem; }
+.impilo-ms-draft { font-size: .78rem; opacity: .7; }
+.impilo-ms-tabs { display: flex; gap: 4px; padding: 0 20px; border-bottom: 1px solid rgba(255,255,255,.08); overflow-x: auto; }
+.impilo-ms-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: inherit; opacity: .65; padding: 14px 14px 12px; font-size: .84rem; font-weight: 700; letter-spacing: .02em; cursor: pointer; white-space: nowrap; }
+.impilo-ms-tabs button.is-on { opacity: 1; color: #d4af37; border-bottom-color: #d4af37; }
+.impilo-ms-pad { padding: 20px; }
+.impilo-ms-split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.impilo-ms-cover {
+  position: sticky; top: 16px; margin-top: 16px; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden;
+  background: #2a241e center 22% / cover no-repeat; color: #f6f1e7; box-shadow: 0 20px 40px rgba(0,0,0,.45);
+}
+.impilo-ms-cover::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.5), transparent 25%, transparent 50%, rgba(0,0,0,.85)); }
+.impilo-ms-cover > * { position: absolute; z-index: 1; }
+.impilo-ms-cover-mast { top: 10px; left: 14px; font: 900 2.7rem/1 "Playfair Display", Georgia, serif; letter-spacing: .06em; }
+.impilo-ms-cover ul { right: 12px; top: 34%; max-width: 130px; list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: right; }
+.impilo-ms-cover li { font: italic .72rem/1.2 "Playfair Display", Georgia, serif; padding-right: 6px; border-right: 2px solid #d4af37; }
+.impilo-ms-cover-foot { left: 14px; right: 14px; bottom: 14px; display: grid; gap: 3px; }
+.impilo-ms-cover-foot small { color: #d4af37; font-size: .55rem; letter-spacing: .3em; font-weight: 800; }
+.impilo-ms-cover-foot strong { font: 900 1.9rem/.9 "Playfair Display", Georgia, serif; text-transform: uppercase; }
+.impilo-ms-cover-foot em { font: italic .78rem/1.3 "Playfair Display", Georgia, serif; }
+.impilo-ms-cover-foot b { color: #d4af37; font-size: .55rem; letter-spacing: .22em; text-transform: uppercase; }
+.impilo-ms-cover-empty { inset: 0; display: grid; place-items: center; font-size: .85rem; opacity: .7; }
+.impilo-ms-addtile { display: grid; place-items: center; text-align: center; font-size: .72rem; color: #d4af37 !important; border: 1px dashed rgba(212,175,55,.6) !important; background: transparent !important; line-height: 1.3; }
+.impilo-ms-story { max-width: 640px; }
+.impilo-ms-storycard { border: 1px solid rgba(212,175,55,.3); border-radius: 12px; padding: 18px; display: grid; gap: 6px; background: rgba(212,175,55,.05); }
+.impilo-ms-storycard strong { font: 700 1.4rem "Playfair Display", Georgia, serif; }
+.impilo-ms-storycard em { opacity: .8; }
+.impilo-ms-storycard p { margin: 6px 0 0; line-height: 1.55; opacity: .85; }
+.impilo-ms-storycard small { opacity: .6; }
+.impilo-ms-story .impilo-mp-save { justify-self: start; }
+.impilo-ms-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.impilo-ms-portfolio { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+.impilo-ms-portfolio li { position: relative; display: grid; gap: 6px; }
+.impilo-ms-portfolio img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; display: block; background: #222; }
+.impilo-ms-num { position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,.75); color: #fff; border-radius: 999px; min-width: 24px; height: 24px; display: grid; place-items: center; font-size: .72rem; font-weight: 800; }
+.impilo-ms-portfolio input { font-size: .78rem !important; padding: 7px 9px !important; }
+.impilo-ms-photo-actions { display: flex; gap: 4px; }
+.impilo-ms-photo-actions button { flex: 0 0 auto; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: inherit; border-radius: 6px; padding: 5px 8px; font-size: .72rem; cursor: pointer; }
+.impilo-ms-photo-actions button:nth-child(3) { flex: 1; }
+.impilo-ms-photo-actions button.is-on { background: #d4af37; color: #111; border-color: #d4af37; font-weight: 800; }
+.impilo-ms-photo-actions button:disabled { opacity: .3; cursor: default; }
+.impilo-ms-unsaved { color: #e9cf73; font-size: .82rem; }
+.impilo-ms-picker { position: absolute; inset: 0; z-index: 5; background: rgba(10,9,8,.96); overflow: auto; padding: 16px; }
+@media (max-width: 820px) { .impilo-ms-split { grid-template-columns: 1fr; } .impilo-ms-cover { position: relative; max-width: 300px; } }

@@ -35,7 +35,6 @@ export default function ModelsAdmin() {
 
   const live = (models || []).filter((m) => m.status === "PUBLISHED").length;
   const shown = (models || []).filter((m) => filter === "ALL" || (filter === "LIVE" ? m.status === "PUBLISHED" : m.status !== "PUBLISHED"));
-  const open = (m) => navigate(`/editorial/new?articleId=${m.id}`);
 
   return (
     <div className="impilo-models-admin">
@@ -43,7 +42,7 @@ export default function ModelsAdmin() {
         <p>
           Each model is an article in the <strong>Model Editorial</strong> layout. <strong>Publish</strong> it and the
           model gets their own page (<a href="/models" target="_blank" rel="noreferrer">impilomag.co.za/models</a>) and appears on <a href="https://co.impilomag.co.za/models.html" target="_blank" rel="noreferrer">co.impilomag.co.za</a>.
-          Use <strong>Profile</strong> for the cover, comp card, booking and social links.
+          Click a model to edit the whole page: <strong>Cover</strong>, <strong>Editorial</strong>, <strong>Portfolio</strong>, and <strong>Comp card &amp; booking</strong>. ● = cover not set up yet.
         </p>
         <button type="button" className="impilo-models-new" onClick={() => navigate("/editorial/new?layout=MODEL_EDITORIAL")}>
           + New model
@@ -73,15 +72,14 @@ export default function ModelsAdmin() {
             <div className="impilo-models-grid">
               {shown.map((m) => (
                 <article key={m.id} className="impilo-model-tile">
-                  <button type="button" className="impilo-model-photo" onClick={() => open(m)} aria-label={`Edit ${m.name}`}>
+                  <button type="button" className="impilo-model-photo" onClick={() => setEditing(m)} aria-label={`Edit ${m.name}`}>
                     {m.photo ? <img src={m.photo} alt="" loading="lazy" /> : <span>{m.name.slice(0, 1)}</span>}
                     <em className={`is-${String(m.status).toLowerCase()}`}>{STATUS_LABEL[m.status] || m.status}</em>
                   </button>
                   <strong>{m.name}</strong>
                   <small>{m.status === "PUBLISHED" ? `Live since ${when(m.publishedAt)}` : `Edited ${when(m.updatedAt)}`}</small>
                   <div className="impilo-model-actions">
-                    <button type="button" onClick={() => open(m)}>Story</button>
-                    <button type="button" onClick={() => setEditing(m)}>Profile{m.hasProfile ? "" : " ●"}</button>
+                    <button type="button" onClick={() => setEditing(m)}>Edit model{m.hasProfile ? "" : " ●"}</button>
                     {m.status === "PUBLISHED" && <a href={`/models/${m.slug}`} target="_blank" rel="noreferrer">View</a>}
                   </div>
                 </article>
