@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import ModelProfileEditor from "./ModelProfileEditor.jsx";
+import ApplicationsAdmin from "./ApplicationsAdmin.jsx";
 
 // CMS → Models. A model is an article in the "Model Editorial" (or "Model Comp Card") layout.
 // Publishing it puts the model on the models page of co.impilomag.co.za (it reads /api/models).
@@ -9,7 +10,32 @@ import ModelProfileEditor from "./ModelProfileEditor.jsx";
 const STATUS_LABEL = { DRAFT: "Draft", IN_REVIEW: "In review", APPROVED: "Approved", PUBLISHED: "Live", ARCHIVED: "Archived" };
 const when = (v) => (v ? new Date(v).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }) : "");
 
+// Two views: the models, and the applications from apply.impilomag.co.za
 export default function ModelsAdmin() {
+  const [view, setView] = useState("models");
+  const [openId, setOpenId] = useState(null);
+  const [appCounts, setAppCounts] = useState(null);
+
+  useEffect(() => {
+    api.get("/applications").then((r) => setAppCounts(r.data.counts)).catch(() => {});
+  }, []);
+
+  return (
+    <div className="impilo-models-shell">
+      <nav className="impilo-models-views" role="tablist">
+        <button type="button" role="tab" aria-selected={view === "models"} className={view === "models" ? "is-on" : ""} onClick={() => setView("models")}>Models</button>
+        <button type="button" role="tab" aria-selected={view === "applications"} className={view === "applications" ? "is-on" : ""} onClick={() => setView("applications")}>
+          Applications{appCounts?.pending ? <b>{appCounts.pending} new</b> : null}
+        </button>
+      </nav>
+      {view === "models"
+        ? <ModelsList openId={openId} onOpened={() => setOpenId(null)} />
+        : <ApplicationsAdmin onCounts={setAppCounts} onOpenModel={(id) => { setOpenId(id); setView("models"); }} />}
+    </div>
+  );
+}
+
+function ModelsList({ openId, onOpened }) {
   const navigate = useNavigate();
   const [models, setModels] = useState(null);
   const [error, setError] = useState("");
@@ -32,6 +58,13 @@ export default function ModelsAdmin() {
       );
     return () => { alive = false; };
   }, [reload]);
+
+  // opened from an application ("Accept → create model page")
+  useEffect(() => {
+    if (!openId || !models) return;
+    const m = models.find((x) => x.id === openId);
+    if (m) { setEditing(m); onOpened(); }
+  }, [openId, models, onOpened]);
 
   const live = (models || []).filter((m) => m.status === "PUBLISHED").length;
   const shown = (models || []).filter((m) => filter === "ALL" || (filter === "LIVE" ? m.status === "PUBLISHED" : m.status !== "PUBLISHED"));

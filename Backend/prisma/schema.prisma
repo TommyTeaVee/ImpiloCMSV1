@@ -662,3 +662,13 @@ model ModelProfile {
 
   @@index([featured, sortOrder])
 }
+
+// CMS notes on a model application. The applications themselves stay in the registration database
+// (apply.impilomag.co.za); see src/lib/regDb.js.
+model ApplicationReview {
+  registrationId String   @id
+  notes          String?
+  articleId      String?  // the model page made from this application
+  reviewedById   String?
+  updatedAt      DateTime @updatedAt
+}

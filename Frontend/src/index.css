@@ -23217,6 +23217,34 @@ p.lf-dropcap::first-letter {
 .impilo-ms-preview-stage { flex: 1; min-height: 0; display: flex; justify-content: center; background: #1c1915; padding: 12px; overflow: auto; }
 .impilo-ms-preview-stage iframe { width: 100%; height: 100%; border: 0; background: #0b0b0b; border-radius: 6px; }
 .impilo-ms-preview-stage.is-phone iframe { width: 390px; max-width: 100%; border: 10px solid #000; border-radius: 34px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+/* CMS → Models: Models | Applications */
+.impilo-models-shell { display: flex; flex-direction: column; gap: 16px; }
+.impilo-models-views { display: flex; gap: 6px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.impilo-models-views button { background: none; border: 0; border-bottom: 2px solid transparent; color: inherit; opacity: .7; padding: 10px 14px; font-weight: 800; font-size: .9rem; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.impilo-models-views button.is-on { opacity: 1; color: #d4af37; border-bottom-color: #d4af37; }
+.impilo-models-views b { background: #d4af37; color: #111; border-radius: 999px; padding: 2px 8px; font-size: .68rem; }
+.impilo-model-photo em.is-app-pending { background: #9a7511; }
+.impilo-model-photo em.is-app-shortlisted { background: #3b5ea8; }
+.impilo-model-photo em.is-app-approved { background: #1f7a3a; }
+.impilo-model-photo em.is-app-rejected { background: rgba(0,0,0,.72); }
+.impilo-app { width: min(900px, 100%); }
+.impilo-app-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 18px; margin: 0; }
+.impilo-app-facts div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.07); font-size: .86rem; }
+.impilo-app-facts dt { opacity: .6; text-transform: capitalize; }
+.impilo-app-facts dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.impilo-app-facts a { color: #d4af37; }
+.impilo-app-bio { white-space: pre-line; line-height: 1.6; margin: 0; font-size: .92rem; }
+.impilo-app-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.impilo-app-photos button { padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; display: grid; gap: 4px; text-align: left; }
+.impilo-app-photos img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; background: #222; display: block; }
+.impilo-app-photos span { font-size: .72rem; opacity: .7; }
+.impilo-app textarea { width: 100%; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); color: inherit; border-radius: 8px; padding: 9px 11px; font: inherit; font-size: .9rem; }
+.impilo-app-actions { gap: 10px; }
+.impilo-app-actions > button:not(.impilo-mp-save) { border: 1px solid rgba(255,255,255,.25); background: transparent; color: inherit; border-radius: 999px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+.impilo-mp .impilo-app-notify { display: flex; align-items: center; gap: 6px; font-size: .8rem; margin-right: auto; opacity: .85; }
+.impilo-app-big { position: absolute; inset: 0; z-index: 7; background: rgba(5,5,5,.95); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: zoom-out; padding: 16px; }
+.impilo-app-big img { max-width: 100%; max-height: calc(100% - 40px); object-fit: contain; }
+.impilo-app-big span { font-size: .8rem; opacity: .75; }
 .impilo-ms-unsaved { color: #e9cf73; font-size: .82rem; }
 .impilo-ms-picker { position: absolute; inset: 0; z-index: 5; background: rgba(10,9,8,.96); overflow: auto; padding: 16px; }
 @media (max-width: 820px) { .impilo-ms-split { grid-template-columns: 1fr; } .impilo-ms-cover { position: relative; max-width: 300px; } }
@@ -23507,4 +23535,4 @@ p.lf-dropcap::first-letter {
   .imd-print-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; height: 62mm; }
 }
 
-:root { --impilo-css-build: "202612250316-model-preview" }
+:root { --impilo-css-build: "202612250343-applications" }
