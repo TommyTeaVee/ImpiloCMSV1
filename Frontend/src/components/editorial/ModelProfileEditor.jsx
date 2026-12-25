@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import MediaPicker from "./MediaPicker.jsx";
+import { THEME_LABELS, THEME_SWATCH } from "../../services/models";
 
 // CMS → Models → Edit model: one place for the whole model page, in the same order as the page.
 //   Cover      cover photo, cover lines, location, cover star (with a live preview)
@@ -11,7 +12,7 @@ import MediaPicker from "./MediaPicker.jsx";
 const STAT_SUGGESTIONS = ["Height", "Bust", "Chest", "Waist", "Hips", "Dress", "Shoe", "Hair", "Eyes"];
 const SOCIAL_LABELS = { instagram: "Instagram", tiktok: "TikTok", x: "X", facebook: "Facebook", youtube: "YouTube", linkedin: "LinkedIn", website: "Website" };
 const CAT_LABELS = { runway: "Runway", editorial: "Editorial", commercial: "Commercial", fitness: "Fitness", pageant: "Pageant", beauty: "Beauty", "plus-size": "Plus-size", creative: "Creative" };
-const TABS = [["cover", "1 · Cover"], ["story", "2 · Editorial"], ["portfolio", "3 · Portfolio"], ["book", "4 · Comp card & booking"]];
+const TABS = [["cover", "1 · Cover & theme"], ["story", "2 · Editorial"], ["portfolio", "3 · Portfolio"], ["book", "4 · Comp card & representation"]];
 
 function CoverPreview({ name, subtitle, p }) {
   const parts = String(name || "").split(/\s+/);
@@ -205,6 +206,18 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
                     <label>Order on the models page<input type="number" value={p.sortOrder} onChange={(e) => set("sortOrder", e.target.value)} /></label>
                     <label className="impilo-mp-check"><input type="checkbox" checked={p.featured} onChange={(e) => set("featured", e.target.checked)} /> Cover star (shown first on the models page, with a badge)</label>
                   </section>
+                  <section>
+                    <h4>Portfolio theme</h4>
+                    <p className="impilo-mp-hint">The colours of the portfolio gallery: velvet, ribbons and frames. Pick one that suits the model's look. Use 👁 Preview to see it.</p>
+                    <div className="impilo-ms-themes">
+                      {(data.options.themes || Object.keys(THEME_LABELS)).map((th) => (
+                        <button key={th} type="button" className={p.theme === th ? "is-on" : ""} onClick={() => set("theme", th)} title={THEME_LABELS[th]}>
+                          <span className="impilo-ms-swatch" style={{ background: `linear-gradient(135deg, ${THEME_SWATCH[th][0]} 0 62%, ${THEME_SWATCH[th][1]} 62% 100%)` }} />
+                          <small>{THEME_LABELS[th]}</small>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
                   <p className="impilo-mp-hint">The name and the line under it come from the story's headline and deck (tab 2).</p>
                 </div>
                 <CoverPreview name={model.name} subtitle={m.subtitle} p={p} />
@@ -297,6 +310,25 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
             {tab === "book" && (
               <>
                 <section>
+                  <h4>Representation</h4>
+                  <p className="impilo-mp-hint">Only in-house models are booked through Impilo. For featured models, the page sends bookings to their own agency, so there's no conflict with other agencies.</p>
+                  <div className="impilo-ms-rep">
+                    <button type="button" className={p.representation === "inhouse" ? "is-on" : ""} onClick={() => set("representation", "inhouse")}>
+                      <strong>In-house</strong><small>An Impilo model. Booked through Impilo: Book buttons, WhatsApp and the booking form.</small>
+                    </button>
+                    <button type="button" className={p.representation !== "inhouse" ? "is-on" : ""} onClick={() => set("representation", "featured")}>
+                      <strong>Featured</strong><small>Featured by Impilo, represented elsewhere. No Impilo booking: “Contact their agency” instead.</small>
+                    </button>
+                  </div>
+                </section>
+                {p.representation !== "inhouse" && (
+                  <section className="impilo-mp-two">
+                    <label>Agency or management<input value={p.agencyName} onChange={(e) => set("agencyName", e.target.value)} placeholder="e.g. Boss Models" /></label>
+                    <label>Agency website<input value={p.agencyUrl} onChange={(e) => set("agencyUrl", e.target.value)} placeholder="https://…" /></label>
+                    <label>Agency email<input value={p.agencyEmail} onChange={(e) => set("agencyEmail", e.target.value)} placeholder="bookings@agency.co.za" /></label>
+                  </section>
+                )}
+                <section>
                   <h4>Categories</h4>
                   <p className="impilo-mp-hint">What the model can be booked for. Also the filters on the models page.</p>
                   <div className="impilo-mp-chips">
@@ -320,11 +352,11 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
                     {p.stats.length < 12 && <button type="button" className="impilo-mp-add" onClick={() => set("stats", [...p.stats, ["", ""]])}>+ Add a line</button>}
                   </div>
                 </section>
-                <section className="impilo-mp-two">
+                {p.representation === "inhouse" && <section className="impilo-mp-two">
                   <label>Booking email<input value={p.bookingEmail} onChange={(e) => set("bookingEmail", e.target.value)} placeholder={data.options.defaultEmail} /></label>
                   <label>Booking WhatsApp<input value={p.bookingPhone} onChange={(e) => set("bookingPhone", e.target.value)} placeholder={`+${data.options.defaultWhatsapp}`} /></label>
-                </section>
-                <p className="impilo-mp-hint">Leave booking empty to use the agency's ({data.options.defaultEmail}), so Impilo stays in the loop.</p>
+                </section>}
+                {p.representation === "inhouse" && <p className="impilo-mp-hint">Leave booking empty to use the agency's ({data.options.defaultEmail}), so Impilo stays in the loop.</p>}
                 <section>
                   <h4>Social links</h4>
                   <p className="impilo-mp-hint">A full link or just the @handle. Each one becomes an icon on the cover and the booking section.</p>

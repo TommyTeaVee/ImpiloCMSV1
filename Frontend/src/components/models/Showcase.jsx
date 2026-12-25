@@ -113,7 +113,7 @@ function useRoyalFonts() {
   }, []);
 }
 
-export default function Showcase({ items, name }) {
+export default function Showcase({ items, name, theme = "royal" }) {
   useRoyalFonts();
   const [filter, setFilter] = useState("all");
   const [open, setOpen] = useState(null);
@@ -140,7 +140,7 @@ export default function Showcase({ items, name }) {
   ].filter(Boolean).join("  ·  ");
 
   return (
-    <section id="portfolio" className="imd-royal">
+    <section id="portfolio" className="imd-royal" data-theme={theme}>
       <div className="imd-royal-inner">
         <header className="imd-royal-head">
           <Ornament />

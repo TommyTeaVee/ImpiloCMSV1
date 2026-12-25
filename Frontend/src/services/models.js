@@ -7,7 +7,7 @@ export const getModel = (slug) => api.get(`/models/${encodeURIComponent(slug)}`)
 export const firstName = (name) => String(name || "").replace(/^dr\.?\s+/i, "").split(/\s+/)[0] || name;
 
 export function bookingLinks(model) {
-  const b = model?.profile?.booking || {};
+  const b = model?.profile?.booking || {}; // null for featured models (represented by their own agency)
   const page = typeof window !== "undefined" ? window.location.href.split("#")[0] : `https://impilomag.co.za/models/${model.slug}`;
   const subject = `Booking enquiry: ${model.name}`;
   const body = `Hi Impilo,\n\nI'd like to book ${model.name}.\n\nDate(s):\nLocation:\nType of job:\nBudget:\n\n${page}`;
@@ -24,6 +24,16 @@ export const SOCIAL_LABELS = {
 };
 // UIkit icon names (uikit-icons): the website uses the globe icon
 export const SOCIAL_ICONS = { instagram: "instagram", tiktok: "tiktok", x: "x", facebook: "facebook", youtube: "youtube", linkedin: "linkedin", website: "world" };
+// Portfolio colour themes (CMS → Models → Edit model → Cover)
+export const THEME_LABELS = {
+  royal: "Royal burgundy", noir: "Noir & gold", amethyst: "Amethyst purple", sapphire: "Sapphire blue", rose: "Red rose",
+  blush: "Blush pink", sunshine: "Sunshine yellow", pearl: "Pearl & silver", graphite: "Graphite & silver",
+};
+export const THEME_SWATCH = {
+  royal: ["#6d1022", "#d4af37"], noir: ["#0c0c0c", "#d4af37"], amethyst: ["#5a189a", "#d4af37"], sapphire: ["#174ea6", "#d4af37"],
+  rose: ["#b0153d", "#d4af37"], blush: ["#f7c6d6", "#d4af37"], sunshine: ["#ffe27a", "#111111"], pearl: ["#f2f2f0", "#a3a6ab"], graphite: ["#2b2c2f", "#c9ccd2"],
+};
+
 export const CATEGORY_LABELS = {
   runway: "Runway", editorial: "Editorial", commercial: "Commercial", fitness: "Fitness", pageant: "Pageant", beauty: "Beauty", "plus-size": "Plus-size", creative: "Creative",
 };
@@ -89,7 +99,14 @@ export function applyDraft(model, draft) {
       categories: draft.categories || [],
       stats: (draft.stats || []).filter((r) => r?.[0] && r?.[1]),
       socials,
-      booking: { email: draft.bookingEmail || draft.defaults?.email, whatsapp: phone || draft.defaults?.whatsapp },
+      representation: draft.representation === "inhouse" ? "inhouse" : "featured",
+      booking: draft.representation === "inhouse" ? { email: draft.bookingEmail || draft.defaults?.email, whatsapp: phone || draft.defaults?.whatsapp } : null,
+      agency: draft.representation === "inhouse" ? null : {
+        name: draft.agencyName || "",
+        url: draft.agencyUrl ? (/^https?:\/\//i.test(draft.agencyUrl) ? draft.agencyUrl : `https://${draft.agencyUrl}`) : "",
+        email: draft.agencyEmail || "",
+      },
+      theme: draft.theme || "royal",
       featured: Boolean(draft.featured),
     },
     photos: items.length ? items : model.storyPhotos || model.photos,

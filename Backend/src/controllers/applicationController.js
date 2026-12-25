@@ -255,6 +255,8 @@ async function acceptApplication(req, res) {
         categories: r.modelType === "InHouse" && (r.visualArts || []).length ? ["editorial", "creative"] : ["editorial"],
         stats: statsOf(r),
         socials,
+        representation: r.modelType === "InHouse" ? "inhouse" : "featured",
+        agencyName: r.modelType === "InHouse" ? null : (r.agency || null),
         portfolio: photos.map((p) => ({ kind: "image", url: p.url, poster: "", title: "", caption: "", category: /close/i.test(p.label) ? "studio" : "", credit: "", date: "" })),
       },
     });

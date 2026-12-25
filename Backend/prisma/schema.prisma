@@ -655,6 +655,11 @@ model ModelProfile {
   bookingEmail  String?
   bookingPhone  String?  // WhatsApp, international format without +, e.g. 27688542416
   portfolio     Json?    // [{ url, caption }] in order; empty = use the story's photos
+  representation String  @default("featured") // "inhouse" = booked through Impilo; "featured" = represented elsewhere
+  agencyName    String?
+  agencyUrl     String?
+  agencyEmail   String?
+  theme         String?  // portfolio colours: royal, noir, amethyst, sapphire, rose, blush, sunshine, pearl, graphite
   featured      Boolean  @default(false)
   sortOrder     Int      @default(0)
   updatedAt     DateTime @updatedAt

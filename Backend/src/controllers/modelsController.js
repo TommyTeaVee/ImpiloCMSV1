@@ -15,6 +15,7 @@ const DEFAULT_BOOKING_EMAIL = process.env.MODEL_BOOKING_EMAIL || "agency@impilom
 const DEFAULT_BOOKING_PHONE = process.env.MODEL_BOOKING_WHATSAPP || "27688542416";
 const CATEGORIES = ["runway", "editorial", "commercial", "fitness", "pageant", "beauty", "plus-size", "creative"];
 const SOCIALS = ["instagram", "tiktok", "x", "facebook", "youtube", "linkedin", "website"];
+const THEMES = ["royal", "noir", "amethyst", "sapphire", "rose", "blush", "sunshine", "pearl", "graphite"];
 
 const isModel = {
   OR: MODEL_LAYOUTS.map((id) => ({ blocks: { some: { content: { path: ["editorialLayout", "template"], equals: id } } } })),
@@ -29,6 +30,8 @@ const textOf = (block) => {
 const roleOf = (block) => block?.content?.editorialLayout?.role || "";
 const urlOf = (b) => normalizeMediaUrl(b.media?.url || b.content?.url || "") || null;
 
+const inHouse = (p) => p?.representation === "inhouse";
+
 // The profile as the public sees it (with defaults filled in)
 function presentProfile(p, fallbackCover) {
   const socials = {};
@@ -41,7 +44,15 @@ function presentProfile(p, fallbackCover) {
     categories: (p?.categories || []).filter((c) => CATEGORIES.includes(c)),
     stats: Array.isArray(p?.stats) ? p.stats.filter((r) => Array.isArray(r) && r[0] && r[1]).slice(0, 12) : [],
     socials,
-    booking: { email: p?.bookingEmail || DEFAULT_BOOKING_EMAIL, whatsapp: p?.bookingPhone || DEFAULT_BOOKING_PHONE },
+    // Only in-house models are booked through Impilo; featured models are represented by their own agency
+    representation: inHouse(p) ? "inhouse" : "featured",
+    booking: inHouse(p) ? { email: p?.bookingEmail || DEFAULT_BOOKING_EMAIL, whatsapp: p?.bookingPhone || DEFAULT_BOOKING_PHONE } : null,
+    agency: inHouse(p) ? null : {
+      name: p?.agencyName || "",
+      url: /^https:\/\//.test(p?.agencyUrl || "") ? p.agencyUrl : "",
+      email: p?.agencyEmail || "",
+    },
+    theme: THEMES.includes(p?.theme) ? p.theme : "royal",
     featured: Boolean(p?.featured),
   };
 }
@@ -63,6 +74,7 @@ function cardOf(a) {
     location: profile.location,
     categories: profile.categories,
     featured: profile.featured,
+    representation: profile.representation,
     url: `${SITE}/models/${a.slug}`,
     articleUrl: `${SITE}/articles/${a.slug}`,
     publishedAt: a.publishedAt,
@@ -160,7 +172,7 @@ async function listModelsAdmin(req, res) {
         const profile = presentProfile(a.modelProfile, img ? urlOf(img) : null);
         return {
           id: a.id, name: a.title, slug: a.slug, status: a.status, updatedAt: a.updatedAt, publishedAt: a.publishedAt,
-          photo: profile.cover, hasProfile: Boolean(a.modelProfile), featured: profile.featured,
+          photo: profile.cover, hasProfile: Boolean(a.modelProfile), featured: profile.featured, representation: profile.representation,
         };
       }),
     });
@@ -194,11 +206,14 @@ async function getProfileAdmin(req, res) {
       },
       photos: [...new Set(imageBlocks.map(urlOf).filter(Boolean))],
       storyPhotos: storyItems(article.blocks),
-      options: { itemCategories: ITEM_CATEGORIES, categories: CATEGORIES, socials: SOCIALS, defaultEmail: DEFAULT_BOOKING_EMAIL, defaultWhatsapp: DEFAULT_BOOKING_PHONE },
+      options: { themes: THEMES, itemCategories: ITEM_CATEGORIES, categories: CATEGORIES, socials: SOCIALS, defaultEmail: DEFAULT_BOOKING_EMAIL, defaultWhatsapp: DEFAULT_BOOKING_PHONE },
       profile: {
         coverUrl: p.coverUrl || "", coverLines: Array.isArray(p.coverLines) ? p.coverLines : [], location: p.location || "",
         categories: p.categories || [], stats: Array.isArray(p.stats) ? p.stats : [], socials: p.socials || {},
         bookingEmail: p.bookingEmail || "", bookingPhone: p.bookingPhone || "", featured: Boolean(p.featured), sortOrder: p.sortOrder || 0,
+        representation: p.representation === "inhouse" ? "inhouse" : "featured",
+        agencyName: p.agencyName || "", agencyUrl: p.agencyUrl || "", agencyEmail: p.agencyEmail || "",
+        theme: THEMES.includes(p.theme) ? p.theme : "royal",
         portfolio: portfolioOf(p),
       },
     });
@@ -243,6 +258,11 @@ async function saveProfileAdmin(req, res) {
       stats: (Array.isArray(b.stats) ? b.stats : []).map((r) => [str(r?.[0], 30), str(r?.[1], 40)]).filter((r) => r[0] && r[1]).slice(0, 12),
       socials,
       bookingEmail: email || null,
+      representation: b.representation === "inhouse" ? "inhouse" : "featured",
+      agencyName: str(b.agencyName, 120) || null,
+      agencyUrl: (() => { const u = str(b.agencyUrl, 300).replace(/^http:\/\//i, "https://"); if (!u) return null; const full = /^https:\/\//i.test(u) ? u : `https://${u}`; try { new URL(full); return full; } catch { return null; } })(),
+      agencyEmail: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str(b.agencyEmail, 160)) ? str(b.agencyEmail, 160) : null,
+      theme: THEMES.includes(b.theme) ? b.theme : null,
       bookingPhone: phone || null,
       featured: Boolean(b.featured),
       portfolio: (Array.isArray(b.portfolio) ? b.portfolio : []).map(cleanItem).filter(Boolean).slice(0, 80),
@@ -256,4 +276,4 @@ async function saveProfileAdmin(req, res) {
   }
 }
 
-module.exports = { listModels, getModel, previewModelAdmin, listModelsAdmin, getProfileAdmin, saveProfileAdmin, MODEL_LAYOUTS, CATEGORIES, SOCIALS };
+module.exports = { THEMES, listModels, getModel, previewModelAdmin, listModelsAdmin, getProfileAdmin, saveProfileAdmin, MODEL_LAYOUTS, CATEGORIES, SOCIALS };

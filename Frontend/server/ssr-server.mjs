@@ -479,7 +479,7 @@ async function modelPage(slug) {
             ...(m.profile?.cover ? { image: m.profile.cover } : {}),
             ...(m.profile?.location ? { homeLocation: { "@type": "Place", name: m.profile.location } } : {}),
             ...(sameAs.length ? { sameAs } : {}),
-            affiliation: PUBLISHER,
+            ...(m.profile?.representation === "inhouse" ? { affiliation: PUBLISHER } : m.profile?.agency?.name ? { affiliation: { "@type": "Organization", name: m.profile.agency.name, ...(m.profile.agency.url ? { url: m.profile.agency.url } : {}) } } : {}),
           },
         },
       }),

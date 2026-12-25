@@ -16,7 +16,11 @@ export default function ModelsIndex() {
   }, []);
 
   const cats = useMemo(() => [...new Set((models || []).flatMap((m) => m.categories || []))], [models]);
-  const shown = (models || []).filter((m) => filter === "all" || (m.categories || []).includes(filter));
+  const [rep, setRep] = useState("all");
+  const hasBoth = (models || []).some((m) => m.representation === "inhouse") && (models || []).some((m) => m.representation !== "inhouse");
+  const shown = (models || [])
+    .filter((m) => rep === "all" || (rep === "inhouse" ? m.representation === "inhouse" : m.representation !== "inhouse"))
+    .filter((m) => filter === "all" || (m.categories || []).includes(filter));
 
   return (
     <main className="imd imd-index">
@@ -24,11 +28,18 @@ export default function ModelsIndex() {
         <span className="imd-mast">IMPILO</span>
         <span className="imd-kicker">MODELS · JOHANNESBURG</span>
         <h1>The faces of Impilo</h1>
-        <p>South African talent for runway, editorial, commercial and brand campaigns. Every model has a cover, a story and a full portfolio. Book directly through Impilo Models.</p>
+        <p>South African talent for runway, editorial, commercial and brand campaigns. Every model has a cover, a story and a full portfolio. Impilo models are booked directly through Impilo; featured talent through their own agencies.</p>
         <div className="imd-index-cta">
           <a className="imd-btn is-gold" href="mailto:agency@impilomag.co.za?subject=Casting%20enquiry">Casting enquiry</a>
           <a className="imd-btn is-ghost" href="https://reg.impilomag.co.za" target="_blank" rel="noopener noreferrer">Become an Impilo model</a>
         </div>
+        {hasBoth && (
+          <div className="imd-filter is-rep" role="group" aria-label="Show">
+            <button type="button" className={rep === "all" ? "is-on" : ""} onClick={() => setRep("all")}>Everyone</button>
+            <button type="button" className={rep === "inhouse" ? "is-on" : ""} onClick={() => setRep("inhouse")}>Impilo models · bookable</button>
+            <button type="button" className={rep === "featured" ? "is-on" : ""} onClick={() => setRep("featured")}>Featured talent</button>
+          </div>
+        )}
         {cats.length > 1 && (
           <div className="imd-filter" role="group" aria-label="Filter models">
             <button type="button" className={filter === "all" ? "is-on" : ""} onClick={() => setFilter("all")}>All</button>
@@ -50,6 +61,7 @@ export default function ModelsIndex() {
               {m.photo && <img src={m.photo} alt={m.name} loading="lazy" />}
               <span className="imd-mini-mast">IMPILO</span>
               {m.featured && <span className="imd-mini-flag">COVER STAR</span>}
+              <span className={`imd-mini-rep is-${m.representation === "inhouse" ? "inhouse" : "featured"}`}>{m.representation === "inhouse" ? "IMPILO MODEL" : "FEATURED"}</span>
               <span className="imd-mini-foot">
                 <strong>{m.name}</strong>
                 {m.subtitle && <small>{m.subtitle}</small>}

@@ -73,13 +73,17 @@ export function ModelView({ model, others = [] }) {
   const story = useMemo(() => editorialBlocks(model?.blocks), [model]);
   const p = model.profile;
   const first = firstName(model.name);
+  const inHouse = p.representation === "inhouse";
   const book = bookingLinks(model);
+  const agency = p.agency || {};
+  const agencyHref = !inHouse && (agency.url || (agency.email ? `mailto:${agency.email}?subject=${encodeURIComponent(`Enquiry: ${model.name}`)}` : ""));
+  const contactLabel = agency.name ? `Contact ${agency.name}` : "Contact their agency";
   const nameParts = model.name.split(/\s+/);
   const year = new Date(model.publishedAt || Date.now()).getFullYear();
   const printPhotos = model.photos.filter((x) => x.kind === "image" && x.url !== p.cover).slice(0, 4);
 
   return (
-    <main className="imd">
+    <main className={`imd is-${inHouse ? "inhouse" : "featured"}`}>
       {/* 1. COVER */}
       <section className="imd-cover" style={p.cover ? { backgroundImage: `url("${String(p.cover).replace(/"/g, "%22")}")` } : undefined} aria-label="Cover">
         <div className="imd-cover-top">
@@ -92,15 +96,17 @@ export function ModelView({ model, others = [] }) {
           </ul>
         )}
         <div className="imd-cover-bottom">
-          <span className="imd-kicker">THE COVER</span>
+          <span className="imd-kicker">{inHouse ? "THE COVER · AN IMPILO MODEL" : "THE COVER · FEATURED BY IMPILO"}</span>
           <h1>
             {nameParts.length > 1 ? <>{nameParts.slice(0, -1).join(" ")}<br />{nameParts[nameParts.length - 1]}</> : model.name}
           </h1>
           {model.subtitle && <p className="imd-cover-sub">{model.subtitle}</p>}
           {p.location && <p className="imd-cover-loc">{p.location}</p>}
           <div className="imd-cover-cta">
-            <a href="#book" className="imd-btn is-gold">Book {first}</a>
-            <a href="#portfolio" className="imd-btn is-ghost">Portfolio</a>
+            {inHouse
+              ? <a href="#book" className="imd-btn is-gold">Book {first}</a>
+              : <a href="#portfolio" className="imd-btn is-gold">View the portfolio</a>}
+            {inHouse ? <a href="#portfolio" className="imd-btn is-ghost">Portfolio</a> : <a href="#book" className="imd-btn is-ghost">Representation</a>}
             <SocialLinks socials={p.socials} name={model.name} />
           </div>
         </div>
@@ -109,7 +115,7 @@ export function ModelView({ model, others = [] }) {
       <nav className="imd-tabs" aria-label="On this page">
         <a href="#story">Editorial</a>
         <a href="#portfolio">Portfolio</a>
-        <a href="#book">Book</a>
+        <a href="#book">{inHouse ? "Book" : "Representation"}</a>
       </nav>
 
       {/* 2. EDITORIAL */}
@@ -122,7 +128,7 @@ export function ModelView({ model, others = [] }) {
       </section>
 
       {/* 3. PORTFOLIO (showcase: photos, videos, audio) */}
-      {model.photos.length > 0 && <Showcase items={model.photos} name={model.name} />}
+      {model.photos.length > 0 && <Showcase items={model.photos} name={model.name} theme={p.theme} />}
 
       {/* 4. COMP CARD + BOOKING */}
       <section id="book" className="imd-section imd-book">
@@ -141,19 +147,36 @@ export function ModelView({ model, others = [] }) {
             <p className="imd-muted">Measurements and rates on request.</p>
           )}
         </div>
-        <div className="imd-booking">
-          <span className="imd-kicker">BOOKINGS</span>
-          <h2>Book {first}</h2>
-          <p>For campaigns, runway, editorials, events and brand work. Booked through Impilo Models.</p>
-          <div className="imd-book-buttons">
-            {book.whatsapp && <a className="imd-btn is-gold" href={book.whatsapp} target="_blank" rel="noopener noreferrer"><span uk-icon="whatsapp" aria-hidden="true" /> WhatsApp</a>}
-            {book.email && <a className="imd-btn is-light" href={book.email}><span uk-icon="mail" aria-hidden="true" /> Email</a>}
-            <Link className="imd-btn is-ghost" to={book.form}>Booking form</Link>
-            <button type="button" className="imd-btn is-ghost" onClick={() => window.print()}><span uk-icon="download" aria-hidden="true" /> Comp card (PDF)</button>
+        {inHouse ? (
+          <div className="imd-booking">
+            <span className="imd-kicker">BOOKINGS · AN IMPILO MODEL</span>
+            <h2>Book {first}</h2>
+            <p>For campaigns, runway, editorials, events and brand work. {first} is an Impilo in-house model, booked directly through Impilo Models.</p>
+            <div className="imd-book-buttons">
+              {book.whatsapp && <a className="imd-btn is-gold" href={book.whatsapp} target="_blank" rel="noopener noreferrer"><span uk-icon="whatsapp" aria-hidden="true" /> WhatsApp</a>}
+              {book.email && <a className="imd-btn is-light" href={book.email}><span uk-icon="mail" aria-hidden="true" /> Email</a>}
+              <Link className="imd-btn is-ghost" to={book.form}>Booking form</Link>
+              <button type="button" className="imd-btn is-ghost" onClick={() => window.print()}><span uk-icon="download" aria-hidden="true" /> Comp card (PDF)</button>
+            </div>
+            {book.emailAddress && <p className="imd-muted">{book.emailAddress}</p>}
+            <SocialLinks socials={p.socials} name={model.name} variant="pills" />
           </div>
-          {book.emailAddress && <p className="imd-muted">{book.emailAddress}</p>}
-          <SocialLinks socials={p.socials} name={model.name} variant="pills" />
-        </div>
+        ) : (
+          <div className="imd-booking is-featured">
+            <span className="imd-kicker">REPRESENTATION</span>
+            <h2>{agency.name ? <>Represented by<br />{agency.name}</> : `Booking ${first}`}</h2>
+            <p>
+              {first} is featured by Impilo Magazine. Impilo does not book {first}: for campaigns, runway and brand work,
+              please contact {agency.name || `${first}'s agency or management`} directly.
+            </p>
+            <div className="imd-book-buttons">
+              {agencyHref && <a className="imd-btn is-gold" href={agencyHref} target={agency.url ? "_blank" : undefined} rel="noopener noreferrer">{contactLabel}{agency.url ? " ↗" : ""}</a>}
+              <a className="imd-btn is-ghost" href={`mailto:info@impilomag.co.za?subject=${encodeURIComponent(`Press / editorial: ${model.name}`)}`}>Press &amp; editorial</a>
+            </div>
+            {!agencyHref && Object.keys(p.socials || {}).length > 0 && <p className="imd-muted">Reach {first} through their official channels:</p>}
+            <SocialLinks socials={p.socials} name={model.name} variant="pills" />
+          </div>
+        )}
       </section>
 
       {/* MORE MODELS */}
@@ -175,10 +198,14 @@ export function ModelView({ model, others = [] }) {
         </section>
       )}
 
-      <div className="imd-bookbar">
-        <span>{model.name}</span>
-        <a href="#book" className="imd-btn is-gold">Book {first}</a>
-      </div>
+      {(inHouse || agencyHref) && (
+        <div className="imd-bookbar">
+          <span>{model.name}</span>
+          {inHouse
+            ? <a href="#book" className="imd-btn is-gold">Book {first}</a>
+            : <a href="#book" className="imd-btn is-gold">Representation</a>}
+        </div>
+      )}
 
 
       {/* printable comp card (Comp card (PDF) button → print → Save as PDF) */}
@@ -189,7 +216,12 @@ export function ModelView({ model, others = [] }) {
           <h1>{model.name}</h1>
           {p.categories.length > 0 && <p>{p.categories.map((c) => CATEGORY_LABELS[c] || c).join(" · ")}</p>}
           <dl>{p.stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}{p.location && <div><dt>Based in</dt><dd>{p.location}</dd></div>}</dl>
-          <p className="imd-print-book">Bookings: {book.emailAddress}{p.booking.whatsapp ? ` · +${p.booking.whatsapp}` : ""}<br />impilomag.co.za/models/{model.slug}</p>
+          <p className="imd-print-book">
+            {inHouse
+              ? <>Bookings: {book.emailAddress}{p.booking?.whatsapp ? ` · +${p.booking.whatsapp}` : ""}</>
+              : <>Represented by {agency.name || "their agency"}{agency.email ? ` · ${agency.email}` : ""}{agency.url ? ` · ${agency.url.replace(/^https:\/\//, "")}` : ""}</>}
+            <br />impilomag.co.za/models/{model.slug}
+          </p>
         </div>
         <div className="imd-print-row">{printPhotos.map((x) => <img key={x.url} src={x.url} alt="" />)}</div>
       </section>

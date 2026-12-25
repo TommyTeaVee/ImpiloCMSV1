@@ -110,6 +110,7 @@ function ModelsList({ openId, onOpened }) {
                     <em className={`is-${String(m.status).toLowerCase()}`}>{STATUS_LABEL[m.status] || m.status}</em>
                   </button>
                   <strong>{m.name}</strong>
+                  <span className={`impilo-model-rep is-${m.representation || "featured"}`}>{m.representation === "inhouse" ? "In-house · booked by Impilo" : "Featured · not booked by Impilo"}</span>
                   <small>{m.status === "PUBLISHED" ? `Live since ${when(m.publishedAt)}` : `Edited ${when(m.updatedAt)}`}</small>
                   <div className="impilo-model-actions">
                     <button type="button" onClick={() => setEditing(m)}>Edit model{m.hasProfile ? "" : " ●"}</button>
