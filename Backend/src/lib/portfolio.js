@@ -4,7 +4,9 @@
 const { normalizeMediaUrl } = require("./mediaUrl");
 
 const ITEM_CATEGORIES = ["showreel", "runway", "bts", "studio", "editorial", "campaign", "event", "pageant", "interview", "voice-over", "music", "other"];
-const KINDS = ["image", "video", "audio"];
+const KINDS = ["image", "video", "audio", "social"];
+// Posts from these show as the real post (react-social-media-embed on the page)
+const SOCIAL_PROVIDERS = ["instagram", "tiktok", "facebook", "x", "linkedin", "pinterest"];
 
 const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -22,12 +24,17 @@ function embedOf(raw) {
   if (host.endsWith("vimeo.com") && (m = path.match(/(\d{5,})/))) return { provider: "vimeo", id: m[1], src: `https://player.vimeo.com/video/${m[1]}` };
   if (host.endsWith("tiktok.com") && (m = path.match(/\/video\/(\d+)/))) return { provider: "tiktok", id: m[1], src: `https://www.tiktok.com/embed/v2/${m[1]}`, tall: true };
   if (host.endsWith("instagram.com") && (m = path.match(/^\/(p|reel|tv)\/([\w-]+)/))) return { provider: "instagram", id: m[2], src: `https://www.instagram.com/${m[1]}/${m[2]}/embed`, tall: true };
+  if ((host === "facebook.com" || host === "fb.watch") && path.length > 1) return { provider: "facebook", src: `https://www.facebook.com/plugins/${/\/(videos|reel|watch)/.test(path) || host === "fb.watch" ? "video" : "post"}.php?href=${encodeURIComponent(raw)}&show_text=true`, tall: true };
+  if ((host === "x.com" || host === "twitter.com") && (m = path.match(/\/status\/(\d+)/))) return { provider: "x", id: m[1], src: `https://platform.twitter.com/embed/Tweet.html?id=${m[1]}&theme=dark`, tall: true };
+  if (host.endsWith("linkedin.com") && (m = raw.match(/urn:li:(share|ugcPost|activity):(\d+)/) || path.match(/-(activity|share|ugcPost)-(\d+)/))) return { provider: "linkedin", src: `https://www.linkedin.com/embed/feed/update/urn:li:${m[1]}:${m[2]}`, tall: true };
+  if (host.endsWith("pinterest.com") && (m = path.match(/\/pin\/(\d+)/))) return { provider: "pinterest", id: m[1], src: `https://assets.pinterest.com/ext/embed.html?id=${m[1]}`, tall: true };
   if (host.endsWith("soundcloud.com") && path.length > 1) return { provider: "soundcloud", src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(`https://soundcloud.com${path}`)}&color=%23d4af37&visual=false` };
   if (host === "open.spotify.com" && (m = path.match(/^\/(track|episode|show|album|playlist)\/(\w+)/))) return { provider: "spotify", src: `https://open.spotify.com/embed/${m[1]}/${m[2]}` };
   return null;
 }
 
 const guessKind = (url, embed) => {
+  if (embed && SOCIAL_PROVIDERS.includes(embed.provider)) return "social";
   if (embed) return ["soundcloud", "spotify"].includes(embed.provider) ? "audio" : "video";
   if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)) return "video";
   if (/\.(mp3|m4a|wav|ogg|aac|flac)(\?|$)/i.test(url)) return "audio";
@@ -77,4 +84,4 @@ function itemFromBlock(b) {
   return presentItem({ kind, url, poster: "", title: "", caption: media.caption || b.content?.caption || "", category: "", credit: media.credit || "", date: "" });
 }
 
-module.exports = { ITEM_CATEGORIES, embedOf, cleanItem, presentItem, itemFromBlock };
+module.exports = { ITEM_CATEGORIES, SOCIAL_PROVIDERS, embedOf, cleanItem, presentItem, itemFromBlock };

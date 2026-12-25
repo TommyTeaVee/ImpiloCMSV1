@@ -33,7 +33,9 @@ export const ITEM_LABELS = {
   showreel: "Showreel", runway: "Runway", bts: "Behind the scenes", studio: "Studio", editorial: "Editorial", campaign: "Campaign",
   event: "Event", pageant: "Pageant", interview: "Interview", "voice-over": "Voice-over", music: "Music", other: "Other",
 };
-export const KIND_LABELS = { image: "Photo", video: "Video", audio: "Audio" };
+export const KIND_LABELS = { image: "Photo", video: "Video", audio: "Audio", social: "Social post" };
+export const SOCIAL_PROVIDERS = ["instagram", "tiktok", "facebook", "x", "linkedin", "pinterest"];
+export const PROVIDER_LABELS = { instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", x: "X", linkedin: "LinkedIn", pinterest: "Pinterest", youtube: "YouTube", vimeo: "Vimeo", soundcloud: "SoundCloud", spotify: "Spotify" };
 
 // ---- CMS preview: shows unsaved changes from CMS → Models → Edit model (same rules as the backend) ----
 
@@ -51,6 +53,10 @@ export function embedOf(raw) {
   if (host.endsWith("vimeo.com") && (m = path.match(/(\d{5,})/))) return { provider: "vimeo", id: m[1], src: `https://player.vimeo.com/video/${m[1]}` };
   if (host.endsWith("tiktok.com") && (m = path.match(/\/video\/(\d+)/))) return { provider: "tiktok", id: m[1], src: `https://www.tiktok.com/embed/v2/${m[1]}`, tall: true };
   if (host.endsWith("instagram.com") && (m = path.match(/^\/(p|reel|tv)\/([\w-]+)/))) return { provider: "instagram", id: m[2], src: `https://www.instagram.com/${m[1]}/${m[2]}/embed`, tall: true };
+  if ((host === "facebook.com" || host === "fb.watch") && path.length > 1) return { provider: "facebook", src: `https://www.facebook.com/plugins/${/\/(videos|reel|watch)/.test(path) || host === "fb.watch" ? "video" : "post"}.php?href=${encodeURIComponent(raw)}&show_text=true`, tall: true };
+  if ((host === "x.com" || host === "twitter.com") && (m = path.match(/\/status\/(\d+)/))) return { provider: "x", id: m[1], src: `https://platform.twitter.com/embed/Tweet.html?id=${m[1]}&theme=dark`, tall: true };
+  if (host.endsWith("linkedin.com") && (m = raw.match(/urn:li:(share|ugcPost|activity):(\d+)/) || path.match(/-(activity|share|ugcPost)-(\d+)/))) return { provider: "linkedin", src: `https://www.linkedin.com/embed/feed/update/urn:li:${m[1]}:${m[2]}`, tall: true };
+  if (host.endsWith("pinterest.com") && (m = path.match(/\/pin\/(\d+)/))) return { provider: "pinterest", id: m[1], src: `https://assets.pinterest.com/ext/embed.html?id=${m[1]}`, tall: true };
   if (host.endsWith("soundcloud.com") && path.length > 1) return { provider: "soundcloud", src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(`https://soundcloud.com${path}`)}&color=%23d4af37&visual=false` };
   if (host === "open.spotify.com" && (m = path.match(/^\/(track|episode|show|album|playlist)\/(\w+)/))) return { provider: "spotify", src: `https://open.spotify.com/embed/${m[1]}/${m[2]}` };
   return null;

@@ -34,9 +34,10 @@ const ITEM_LABELS = {
   showreel: "Showreel", runway: "Runway", bts: "Behind the scenes", studio: "Studio", editorial: "Editorial", campaign: "Campaign",
   event: "Event", pageant: "Pageant", interview: "Interview", "voice-over": "Voice-over", music: "Music", other: "Other",
 };
-const KIND_ICON = { image: "▣ Photo", video: "▶ Video", audio: "♪ Audio" };
+const KIND_ICON = { image: "▣ Photo", video: "▶ Video", audio: "♪ Audio", social: "◎ Social post" };
 const newItem = (url, kind, media = {}) => ({ kind, url, poster: "", title: "", caption: media.caption || "", category: kind === "audio" ? "voice-over" : "", credit: media.credit || "", date: "" });
 function guessKind(url) {
+  if (/instagram\.com\/(p|reel|tv)\/|tiktok\.com\/.*\/video\/|facebook\.com\/|fb\.watch\/|(x|twitter)\.com\/.*\/status\/|linkedin\.com\/(posts|feed)\/|pinterest\.[a-z.]+\/pin\//i.test(url)) return "social";
   if (/youtu\.?be|vimeo\.com|tiktok\.com|instagram\.com\/(reel|tv)/i.test(url) || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)) return "video";
   if (/soundcloud\.com|open\.spotify\.com/i.test(url) || /\.(mp3|m4a|wav|ogg|aac|flac)(\?|$)/i.test(url)) return "audio";
   return "image";
@@ -234,7 +235,8 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
                 <h4>Showcase · {p.portfolio.length} item{p.portfolio.length === 1 ? "" : "s"}</h4>
                 <p className="impilo-mp-hint">
                   Photos, videos and audio, in this order. Put the strongest first: brands decide in the first three.
-                  Mark one video as <strong>Showreel</strong> and it plays big at the top. Say what each one is (Runway, BTS, Studio…) and add a line about the event, shoot or job.
+                  Mark one video as <strong>Showreel</strong> and it plays big at the top. Social posts (Instagram, TikTok, Facebook, X…) show as the real post in their own “On Social” section.
+                  Say what each one is (Runway, BTS, Studio…) and add a line about the event, shoot or job.
                 </p>
                 <div className="impilo-ms-addbar">
                   <button type="button" onClick={() => setPicker({ for: "add", type: "IMAGE" })}>+ Photo</button>
@@ -242,7 +244,7 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
                   <button type="button" onClick={() => setPicker({ for: "add", type: "AUDIO" })}>+ Audio / voice-over</button>
                   <div className="impilo-ms-link">
                     <input value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLink())}
-                      placeholder="…or paste a link: YouTube, Vimeo, TikTok, Instagram reel, SoundCloud, Spotify, or a file link" />
+                      placeholder="…or paste a link: an Instagram / TikTok / Facebook / X / LinkedIn / Pinterest post, YouTube, Vimeo, SoundCloud, Spotify, or a file link" />
                     <button type="button" onClick={addLink}>Add link</button>
                   </div>
                 </div>
@@ -275,7 +277,7 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
                           {it.kind === "image" && (
                             <button type="button" onClick={() => set("coverUrl", it.url)} className={p.coverUrl === it.url ? "is-on" : ""}>{p.coverUrl === it.url ? "★ Cover" : "Make cover"}</button>
                           )}
-                          {it.kind !== "image" && (
+                          {(it.kind === "video" || it.kind === "audio") && (
                             <button type="button" onClick={() => setPicker({ for: "poster", type: "IMAGE", index: i })}>{it.poster ? "Change thumbnail" : "Add thumbnail"}</button>
                           )}
                           <a href={it.url} target="_blank" rel="noreferrer">Open ↗</a>
