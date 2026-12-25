@@ -660,6 +660,8 @@ model ModelProfile {
   agencyUrl     String?
   agencyEmail   String?
   theme         String?  // portfolio colours (THEMES in modelsController.js)
+  instagramData Json?    // last Instagram snapshot (src/lib/instagram.js): followers, posts, photos copied to R2
+  instagramSyncedAt DateTime?
   featured      Boolean  @default(false)
   sortOrder     Int      @default(0)
   updatedAt     DateTime @updatedAt

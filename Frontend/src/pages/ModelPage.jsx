@@ -135,7 +135,7 @@ export function ModelView({ model, others = [] }) {
       </section>
 
       {/* 3. PORTFOLIO (showcase: photos, videos, audio) */}
-      {model.photos.length > 0 && <Showcase items={model.photos} name={model.name} theme={p.theme} />}
+      {(model.photos.length > 0 || model.instagram) && <Showcase items={model.photos} name={model.name} theme={p.theme} instagram={model.instagram} />}
 
       {/* 4. COMP CARD + BOOKING */}
       <section id="book" className="imd-section imd-book">

@@ -12,7 +12,92 @@ import { THEME_LABELS, THEME_SWATCH } from "../../services/models";
 const STAT_SUGGESTIONS = ["Height", "Bust", "Chest", "Waist", "Hips", "Dress", "Shoe", "Hair", "Eyes"];
 const SOCIAL_LABELS = { instagram: "Instagram", tiktok: "TikTok", x: "X", facebook: "Facebook", youtube: "YouTube", linkedin: "LinkedIn", website: "Website" };
 const CAT_LABELS = { runway: "Runway", editorial: "Editorial", commercial: "Commercial", fitness: "Fitness", pageant: "Pageant", beauty: "Beauty", "plus-size": "Plus-size", creative: "Creative" };
-const TABS = [["cover", "1 · Cover & theme"], ["story", "2 · Editorial"], ["portfolio", "3 · Portfolio"], ["book", "4 · Comp card & representation"]];
+const TABS = [["cover", "1 · Cover & theme"], ["story", "2 · Editorial"], ["portfolio", "3 · Portfolio"], ["book", "4 · Comp card & representation"], ["instagram", "5 · Instagram"]];
+const fmt = (n) => (n === null || n === undefined ? "—" : n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M` : n >= 1e4 ? `${Math.round(n / 1e3)}K` : n >= 1e3 ? `${(n / 1e3).toFixed(1).replace(/\.0$/, "")}K` : String(n));
+const monthOf = (ts) => (ts ? new Date(ts).toLocaleDateString("en-ZA", { month: "short", year: "numeric" }) : "");
+
+// 5 · Instagram: look the model up (Business/Creator accounts), then use the photos for the story, cover and portfolio
+function InstagramPanel({ model, data, p, set, onSynced }) {
+  const [ig, setIg] = useState(p.instagram || null);
+  const [all, setAll] = useState(p.instagramAll || []);
+  const [busy, setBusy] = useState("");
+  const [msg, setMsg] = useState({ ok: "", error: "" });
+  const handle = (String(p.socials?.instagram || "").match(/instagram\.com\/([A-Za-z0-9._]+)/i) || String(p.socials?.instagram || "").match(/^@?([A-Za-z0-9._]+)$/) || [])[1] || "";
+
+  async function sync() {
+    setBusy("sync"); setMsg({ ok: "", error: "" });
+    try {
+      const r = await api.post(`/models/admin/${model.id}/instagram`, { handle });
+      setIg(r.data.instagram); setAll(r.data.all || []);
+      setMsg({ ok: `Updated from @${r.data.instagram.username}.`, error: "" });
+      onSynced?.(r.data);
+    } catch (e) { setMsg({ ok: "", error: e.response?.data?.message || "Unable to reach Instagram." }); }
+    setBusy("");
+  }
+  async function storyPhoto(role, url) {
+    setBusy(role + url);
+    try { await api.post(`/models/admin/${model.id}/story-photo`, { role, url }); setMsg({ ok: role === "hero" ? "Set as the story's main photo." : "Set as the photo beside the story.", error: "" }); }
+    catch (e) { setMsg({ ok: "", error: e.response?.data?.message || "Unable to set the photo." }); }
+    setBusy("");
+  }
+  const inPortfolio = (url) => p.portfolio.some((x) => x.url === url);
+  const addToPortfolio = (m) => {
+    if (inPortfolio(m.image)) return;
+    set("portfolio", [...p.portfolio, { kind: "image", url: m.image, poster: "", title: "", caption: String(m.caption || "").split("\n")[0].slice(0, 200), category: "", credit: `@${ig.username} on Instagram`, date: monthOf(m.timestamp) }]);
+  };
+
+  return (
+    <section className="impilo-ig">
+      <h4>Instagram</h4>
+      {!data.options.instagramReady && (
+        <p className="impilo-mp-error">Instagram isn't connected on the server yet (IG_ACCESS_TOKEN and IG_BUSINESS_ID in the backend's .env). See the setup steps.</p>
+      )}
+      <p className="impilo-mp-hint">
+        Impilo looks the model up through @impilomag: their numbers and latest posts, refreshed every night. It works for <strong>Business and Creator</strong> accounts
+        (free to switch in Instagram settings). Photos are copied to Impilo's storage, so they keep working. Use them for the story, the cover and the portfolio.
+      </p>
+      <div className="impilo-ig-bar">
+        <span>{handle ? <>Account: <strong>@{handle}</strong></> : "Add the Instagram link in tab 4 (Social links) first."}</span>
+        <button type="button" className="impilo-mp-save" onClick={sync} disabled={!handle || busy === "sync" || !data.options.instagramReady}>{busy === "sync" ? "Looking up…" : ig ? "Refresh now" : "Get from Instagram"}</button>
+      </div>
+      {msg.error && <p className="impilo-mp-error">{msg.error}</p>}
+      {msg.ok && <p className="impilo-mp-ok">{msg.ok}</p>}
+      {ig && (
+        <>
+          <div className="impilo-ig-head">
+            {ig.avatar && <img src={ig.avatar} alt="" />}
+            <div>
+              <strong>{ig.name || `@${ig.username}`}</strong>
+              <small>@{ig.username} · updated {new Date(ig.syncedAt).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" })}</small>
+              {ig.bio && <p>{ig.bio}</p>}
+            </div>
+          </div>
+          <dl className="impilo-ig-stats">
+            <div><dt>Followers</dt><dd>{fmt(ig.followers)}</dd></div>
+            <div><dt>Posts</dt><dd>{fmt(ig.posts)}</dd></div>
+            <div><dt>Avg likes</dt><dd>{fmt(ig.avgLikes)}</dd></div>
+            <div><dt>Engagement</dt><dd>{ig.engagement === null || ig.engagement === undefined ? "—" : `${ig.engagement}%`}</dd></div>
+          </dl>
+          <p className="impilo-mp-hint">These numbers and the latest 12 photos also show on the model's page as their Instagram media kit.</p>
+          <div className="impilo-ig-grid">
+            {all.map((m) => (
+              <figure key={m.id}>
+                <a href={m.permalink} target="_blank" rel="noreferrer"><img src={m.image} alt="" loading="lazy" />{m.type !== "photo" && <em>{m.type}</em>}</a>
+                <figcaption>
+                  <button type="button" onClick={() => storyPhoto("hero", m.image)} disabled={!!busy}>Story main</button>
+                  <button type="button" onClick={() => storyPhoto("portrait", m.image)} disabled={!!busy}>Beside story</button>
+                  <button type="button" onClick={() => set("coverUrl", m.image)} className={p.coverUrl === m.image ? "is-on" : ""}>{p.coverUrl === m.image ? "★ Cover" : "Cover"}</button>
+                  <button type="button" onClick={() => addToPortfolio(m)} disabled={inPortfolio(m.image)}>{inPortfolio(m.image) ? "✓ Portfolio" : "+ Portfolio"}</button>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="impilo-mp-hint">“Story main” and “Beside story” change the story straight away. “Cover” and “+ Portfolio” are saved with <strong>Save model page</strong>.</p>
+        </>
+      )}
+    </section>
+  );
+}
 
 function CoverPreview({ name, subtitle, p }) {
   const parts = String(name || "").split(/\s+/);
@@ -104,7 +189,7 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
 
   const coverChoices = useMemo(() => {
     if (!p || !data) return [];
-    return [...new Set([...data.photos, ...p.portfolio.filter((x) => x.kind === "image").map((x) => x.url)])];
+    return [...new Set([...data.photos, ...p.portfolio.filter((x) => x.kind === "image").map((x) => x.url), ...(p.instagramAll || []).slice(0, 8).map((x) => x.image)])];
   }, [p, data]);
 
   function picked(media) {
@@ -241,8 +326,11 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
                   Open the story editor
                 </button>
                 <p className="impilo-mp-hint">Publishing the story is what puts the model page live.</p>
+                <p className="impilo-mp-hint">Want their Instagram photos in the story? Open <strong>5 · Instagram</strong> and pick “Story main” or “Beside story” on any photo.</p>
               </section>
             )}
+
+            {tab === "instagram" && <InstagramPanel model={model} data={data} p={p} set={set} />}
 
             {/* 3. PORTFOLIO (showcase: photos, videos, audio) */}
             {tab === "portfolio" && (

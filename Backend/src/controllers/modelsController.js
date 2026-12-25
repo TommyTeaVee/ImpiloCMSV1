@@ -8,6 +8,7 @@
 const prisma = require("../lib/prisma");
 const { normalizeMediaUrl } = require("../lib/mediaUrl");
 const { ITEM_CATEGORIES, cleanItem, presentItem, itemFromBlock } = require("../lib/portfolio");
+const instagram = require("../lib/instagram");
 
 const MODEL_LAYOUTS = ["MODEL_EDITORIAL", "COMP_CARD"];
 const SITE = process.env.PUBLIC_SITE_URL || "https://impilomag.co.za";
@@ -129,8 +130,80 @@ function buildModel(article) {
       .map((x) => ({ ...x, alt: x.title || article.title })),
     storyPhotos: storyItems(article.blocks),
     defaultCover: portrait ? urlOf(portrait) : null,
+    instagram: publicInstagram(article.modelProfile),
     blocks,
   };
+}
+
+// The Instagram snapshot as the page shows it: the numbers and the latest 12 photos (copied to R2)
+function publicInstagram(p) {
+  const d = p?.instagramData;
+  if (!d?.username) return null;
+  return {
+    username: d.username, name: d.name, bio: d.bio, avatar: d.avatar ? normalizeMediaUrl(d.avatar) : null,
+    followers: d.followers, following: d.following, posts: d.posts, avgLikes: d.avgLikes, avgComments: d.avgComments, engagement: d.engagement,
+    media: (d.media || []).filter((m) => m.image).slice(0, 12).map((m) => ({ ...m, image: normalizeMediaUrl(m.image) })),
+    syncedAt: d.syncedAt,
+  };
+}
+
+// POST /api/models/admin/:articleId/instagram   { handle? } — look the model up on Instagram and save a snapshot
+async function syncInstagramAdmin(req, res) {
+  try {
+    const article = await prisma.article.findUnique({ where: { id: req.params.articleId }, select: { id: true, modelProfile: true } });
+    if (!article) return res.status(404).json({ message: "Model not found" });
+    const handle = instagram.handleOf(req.body?.handle || article.modelProfile?.socials?.instagram);
+    if (!handle) return res.status(400).json({ message: "Add the model's Instagram (in Social links) first." });
+    const snap = await instagram.snapshot(handle, article.modelProfile?.instagramData);
+    const socials = { ...(article.modelProfile?.socials || {}) };
+    if (!socials.instagram) socials.instagram = `https://instagram.com/${snap.username}`;
+    await prisma.modelProfile.upsert({
+      where: { articleId: article.id },
+      update: { instagramData: snap, instagramSyncedAt: new Date(), socials },
+      create: { articleId: article.id, instagramData: snap, instagramSyncedAt: new Date(), socials, coverLines: [], stats: [], categories: [] },
+    });
+    return res.json({ instagram: publicInstagram({ instagramData: snap }), all: snap.media.filter((m) => m.image).map((m) => ({ ...m, image: normalizeMediaUrl(m.image) })) });
+  } catch (error) {
+    if (error instanceof instagram.InstagramError) return res.status(error.status).json({ message: error.message });
+    console.error("Instagram sync error:", error);
+    return res.status(500).json({ message: "Unable to reach Instagram" });
+  }
+}
+
+// POST /api/models/admin/:articleId/story-photo   { role: "hero" | "portrait", url } — sets the story's photo
+async function setStoryPhotoAdmin(req, res) {
+  try {
+    const { role, url } = req.body || {};
+    if (!["hero", "portrait"].includes(role) || !/^https:\/\//.test(String(url || ""))) return res.status(400).json({ message: "Pick a photo." });
+    const article = await prisma.article.findUnique({
+      where: { id: req.params.articleId },
+      select: { id: true, title: true, blocks: { orderBy: { position: "asc" }, select: { id: true, type: true, position: true, content: true } } },
+    });
+    if (!article) return res.status(404).json({ message: "Model not found" });
+    const media = (await prisma.mediaAsset.findFirst({ where: { url } }))
+      || (await prisma.mediaAsset.create({ data: { type: "IMAGE", provider: "R2", url, filename: decodeURIComponent(url.split("/").pop() || "photo.jpg"), altText: article.title } }));
+    const existing = article.blocks.find((b) => b.type === "IMAGE" && roleOf(b) === role);
+    if (existing) {
+      await prisma.articleBlock.update({ where: { id: existing.id }, data: { mediaId: media.id } });
+    } else {
+      const template = article.blocks.find((b) => b.content?.editorialLayout?.template)?.content.editorialLayout;
+      const anchor = [...article.blocks].reverse().find((b) => ["deck", "title", "hero"].includes(roleOf(b)));
+      const position = anchor ? anchor.position + 1 : 0;
+      await prisma.$transaction([
+        prisma.articleBlock.updateMany({ where: { articleId: article.id, position: { gte: position } }, data: { position: { increment: 1 } } }),
+        prisma.articleBlock.create({
+          data: {
+            articleId: article.id, type: "IMAGE", position, mediaId: media.id,
+            content: { editorialLayout: { role, template: template?.template || "MODEL_EDITORIAL", theme: template?.theme || "BROWN_NUDE" } },
+          },
+        }),
+      ]);
+    }
+    return res.json({ ok: true });
+  } catch (error) {
+    console.error("Story photo error:", error);
+    return res.status(500).json({ message: "Unable to set the photo" });
+  }
 }
 
 // GET /api/models/:slug — the model page: profile + the article (blocks with media)
@@ -211,7 +284,7 @@ async function getProfileAdmin(req, res) {
       },
       photos: [...new Set(imageBlocks.map(urlOf).filter(Boolean))],
       storyPhotos: storyItems(article.blocks),
-      options: { themes: THEMES, itemCategories: ITEM_CATEGORIES, categories: CATEGORIES, socials: SOCIALS, defaultEmail: DEFAULT_BOOKING_EMAIL, defaultWhatsapp: DEFAULT_BOOKING_PHONE },
+      options: { instagramReady: instagram.configured(), themes: THEMES, itemCategories: ITEM_CATEGORIES, categories: CATEGORIES, socials: SOCIALS, defaultEmail: DEFAULT_BOOKING_EMAIL, defaultWhatsapp: DEFAULT_BOOKING_PHONE },
       profile: {
         coverUrl: p.coverUrl || "", coverLines: Array.isArray(p.coverLines) ? p.coverLines : [], location: p.location || "",
         categories: p.categories || [], stats: Array.isArray(p.stats) ? p.stats : [], socials: p.socials || {},
@@ -219,6 +292,8 @@ async function getProfileAdmin(req, res) {
         representation: p.representation === "inhouse" ? "inhouse" : "featured",
         agencyName: p.agencyName || "", agencyUrl: p.agencyUrl || "", agencyEmail: p.agencyEmail || "",
         theme: THEMES.includes(p.theme) ? p.theme : "royal",
+        instagram: publicInstagram(p),
+        instagramAll: (p.instagramData?.media || []).filter((m) => m.image).map((m) => ({ ...m, image: normalizeMediaUrl(m.image) })),
         portfolio: portfolioOf(p),
       },
     });
@@ -281,4 +356,4 @@ async function saveProfileAdmin(req, res) {
   }
 }
 
-module.exports = { THEMES, listModels, getModel, previewModelAdmin, listModelsAdmin, getProfileAdmin, saveProfileAdmin, MODEL_LAYOUTS, CATEGORIES, SOCIALS };
+module.exports = { syncInstagramAdmin, setStoryPhotoAdmin, THEMES, listModels, getModel, previewModelAdmin, listModelsAdmin, getProfileAdmin, saveProfileAdmin, MODEL_LAYOUTS, CATEGORIES, SOCIALS };

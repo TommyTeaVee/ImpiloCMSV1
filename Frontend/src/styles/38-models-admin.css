@@ -180,6 +180,27 @@
 .impilo-ms-rep button small { font-size: .76rem; opacity: .75; line-height: 1.4; }
 .impilo-ms-rep button.is-on { border-color: #d4af37; background: rgba(212,175,55,.1); box-shadow: 0 0 0 2px rgba(212,175,55,.3); }
 @media (max-width: 560px) { .impilo-ms-rep { grid-template-columns: 1fr; } }
+.impilo-ig { display: grid; gap: 12px; }
+.impilo-ig-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid rgba(212,175,55,.3); border-radius: 10px; background: rgba(212,175,55,.06); }
+.impilo-ig-head { display: flex; gap: 14px; align-items: flex-start; }
+.impilo-ig-head img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #d4af37; }
+.impilo-ig-head div { display: grid; gap: 3px; }
+.impilo-ig-head small { opacity: .65; font-size: .78rem; }
+.impilo-ig-head p { margin: 4px 0 0; font-size: .86rem; line-height: 1.5; opacity: .85; white-space: pre-line; }
+.impilo-ig-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
+.impilo-ig-stats div { border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 10px; text-align: center; }
+.impilo-ig-stats dt { font-size: .68rem; opacity: .6; text-transform: uppercase; letter-spacing: .08em; }
+.impilo-ig-stats dd { margin: 4px 0 0; font: 700 1.3rem "Playfair Display", Georgia, serif; color: #d4af37; }
+.impilo-ig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.impilo-ig-grid figure { margin: 0; display: grid; gap: 6px; }
+.impilo-ig-grid a { position: relative; display: block; }
+.impilo-ig-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; }
+.impilo-ig-grid a em { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,.7); color: #fff; font-style: normal; font-size: .6rem; padding: 2px 6px; border-radius: 999px; text-transform: uppercase; }
+.impilo-ig-grid figcaption { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.impilo-ig-grid figcaption button { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: inherit; border-radius: 6px; padding: 5px 4px; font-size: .68rem; cursor: pointer; }
+.impilo-ig-grid figcaption button.is-on { background: #d4af37; color: #111; border-color: #d4af37; font-weight: 800; }
+.impilo-ig-grid figcaption button:disabled { opacity: .45; cursor: default; }
+@media (max-width: 560px) { .impilo-ig-stats { grid-template-columns: repeat(2, 1fr); } }
 .impilo-ms-unsaved { color: #e9cf73; font-size: .82rem; }
 .impilo-ms-picker { position: absolute; inset: 0; z-index: 5; background: rgba(10,9,8,.96); overflow: auto; padding: 16px; }
 @media (max-width: 820px) { .impilo-ms-split { grid-template-columns: 1fr; } .impilo-ms-cover { position: relative; max-width: 300px; } }
