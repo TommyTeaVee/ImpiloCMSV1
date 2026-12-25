@@ -34,3 +34,58 @@ export const ITEM_LABELS = {
   event: "Event", pageant: "Pageant", interview: "Interview", "voice-over": "Voice-over", music: "Music", other: "Other",
 };
 export const KIND_LABELS = { image: "Photo", video: "Video", audio: "Audio" };
+
+// ---- CMS preview: shows unsaved changes from CMS → Models → Edit model (same rules as the backend) ----
+
+export function embedOf(raw) {
+  let u;
+  try { u = new URL(raw); } catch { return null; }
+  const host = u.hostname.replace(/^(www\.|m\.)/, "");
+  const path = u.pathname;
+  let m;
+  if (host === "youtu.be" && (m = path.match(/^\/([\w-]{6,})/))) return { provider: "youtube", id: m[1], src: `https://www.youtube.com/embed/${m[1]}` };
+  if (host.endsWith("youtube.com")) {
+    const id = u.searchParams.get("v") || (path.match(/^\/(?:shorts|embed|live)\/([\w-]{6,})/) || [])[1];
+    if (id) return { provider: "youtube", id, src: `https://www.youtube.com/embed/${id}` };
+  }
+  if (host.endsWith("vimeo.com") && (m = path.match(/(\d{5,})/))) return { provider: "vimeo", id: m[1], src: `https://player.vimeo.com/video/${m[1]}` };
+  if (host.endsWith("tiktok.com") && (m = path.match(/\/video\/(\d+)/))) return { provider: "tiktok", id: m[1], src: `https://www.tiktok.com/embed/v2/${m[1]}`, tall: true };
+  if (host.endsWith("instagram.com") && (m = path.match(/^\/(p|reel|tv)\/([\w-]+)/))) return { provider: "instagram", id: m[2], src: `https://www.instagram.com/${m[1]}/${m[2]}/embed`, tall: true };
+  if (host.endsWith("soundcloud.com") && path.length > 1) return { provider: "soundcloud", src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(`https://soundcloud.com${path}`)}&color=%23d4af37&visual=false` };
+  if (host === "open.spotify.com" && (m = path.match(/^\/(track|episode|show|album|playlist)\/(\w+)/))) return { provider: "spotify", src: `https://open.spotify.com/embed/${m[1]}/${m[2]}` };
+  return null;
+}
+
+const SOCIAL_BASE = { instagram: "https://instagram.com/", tiktok: "https://www.tiktok.com/@", x: "https://x.com/", facebook: "https://facebook.com/", youtube: "https://youtube.com/@", linkedin: "https://linkedin.com/in/" };
+function socialLink(key, value) {
+  const v = String(value || "").trim();
+  if (!v) return "";
+  if (/^https?:\/\//i.test(v)) return v.replace(/^http:/i, "https:");
+  return SOCIAL_BASE[key] ? SOCIAL_BASE[key] + v.replace(/^@/, "") : `https://${v}`;
+}
+
+// draft = the editor's state + { defaults: { email, whatsapp } }
+export function applyDraft(model, draft) {
+  if (!draft) return model;
+  const socials = {};
+  Object.entries(draft.socials || {}).forEach(([k, v]) => { const l = socialLink(k, v); if (l) socials[k] = l; });
+  const phone = String(draft.bookingPhone || "").replace(/[^\d]/g, "").replace(/^0/, "27");
+  const items = (draft.portfolio || []).filter((x) => x?.url).map((x) => {
+    const embed = embedOf(x.url);
+    return { ...x, embed, poster: x.poster || (embed?.provider === "youtube" ? `https://img.youtube.com/vi/${embed.id}/hqdefault.jpg` : ""), alt: x.title || model.name };
+  });
+  return {
+    ...model,
+    profile: {
+      cover: draft.coverUrl || model.defaultCover || null,
+      coverLines: (draft.coverLines || []).filter((l) => String(l).trim()),
+      location: draft.location || "",
+      categories: draft.categories || [],
+      stats: (draft.stats || []).filter((r) => r?.[0] && r?.[1]),
+      socials,
+      booking: { email: draft.bookingEmail || draft.defaults?.email, whatsapp: phone || draft.defaults?.whatsapp },
+      featured: Boolean(draft.featured),
+    },
+    photos: items.length ? items : model.storyPhotos || model.photos,
+  };
+}

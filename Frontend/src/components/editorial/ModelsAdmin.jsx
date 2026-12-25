@@ -80,7 +80,8 @@ export default function ModelsAdmin() {
                   <small>{m.status === "PUBLISHED" ? `Live since ${when(m.publishedAt)}` : `Edited ${when(m.updatedAt)}`}</small>
                   <div className="impilo-model-actions">
                     <button type="button" onClick={() => setEditing(m)}>Edit model{m.hasProfile ? "" : " ●"}</button>
-                    {m.status === "PUBLISHED" && <a href={`/models/${m.slug}`} target="_blank" rel="noreferrer">View</a>}
+                    <a href={`/editorial/model-preview/${m.id}`} target="_blank" rel="noreferrer">Preview</a>
+                    {m.status === "PUBLISHED" && <a href={`/models/${m.slug}`} target="_blank" rel="noreferrer">Live ↗</a>}
                   </div>
                 </article>
               ))}

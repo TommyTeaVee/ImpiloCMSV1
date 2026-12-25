@@ -63,11 +63,14 @@ export default function ModelPage() {
     if (model && typeof document !== "undefined") document.title = `${model.name}: Impilo Models`;
   }, [model]);
 
-  const story = useMemo(() => editorialBlocks(model?.blocks), [model]);
-
   if (missing) return <NotFound />;
   if (!model) return <main className="imd imd-loading"><p>Loading…</p></main>;
+  return <ModelView model={model} others={others} />;
+}
 
+// The page itself (also used by the CMS preview)
+export function ModelView({ model, others = [] }) {
+  const story = useMemo(() => editorialBlocks(model?.blocks), [model]);
   const p = model.profile;
   const first = firstName(model.name);
   const book = bookingLinks(model);

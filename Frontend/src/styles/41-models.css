@@ -237,6 +237,8 @@
 .imd-lightbox figcaption strong { color: var(--imd-paper); font-family: var(--imd-serif); font-size: 1.1rem; }
 .imd-lightbox figcaption p { margin: 0; max-width: 700px; line-height: 1.5; }
 
+.imd-preview-flag { position: fixed; z-index: 1100; top: 10px; left: 50%; transform: translateX(-50%); background: #d4af37; color: #111; font: 800 .62rem/1 Arial, sans-serif; letter-spacing: .18em; padding: 7px 12px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.4); white-space: nowrap; pointer-events: none; }
+
 /* ---------- phones ---------- */
 @media (max-width: 760px) {
   .imd-cover { min-height: 92svh; }

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import MediaPicker from "./MediaPicker.jsx";
@@ -59,6 +59,8 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
   const [tab, setTab] = useState("cover");
   const [picker, setPicker] = useState(null); // { for: "cover" | "add" | "poster", type: "IMAGE" | "VIDEO" | "AUDIO", index }
   const [link, setLink] = useState("");
+  const [preview, setPreview] = useState(null); // null | "desktop" | "phone"
+  const frame = useRef(null);
   const [dirty, setDirty] = useState(false);
   const [state, setState] = useState({ saving: false, msg: "", error: "" });
 
@@ -74,6 +76,15 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
       });
     }).catch((e) => setState((s) => ({ ...s, error: e.response?.data?.message || "Unable to load this model." })));
   }, [model.id]);
+
+  // Unsaved changes go to the preview (open in the panel or in another tab)
+  const draft = useMemo(() => (p && data ? { ...p, defaults: { email: data.options.defaultEmail, whatsapp: data.options.defaultWhatsapp } } : null), [p, data]);
+  useEffect(() => {
+    if (!draft) return;
+    try { localStorage.setItem(`impilo-model-draft:${model.id}`, JSON.stringify(draft)); } catch { /* preview still works without it */ }
+    frame.current?.contentWindow?.postMessage({ type: "impilo-model-draft", articleId: model.id, draft }, window.location.origin);
+  }, [draft, model.id]);
+  const sendDraft = () => frame.current?.contentWindow?.postMessage({ type: "impilo-model-draft", articleId: model.id, draft }, window.location.origin);
 
   const set = (k, v) => { setDirty(true); setP((x) => ({ ...x, [k]: v })); };
   const setLine = (i, v) => set("coverLines", p.coverLines.map((l, j) => (j === i ? v : l)));
@@ -130,6 +141,7 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
 
   function close() {
     if (dirty && !window.confirm("You have changes that aren't saved. Close anyway?")) return;
+    try { localStorage.removeItem(`impilo-model-draft:${model.id}`); } catch { /* nothing kept */ }
     onClose();
   }
 
@@ -144,6 +156,7 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
             <h3>{model.name}</h3>
           </div>
           <div className="impilo-ms-head-actions">
+            <button type="button" className="impilo-ms-preview-btn" onClick={() => setPreview("desktop")} disabled={!p}>👁 Preview</button>
             {m.status === "PUBLISHED"
               ? <a href={`/models/${model.slug}`} target="_blank" rel="noreferrer">View page ↗</a>
               : <span className="impilo-ms-draft">Not live yet: publish the story to show this page</span>}
@@ -333,6 +346,24 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
             {dirty && <span className="impilo-ms-unsaved">Unsaved changes</span>}
             <button type="button" className="impilo-mp-save" onClick={save} disabled={state.saving}>{state.saving ? "Saving…" : "Save model page"}</button>
           </footer>
+        )}
+
+        {preview && (
+          <div className="impilo-ms-preview">
+            <div className="impilo-ms-preview-bar">
+              <strong>Preview{dirty ? " · with unsaved changes" : ""}</strong>
+              <div role="group" aria-label="Screen size">
+                <button type="button" className={preview === "desktop" ? "is-on" : ""} onClick={() => setPreview("desktop")}>Desktop</button>
+                <button type="button" className={preview === "phone" ? "is-on" : ""} onClick={() => setPreview("phone")}>Phone</button>
+              </div>
+              <a href={`/editorial/model-preview/${model.id}`} target="_blank" rel="noreferrer">New tab ↗</a>
+              {dirty && <button type="button" className="impilo-mp-save" onClick={save} disabled={state.saving}>{state.saving ? "Saving…" : "Save"}</button>}
+              <button type="button" className="impilo-ms-preview-close" onClick={() => setPreview(null)}>Back to editing</button>
+            </div>
+            <div className={`impilo-ms-preview-stage is-${preview}`}>
+              <iframe ref={frame} title="Model page preview" src={`/editorial/model-preview/${model.id}`} onLoad={sendDraft} />
+            </div>
+          </div>
         )}
 
         {picker && (

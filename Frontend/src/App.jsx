@@ -15,6 +15,7 @@ const EditorialCMS = lazy(() => import("./pages/EditorialCMS.jsx"));
 const EditorialWorkspace = lazy(() => import("./components/editorial/EditorialWorkspace.jsx"));
 const EditorialLogin = lazy(() => import("./pages/EditorialLogin.jsx"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard.jsx"));
+const ModelPreview = lazy(() => import("./pages/ModelPreview.jsx"));
 const MediaPickerTest = lazy(() => import("./pages/MediaPickerTest.jsx"));
 const CloudFrontMediaTest = lazy(() => import("./pages/CloudFrontMediaTest.jsx"));
  import AboutPage from "./pages/AboutPage.jsx";
@@ -72,6 +73,7 @@ function App() {
         <Route path="/editorial/login" element={<EditorialLogin />} />
         <Route path="/editorial" element={<EditorialCMS />} />
         <Route path="/editorial/new" element={<EditorialWorkspace />} />
+        <Route path="/editorial/model-preview/:articleId" element={<ModelPreview />} />
 
         {/* Administration */}
         <Route path="/admin" element={<AdminDashboard />} />

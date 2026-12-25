@@ -92,36 +92,53 @@ async function listModels(req, res) {
   }
 }
 
+const MODEL_SELECT = {
+  id: true, title: true, slug: true, status: true, excerpt: true, publishedAt: true, updatedAt: true, modelProfile: true,
+  blocks: { orderBy: { position: "asc" }, include: { media: true } },
+};
+
+// The full model page (public page and CMS preview)
+function buildModel(article) {
+  const images = article.blocks.filter((b) => b.type === "IMAGE" && (b.media?.url || b.content?.url));
+  const portrait = images.find((b) => roleOf(b) === "portrait") || images[1] || images[0];
+  const deck = article.blocks.find((b) => roleOf(b) === "deck");
+  const blocks = article.blocks.map((b) => (b.media ? { ...b, media: { ...b.media, url: normalizeMediaUrl(b.media.url) } } : b));
+  return {
+    id: article.id, name: article.title, slug: article.slug, status: article.status,
+    subtitle: (deck && textOf(deck)) || article.excerpt || "",
+    publishedAt: article.publishedAt, updatedAt: article.updatedAt,
+    profile: presentProfile(article.modelProfile, portrait ? urlOf(portrait) : null),
+    photos: (portfolioOf(article.modelProfile).length ? portfolioOf(article.modelProfile) : storyItems(article.blocks))
+      .map((x) => ({ ...x, alt: x.title || article.title })),
+    storyPhotos: storyItems(article.blocks),
+    defaultCover: portrait ? urlOf(portrait) : null,
+    blocks,
+  };
+}
+
 // GET /api/models/:slug — the model page: profile + the article (blocks with media)
 async function getModel(req, res) {
   try {
-    const article = await prisma.article.findFirst({
-      where: { slug: req.params.slug, status: "PUBLISHED", ...isModel },
-      select: {
-        id: true, title: true, slug: true, excerpt: true, publishedAt: true, updatedAt: true, modelProfile: true,
-        blocks: { orderBy: { position: "asc" }, include: { media: true } },
-      },
-    });
+    const article = await prisma.article.findFirst({ where: { slug: req.params.slug, status: "PUBLISHED", ...isModel }, select: MODEL_SELECT });
     if (!article) return res.status(404).json({ message: "Model not found" });
-    const images = article.blocks.filter((b) => b.type === "IMAGE" && (b.media?.url || b.content?.url));
-    const portrait = images.find((b) => roleOf(b) === "portrait") || images[1] || images[0];
-    const deck = article.blocks.find((b) => roleOf(b) === "deck");
-    const blocks = article.blocks.map((b) => (b.media ? { ...b, media: { ...b.media, url: normalizeMediaUrl(b.media.url) } } : b));
     res.set("Cache-Control", "public, max-age=300");
-    return res.json({
-      model: {
-        id: article.id, name: article.title, slug: article.slug,
-        subtitle: (deck && textOf(deck)) || article.excerpt || "",
-        publishedAt: article.publishedAt, updatedAt: article.updatedAt,
-        profile: presentProfile(article.modelProfile, portrait ? urlOf(portrait) : null),
-        photos: (portfolioOf(article.modelProfile).length ? portfolioOf(article.modelProfile) : storyItems(article.blocks))
-          .map((x) => ({ ...x, alt: x.title || article.title })),
-        blocks,
-      },
-    });
+    return res.json({ model: buildModel(article) });
   } catch (error) {
     console.error("Get model error:", error);
     return res.status(500).json({ message: "Unable to load the model" });
+  }
+}
+
+// GET /api/models/admin/:articleId/preview — the same page for the CMS preview, drafts included
+async function previewModelAdmin(req, res) {
+  try {
+    const article = await prisma.article.findUnique({ where: { id: req.params.articleId }, select: MODEL_SELECT });
+    if (!article) return res.status(404).json({ message: "Model not found" });
+    res.set("Cache-Control", "no-store");
+    return res.json({ model: buildModel(article) });
+  } catch (error) {
+    console.error("Preview model error:", error);
+    return res.status(500).json({ message: "Unable to load the preview" });
   }
 }
 
@@ -239,4 +256,4 @@ async function saveProfileAdmin(req, res) {
   }
 }
 
-module.exports = { listModels, getModel, listModelsAdmin, getProfileAdmin, saveProfileAdmin, MODEL_LAYOUTS, CATEGORIES, SOCIALS };
+module.exports = { listModels, getModel, previewModelAdmin, listModelsAdmin, getProfileAdmin, saveProfileAdmin, MODEL_LAYOUTS, CATEGORIES, SOCIALS };
