@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../../services/api";
 import { trackEvent } from "../../services/Matomo";
 
@@ -17,6 +17,16 @@ export default function ContactForm() {
   const [state, setState] = useState("idle"); // idle | sending | done | error
   const [msg, setMsg] = useState("");
   const set = (k) => (e) => setF((v) => ({ ...v, [k]: e.target.value }));
+
+  // /contact?topic=TALENT&about=Lerato  (the "Book" buttons on model pages)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const topic = q.get("topic");
+    const about = (q.get("about") || "").slice(0, 80);
+    if (topic && TOPICS.some(([id]) => id === topic)) {
+      setF((v) => ({ ...v, topic, message: v.message || (about ? `Booking enquiry for ${about}.\n\nDate(s):\nLocation:\nType of job:\nBudget:` : "") }));
+    }
+  }, []);
 
   async function submit(e) {
     e.preventDefault();

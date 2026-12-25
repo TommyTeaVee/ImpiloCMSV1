@@ -20,6 +20,8 @@ const CloudFrontMediaTest = lazy(() => import("./pages/CloudFrontMediaTest.jsx")
  import AboutPage from "./pages/AboutPage.jsx";
 import ReadersDigest from "./pages/ReadersDigest.jsx";
 import CompetitionRules from "./pages/CompetitionRules.jsx";
+import ModelsIndex from "./pages/ModelsIndex.jsx";
+import ModelPage from "./pages/ModelPage.jsx";
     import ContactsPage from "./pages/ContactsPage.jsx";
     import PrivacyPage from "./pages/PrivacyPage.jsx";
 // Counts one page view per route change (private pages are skipped inside trackPageView)
@@ -47,6 +49,8 @@ function App() {
          <Route path="/about" element={<AboutPage />} />
         <Route path="/readers-digest" element={<ReadersDigest />} />
         <Route path="/competition-rules" element={<CompetitionRules />} />
+        <Route path="/models" element={<ModelsIndex />} />
+        <Route path="/models/:slug" element={<ModelPage />} />
         <Route path="/contact" element={<ContactsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/articles/:slug" element={<ArticlePage />} />

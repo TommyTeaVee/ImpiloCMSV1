@@ -170,6 +170,7 @@ model Article {
   magazinePages   MagazinePage[]
   readingProgress ReadingProgress[]
   comments        Comment[]
+  modelProfile    ModelProfile?
 
   @@index([authorId])
   @@index([status])
@@ -638,4 +639,25 @@ enum PrizeStatus {
   CLAIMED
   SENT
   FORFEITED
+}
+
+
+// A model's marketing profile (CMS → Models → Profile): the cover, comp-card stats, booking and socials.
+// The model's story and photos stay in the article (Model Editorial layout).
+model ModelProfile {
+  articleId     String   @id
+  coverUrl      String?
+  coverLines    Json?    // ["Polokwane's rising star", "Singer, model, advocate"]
+  location      String?
+  categories    String[] @default([]) // runway, editorial, commercial, fitness, pageant, beauty, plus-size
+  stats         Json?    // [["Height", "174 cm"], ["Bust", "82 cm"], ...]
+  socials       Json?    // { instagram, tiktok, x, facebook, youtube, linkedin, website }
+  bookingEmail  String?
+  bookingPhone  String?  // WhatsApp, international format without +, e.g. 27688542416
+  featured      Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  updatedAt     DateTime @updatedAt
+  article       Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@index([featured, sortOrder])
 }

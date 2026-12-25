@@ -1,11 +1,23 @@
-// Public list of Impilo models: every PUBLISHED article in the "Model Editorial" or
-// "Model Comp Card" layout. Used by the models page on co.impilomag.co.za (GET /api/models).
-// Editors add a model by publishing an article in one of those layouts; nothing else to set.
+// Impilo Models.
+//
+// A model = a PUBLISHED article in the "Model Editorial" or "Model Comp Card" layout (the story and the
+// photos), plus an optional ModelProfile (CMS → Models → Profile): cover, cover lines, comp-card stats,
+// categories, booking and social links.
+//   GET /api/models            list (impilomag.co.za/models and co.impilomag.co.za/models.html)
+//   GET /api/models/:slug      one model's full page (impilomag.co.za/models/:slug)
 const prisma = require("../lib/prisma");
 const { normalizeMediaUrl } = require("../lib/mediaUrl");
 
 const MODEL_LAYOUTS = ["MODEL_EDITORIAL", "COMP_CARD"];
 const SITE = process.env.PUBLIC_SITE_URL || "https://impilomag.co.za";
+const DEFAULT_BOOKING_EMAIL = process.env.MODEL_BOOKING_EMAIL || "agency@impilomag.co.za";
+const DEFAULT_BOOKING_PHONE = process.env.MODEL_BOOKING_WHATSAPP || "27688542416";
+const CATEGORIES = ["runway", "editorial", "commercial", "fitness", "pageant", "beauty", "plus-size", "creative"];
+const SOCIALS = ["instagram", "tiktok", "x", "facebook", "youtube", "linkedin", "website"];
+
+const isModel = {
+  OR: MODEL_LAYOUTS.map((id) => ({ blocks: { some: { content: { path: ["editorialLayout", "template"], equals: id } } } })),
+};
 
 const textOf = (block) => {
   const c = block?.content || {};
@@ -14,37 +26,59 @@ const textOf = (block) => {
   return c.richText ? walk(c.richText).replace(/\s+/g, " ").trim() : "";
 };
 const roleOf = (block) => block?.content?.editorialLayout?.role || "";
+const urlOf = (b) => normalizeMediaUrl(b.media?.url || b.content?.url || "") || null;
 
+// The profile as the public sees it (with defaults filled in)
+function presentProfile(p, fallbackCover) {
+  const socials = {};
+  const raw = (p?.socials && typeof p.socials === "object") ? p.socials : {};
+  SOCIALS.forEach((k) => { if (typeof raw[k] === "string" && /^https:\/\//.test(raw[k])) socials[k] = raw[k]; });
+  return {
+    cover: (p?.coverUrl && normalizeMediaUrl(p.coverUrl)) || fallbackCover || null,
+    coverLines: Array.isArray(p?.coverLines) ? p.coverLines.filter((x) => typeof x === "string" && x.trim()).slice(0, 4) : [],
+    location: p?.location || "",
+    categories: (p?.categories || []).filter((c) => CATEGORIES.includes(c)),
+    stats: Array.isArray(p?.stats) ? p.stats.filter((r) => Array.isArray(r) && r[0] && r[1]).slice(0, 12) : [],
+    socials,
+    booking: { email: p?.bookingEmail || DEFAULT_BOOKING_EMAIL, whatsapp: p?.bookingPhone || DEFAULT_BOOKING_PHONE },
+    featured: Boolean(p?.featured),
+  };
+}
+
+function cardOf(a) {
+  const images = a.blocks.filter((b) => b.type === "IMAGE" && (b.media?.url || b.content?.url));
+  const deck = a.blocks.find((b) => roleOf(b) === "deck");
+  const portrait = images.find((b) => roleOf(b) === "portrait") || images[1] || images[0];
+  const profile = presentProfile(a.modelProfile, portrait ? urlOf(portrait) : null);
+  return {
+    name: a.title,
+    slug: a.slug,
+    subtitle: (deck && textOf(deck)) || a.excerpt || "",
+    photo: profile.cover,
+    location: profile.location,
+    categories: profile.categories,
+    featured: profile.featured,
+    url: `${SITE}/models/${a.slug}`,
+    articleUrl: `${SITE}/articles/${a.slug}`,
+    publishedAt: a.publishedAt,
+  };
+}
+
+// GET /api/models
 async function listModels(req, res) {
   try {
     const articles = await prisma.article.findMany({
-      where: {
-        status: "PUBLISHED",
-        OR: MODEL_LAYOUTS.map((id) => ({
-          blocks: { some: { content: { path: ["editorialLayout", "template"], equals: id } } },
-        })),
-      },
+      where: { status: "PUBLISHED", ...isModel },
       orderBy: { title: "asc" },
       select: {
-        title: true, slug: true, excerpt: true, publishedAt: true,
+        title: true, slug: true, excerpt: true, publishedAt: true, modelProfile: true,
         blocks: { orderBy: { position: "asc" }, select: { type: true, content: true, media: { select: { url: true } } } },
       },
     });
-
-    const models = articles.map((a) => {
-      const images = a.blocks.filter((b) => b.type === "IMAGE" && (b.media?.url || b.content?.url));
-      const deck = a.blocks.find((b) => roleOf(b) === "deck");
-      const portrait = images.find((b) => roleOf(b) === "portrait") || images[1] || images[0];
-      return {
-        name: a.title,
-        slug: a.slug,
-        subtitle: (deck && textOf(deck)) || a.excerpt || "",
-        photo: portrait ? normalizeMediaUrl(portrait.media?.url || portrait.content?.url) : null,
-        url: `${SITE}/articles/${a.slug}`,
-        publishedAt: a.publishedAt,
-      };
-    });
-
+    const models = articles
+      .map((a) => ({ ...cardOf(a), sortOrder: a.modelProfile?.sortOrder ?? 0 }))
+      .sort((x, y) => Number(y.featured) - Number(x.featured) || x.sortOrder - y.sortOrder || x.name.localeCompare(y.name))
+      .map(({ sortOrder, ...m }) => m);
     res.set("Cache-Control", "public, max-age=300");
     return res.json({ models });
   } catch (error) {
@@ -53,27 +87,57 @@ async function listModels(req, res) {
   }
 }
 
-// CMS → Models: every model article in any status (drafts too), newest first.
+// GET /api/models/:slug — the model page: profile + the article (blocks with media)
+async function getModel(req, res) {
+  try {
+    const article = await prisma.article.findFirst({
+      where: { slug: req.params.slug, status: "PUBLISHED", ...isModel },
+      select: {
+        id: true, title: true, slug: true, excerpt: true, publishedAt: true, updatedAt: true, modelProfile: true,
+        blocks: { orderBy: { position: "asc" }, include: { media: true } },
+      },
+    });
+    if (!article) return res.status(404).json({ message: "Model not found" });
+    const images = article.blocks.filter((b) => b.type === "IMAGE" && (b.media?.url || b.content?.url));
+    const portrait = images.find((b) => roleOf(b) === "portrait") || images[1] || images[0];
+    const deck = article.blocks.find((b) => roleOf(b) === "deck");
+    const blocks = article.blocks.map((b) => (b.media ? { ...b, media: { ...b.media, url: normalizeMediaUrl(b.media.url) } } : b));
+    res.set("Cache-Control", "public, max-age=300");
+    return res.json({
+      model: {
+        id: article.id, name: article.title, slug: article.slug,
+        subtitle: (deck && textOf(deck)) || article.excerpt || "",
+        publishedAt: article.publishedAt, updatedAt: article.updatedAt,
+        profile: presentProfile(article.modelProfile, portrait ? urlOf(portrait) : null),
+        photos: images.map((b) => ({ url: urlOf(b), caption: b.media?.caption || "", alt: b.media?.altText || article.title })),
+        blocks,
+      },
+    });
+  } catch (error) {
+    console.error("Get model error:", error);
+    return res.status(500).json({ message: "Unable to load the model" });
+  }
+}
+
+// ------------------------------------------------------------ CMS → Models
+
 async function listModelsAdmin(req, res) {
   try {
     const articles = await prisma.article.findMany({
-      where: {
-        OR: MODEL_LAYOUTS.map((id) => ({
-          blocks: { some: { content: { path: ["editorialLayout", "template"], equals: id } } },
-        })),
-      },
+      where: isModel,
       orderBy: { updatedAt: "desc" },
       select: {
-        id: true, title: true, slug: true, status: true, updatedAt: true, publishedAt: true,
+        id: true, title: true, slug: true, status: true, updatedAt: true, publishedAt: true, modelProfile: true,
         blocks: { where: { type: "IMAGE" }, orderBy: { position: "asc" }, take: 2, select: { content: true, media: { select: { url: true } } } },
       },
     });
     return res.json({
       models: articles.map((a) => {
         const img = a.blocks[1] || a.blocks[0];
+        const profile = presentProfile(a.modelProfile, img ? urlOf(img) : null);
         return {
           id: a.id, name: a.title, slug: a.slug, status: a.status, updatedAt: a.updatedAt, publishedAt: a.publishedAt,
-          photo: img ? normalizeMediaUrl(img.media?.url || img.content?.url) : null,
+          photo: profile.cover, hasProfile: Boolean(a.modelProfile), featured: profile.featured,
         };
       }),
     });
@@ -83,4 +147,79 @@ async function listModelsAdmin(req, res) {
   }
 }
 
-module.exports = { listModels, listModelsAdmin, MODEL_LAYOUTS };
+// GET /api/models/admin/:articleId/profile — the editable profile + the article's photos to pick a cover from
+async function getProfileAdmin(req, res) {
+  try {
+    const article = await prisma.article.findUnique({
+      where: { id: req.params.articleId },
+      select: {
+        id: true, title: true, slug: true, modelProfile: true,
+        blocks: { where: { type: "IMAGE" }, orderBy: { position: "asc" }, select: { content: true, media: { select: { url: true } } } },
+      },
+    });
+    if (!article) return res.status(404).json({ message: "Model not found" });
+    const p = article.modelProfile || {};
+    return res.json({
+      model: { id: article.id, name: article.title, slug: article.slug },
+      photos: [...new Set(article.blocks.map(urlOf).filter(Boolean))],
+      options: { categories: CATEGORIES, socials: SOCIALS, defaultEmail: DEFAULT_BOOKING_EMAIL, defaultWhatsapp: DEFAULT_BOOKING_PHONE },
+      profile: {
+        coverUrl: p.coverUrl || "", coverLines: Array.isArray(p.coverLines) ? p.coverLines : [], location: p.location || "",
+        categories: p.categories || [], stats: Array.isArray(p.stats) ? p.stats : [], socials: p.socials || {},
+        bookingEmail: p.bookingEmail || "", bookingPhone: p.bookingPhone || "", featured: Boolean(p.featured), sortOrder: p.sortOrder || 0,
+      },
+    });
+  } catch (error) {
+    console.error("Get model profile error:", error);
+    return res.status(500).json({ message: "Unable to load the profile" });
+  }
+}
+
+const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+function cleanSocial(key, value) {
+  let v = str(value, 300);
+  if (!v) return "";
+  const handle = v.replace(/^@/, "");
+  if (!/^https?:\/\//i.test(v)) {
+    // a bare @handle becomes the profile link
+    const base = { instagram: "https://instagram.com/", tiktok: "https://www.tiktok.com/@", x: "https://x.com/", facebook: "https://facebook.com/", youtube: "https://youtube.com/@", linkedin: "https://linkedin.com/in/" }[key];
+    v = base ? base + handle : `https://${v}`;
+  }
+  v = v.replace(/^http:\/\//i, "https://");
+  try { new URL(v); return v; } catch { return ""; }
+}
+
+// PUT /api/models/admin/:articleId/profile
+async function saveProfileAdmin(req, res) {
+  try {
+    const article = await prisma.article.findUnique({ where: { id: req.params.articleId }, select: { id: true } });
+    if (!article) return res.status(404).json({ message: "Model not found" });
+    const b = req.body || {};
+    const email = str(b.bookingEmail, 160);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ message: "Check the booking email." });
+    const phone = str(b.bookingPhone, 20).replace(/[^\d]/g, "").replace(/^0/, "27");
+    if (phone && !/^\d{10,15}$/.test(phone)) return res.status(400).json({ message: "Check the WhatsApp number." });
+    const socials = {};
+    SOCIALS.forEach((k) => { const v = cleanSocial(k, b.socials?.[k]); if (v) socials[k] = v; });
+    const data = {
+      coverUrl: str(b.coverUrl, 600) || null,
+      coverLines: (Array.isArray(b.coverLines) ? b.coverLines : []).map((x) => str(x, 80)).filter(Boolean).slice(0, 4),
+      location: str(b.location, 120) || null,
+      categories: (Array.isArray(b.categories) ? b.categories : []).filter((c) => CATEGORIES.includes(c)),
+      stats: (Array.isArray(b.stats) ? b.stats : []).map((r) => [str(r?.[0], 30), str(r?.[1], 40)]).filter((r) => r[0] && r[1]).slice(0, 12),
+      socials,
+      bookingEmail: email || null,
+      bookingPhone: phone || null,
+      featured: Boolean(b.featured),
+      sortOrder: Number.isInteger(b.sortOrder) ? b.sortOrder : parseInt(b.sortOrder, 10) || 0,
+    };
+    await prisma.modelProfile.upsert({ where: { articleId: article.id }, update: data, create: { articleId: article.id, ...data } });
+    return res.json({ ok: true });
+  } catch (error) {
+    console.error("Save model profile error:", error);
+    return res.status(500).json({ message: "Unable to save the profile" });
+  }
+}
+
+module.exports = { listModels, getModel, listModelsAdmin, getProfileAdmin, saveProfileAdmin, MODEL_LAYOUTS, CATEGORIES, SOCIALS };

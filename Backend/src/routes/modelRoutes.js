@@ -1,13 +1,17 @@
 const express = require("express");
-const { listModels, listModelsAdmin } = require("../controllers/modelsController");
+const m = require("../controllers/modelsController");
 const { authenticate, requireRole } = require("../middleware/authMiddleware");
 
 const router = express.Router();
+const staff = [authenticate, requireRole("ADMIN", "EDITOR", "WRITER")];
 
-// No login required: the public list of published models (co.impilomag.co.za models page)
-router.get("/", listModels);
+// CMS → Models (before "/:slug" so "admin" is never read as a slug)
+router.get("/admin", ...staff, m.listModelsAdmin);
+router.get("/admin/:articleId/profile", ...staff, m.getProfileAdmin);
+router.put("/admin/:articleId/profile", authenticate, requireRole("ADMIN", "EDITOR"), m.saveProfileAdmin);
 
-// CMS → Models: drafts and published
-router.get("/admin", authenticate, requireRole("ADMIN", "EDITOR", "WRITER"), listModelsAdmin);
+// public
+router.get("/", m.listModels);
+router.get("/:slug", m.getModel);
 
 module.exports = router;

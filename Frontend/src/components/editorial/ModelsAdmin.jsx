@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
+import ModelProfileEditor from "./ModelProfileEditor.jsx";
 
 // CMS → Models. A model is an article in the "Model Editorial" (or "Model Comp Card") layout.
 // Publishing it puts the model on the models page of co.impilomag.co.za (it reads /api/models).
@@ -13,6 +14,8 @@ export default function ModelsAdmin() {
   const [models, setModels] = useState(null);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("ALL");
+  const [editing, setEditing] = useState(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -28,7 +31,7 @@ export default function ModelsAdmin() {
         )
       );
     return () => { alive = false; };
-  }, []);
+  }, [reload]);
 
   const live = (models || []).filter((m) => m.status === "PUBLISHED").length;
   const shown = (models || []).filter((m) => filter === "ALL" || (filter === "LIVE" ? m.status === "PUBLISHED" : m.status !== "PUBLISHED"));
@@ -39,7 +42,8 @@ export default function ModelsAdmin() {
       <div className="impilo-models-admin-bar">
         <p>
           Each model is an article in the <strong>Model Editorial</strong> layout. <strong>Publish</strong> it and the
-          model appears on <a href="https://co.impilomag.co.za/models.html" target="_blank" rel="noreferrer">co.impilomag.co.za/models</a>.
+          model gets their own page (<a href="/models" target="_blank" rel="noreferrer">impilomag.co.za/models</a>) and appears on <a href="https://co.impilomag.co.za/models.html" target="_blank" rel="noreferrer">co.impilomag.co.za</a>.
+          Use <strong>Profile</strong> for the cover, comp card, booking and social links.
         </p>
         <button type="button" className="impilo-models-new" onClick={() => navigate("/editorial/new?layout=MODEL_EDITORIAL")}>
           + New model
@@ -76,8 +80,9 @@ export default function ModelsAdmin() {
                   <strong>{m.name}</strong>
                   <small>{m.status === "PUBLISHED" ? `Live since ${when(m.publishedAt)}` : `Edited ${when(m.updatedAt)}`}</small>
                   <div className="impilo-model-actions">
-                    <button type="button" onClick={() => open(m)}>Edit</button>
-                    {m.status === "PUBLISHED" && <a href={`/articles/${m.slug}`} target="_blank" rel="noreferrer">View</a>}
+                    <button type="button" onClick={() => open(m)}>Story</button>
+                    <button type="button" onClick={() => setEditing(m)}>Profile{m.hasProfile ? "" : " ●"}</button>
+                    {m.status === "PUBLISHED" && <a href={`/models/${m.slug}`} target="_blank" rel="noreferrer">View</a>}
                   </div>
                 </article>
               ))}
@@ -85,6 +90,7 @@ export default function ModelsAdmin() {
           )}
         </>
       )}
+      {editing && <ModelProfileEditor model={editing} onClose={() => setEditing(null)} onSaved={() => setReload((n) => n + 1)} />}
     </div>
   );
 }

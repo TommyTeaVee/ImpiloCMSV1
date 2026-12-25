@@ -420,6 +420,78 @@ function staticPage(pathname) {
   return result;
 }
 
+// Impilo Models: /models (index) and /models/:slug (cover, editorial, portfolio, booking)
+async function modelsIndexPage() {
+  const key = "page:/models";
+  const cached = cacheGet(key);
+  if (cached) return cached;
+  let models = null;
+  try { models = (await apiGet("/models")).data?.models || null; } catch { /* loads in the browser */ }
+  const data = models ? { models } : {};
+  const result = {
+    status: 200,
+    headers: { "Content-Type": HTML, "Cache-Control": PUBLIC_CACHE },
+    body: buildPage({
+      head: headFor({
+        title: `Impilo Models | ${SITE_NAME}`,
+        desc: "Meet the faces of Impilo: South African models for runway, editorial, commercial and brand campaigns. View portfolios and book through Impilo Models, Johannesburg.",
+        canonicalPath: "/models",
+        image: models?.[0]?.photo || undefined,
+      }),
+      html: safeRender("/models", data),
+      data,
+      url: "/models",
+    }),
+  };
+  cacheSet(key, result);
+  return result;
+}
+
+async function modelPage(slug) {
+  const key = `page:/models/${slug}`;
+  const cached = cacheGet(key);
+  if (cached) return cached;
+  const { status, data } = await apiGet(`/models/${encodeURIComponent(slug)}`);
+  if (status === 404 || !data?.model) return notFoundPage();
+  const m = data.model;
+  const desc = (m.subtitle || `${m.name}, Impilo model${m.profile?.location ? ` based in ${m.profile.location}` : ""}. View the portfolio and book through Impilo Models.`).slice(0, 160);
+  const sameAs = Object.values(m.profile?.socials || {});
+  const payload = { [`model:${slug}`]: m };
+  const result = {
+    status: 200,
+    headers: { "Content-Type": HTML, "Cache-Control": PUBLIC_CACHE },
+    body: buildPage({
+      head: headFor({
+        title: `${m.name}: Impilo Models | ${SITE_NAME}`,
+        desc,
+        canonicalPath: `/models/${slug}`,
+        type: "profile",
+        image: m.profile?.cover || undefined,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "ProfilePage",
+          mainEntity: {
+            "@type": "Person",
+            name: m.name,
+            jobTitle: "Model",
+            description: desc,
+            url: `${SITE}/models/${slug}`,
+            ...(m.profile?.cover ? { image: m.profile.cover } : {}),
+            ...(m.profile?.location ? { homeLocation: { "@type": "Place", name: m.profile.location } } : {}),
+            ...(sameAs.length ? { sameAs } : {}),
+            affiliation: PUBLISHER,
+          },
+        },
+      }),
+      html: safeRender(`/models/${slug}`, payload),
+      data: payload,
+      url: `/models/${slug}`,
+    }),
+  };
+  cacheSet(key, result);
+  return result;
+}
+
 async function articlePage(slug) {
   const key = `page:/articles/${slug}`;
   const cached = cacheGet(key);
@@ -719,6 +791,8 @@ async function sitemap() {
 
   const { data } = await apiGet("/articles");
   const articles = listArticles(data);
+  let models = [];
+  try { models = (await apiGet("/models")).data?.models || []; } catch { /* optional */ }
   let issues = [];
   try {
     const mags = await apiGet("/magazines");
@@ -729,6 +803,8 @@ async function sitemap() {
     `<url><loc>${esc(SITE)}</loc></url>`,
     ...Object.keys(STATIC_PAGES).map((p) => `<url><loc>${esc(`${SITE}${p}`)}</loc></url>`),
     `<url><loc>${esc(`${SITE}/games`)}</loc></url>`,
+    `<url><loc>${esc(`${SITE}/models`)}</loc></url>`,
+    ...models.filter((m) => m?.slug).map((m) => `<url><loc>${esc(`${SITE}/models/${m.slug}`)}</loc></url>`),
     ...GAMES.map((g) => `<url><loc>${esc(`${SITE}/games/${g.slug}`)}</loc></url>`),
     ...articles
       .filter((a) => a?.slug)
@@ -835,6 +911,10 @@ async function route(pathname) {
 
   const article = pathname.match(/^\/articles\/([A-Za-z0-9_-]+)$/);
   if (article) return articlePage(article[1]);
+
+  if (pathname === "/models") return modelsIndexPage();
+  const modelSlug = pathname.match(/^\/models\/([A-Za-z0-9_-]+)$/);
+  if (modelSlug) return modelPage(modelSlug[1]);
 
   if (pathname === "/games") return gamesHubPage();
   const gameGuide = pathname.match(/^\/games\/([A-Za-z0-9_-]+)$/);
