@@ -360,6 +360,9 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
                   Photos, videos and audio, in this order. Put the strongest first: brands decide in the first three.
                   Mark one video as <strong>Showreel</strong> and it plays big at the top. Social posts (Instagram, TikTok, Facebook, X…) show as the real post in their own “On Social” section.
                   Say what each one is (Runway, BTS, Studio…) and add a line about the event, shoot or job.
+                  <br />On the page, the portfolio has tabs that only appear when they have something in them: <strong>Runway &amp; Events</strong> (Runway, Event, Pageant),
+                  <strong> Previous Work</strong> (Campaign, Editorial, Interview, Other), <strong>Studio</strong>, <strong>Behind the Scenes</strong>, <strong>The Gallery</strong> (anything without a “what is it”),
+                  <strong> On Social</strong>, <strong>On Instagram</strong> and <strong>Voice &amp; Music</strong>. Pieces with the <strong>same title</strong> are shown together as one event or job, with the description once.
                 </p>
                 <div className="impilo-ms-addbar">
                   <button type="button" onClick={() => setPicker({ for: "add", type: "IMAGE" })}>+ Photo</button>
