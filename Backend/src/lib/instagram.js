@@ -111,4 +111,27 @@ async function snapshot(handle, previous) {
   };
 }
 
-module.exports = { configured, handleOf, snapshot, InstagramError };
+// A model can have two accounts (e.g. modelling + styling/makeup). socials.instagram is the main one,
+// socials.instagram2 the second, socials.instagram2Label what the second is for.
+// The saved snapshot is the main account's, with the second under `second`.
+async function syncProfile(profile, override = {}) {
+  const socials = profile?.socials || {};
+  const mainHandle = handleOf(override.handle || socials.instagram);
+  const altHandle = handleOf(override.handle2 ?? socials.instagram2);
+  if (!mainHandle && !altHandle) throw new InstagramError("Add the model's Instagram (in Social links) first.", 400);
+  const prev = profile?.instagramData || null;
+  const main = mainHandle ? await snapshot(mainHandle, prev) : null;
+  let second = null;
+  if (altHandle && altHandle.toLowerCase() !== (mainHandle || "").toLowerCase()) {
+    try {
+      second = { ...(await snapshot(altHandle, prev?.second)), label: String(override.label2 ?? socials.instagram2Label ?? "").slice(0, 40) };
+    } catch (e) {
+      if (!main) throw e;
+      second = prev?.second ? { ...prev.second, error: e.message } : { username: altHandle, error: e.message, media: [] };
+    }
+  }
+  const base = main || { ...second, label: undefined };
+  return { ...base, label: String(override.label ?? socials.instagramLabel ?? "").slice(0, 40), second: main ? second : null };
+}
+
+module.exports = { configured, handleOf, snapshot, syncProfile, InstagramError };

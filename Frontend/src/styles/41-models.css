@@ -805,6 +805,9 @@
 .imd-gilt.is-ig:hover .imd-igkit-likes { opacity: 1; }
 .imd-igkit-note { margin: 0; font: italic 500 .95rem var(--script); color: var(--ink-muted); }
 @media (max-width: 760px) { .imd-igkit-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 360px); } .imd-igkit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .imd-gilt.is-ig { padding: 4px; } .imd-gilt.is-ig .imd-gilt-inner { padding: 3px; } }
+.imd-igkit-stats.is-five { grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(100%, 980px); }
+.imd-royal-filter.is-ig { margin: 0; }
+.imd-ig-card { margin-right: 10px; }
 .imd-filter.is-rep { margin-top: 18px; }
 .imd-mini-rep { position: absolute; z-index: 1; right: 14px; bottom: auto; top: 18px; font: 800 .56rem/1 Arial, sans-serif; letter-spacing: .2em; padding: 5px 8px; border: 1px solid rgba(246, 241, 231, .6); color: var(--imd-paper); background: rgba(0, 0, 0, .35); backdrop-filter: blur(4px); }
 .imd-mini-rep.is-inhouse { border-color: var(--imd-gold); color: var(--imd-gold-2); }

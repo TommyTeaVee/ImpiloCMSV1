@@ -185,12 +185,15 @@ export function ModelView({ model, others = [] }) {
               )}
               <a className="imd-btn is-ghost" href={`mailto:info@impilomag.co.za?subject=${encodeURIComponent(`Press / editorial: ${model.name}`)}`}>Press &amp; editorial</a>
             </div>
-            {igHandle && (
-              <a className="imd-ig-card" href={igUrl} target="_blank" rel="noopener noreferrer">
-                <span className="imd-ig-ring"><img src={p.cover} alt="" loading="lazy" /></span>
-                <span><strong>@{igHandle}</strong><small>Follow {first} on Instagram ↗</small></span>
+            {(model.instagram?.accounts?.length ? model.instagram.accounts : igHandle ? [{ username: igHandle, avatar: null, label: "" }] : []).map((acc) => (
+              <a key={acc.username} className="imd-ig-card" href={`https://instagram.com/${acc.username}`} target="_blank" rel="noopener noreferrer">
+                <span className="imd-ig-ring"><img src={acc.avatar || p.cover} alt="" loading="lazy" /></span>
+                <span>
+                  <strong>@{acc.username}</strong>
+                  <small>{acc.label ? `${acc.label} · ` : ""}{acc.followers ? `${acc.followers >= 1000 ? `${(acc.followers / 1000).toFixed(1).replace(/\.0$/, "")}K` : acc.followers} followers · ` : ""}Follow on Instagram ↗</small>
+                </span>
               </a>
-            )}
+            ))}
             {!agencyHref && !igHandle && Object.keys(p.socials || {}).length > 0 && <p className="imd-muted">Reach {first} through their official channels:</p>}
             <SocialLinks socials={igHandle ? Object.fromEntries(Object.entries(p.socials || {}).filter(([k]) => k !== "instagram")) : p.socials} name={model.name} variant="pills" />
           </div>

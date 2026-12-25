@@ -22,14 +22,19 @@ function InstagramPanel({ model, data, p, set, onSynced }) {
   const [all, setAll] = useState(p.instagramAll || []);
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState({ ok: "", error: "" });
+  const [acct, setAcct] = useState("all");
+  const handle2 = (String(p.instagram2 || "").match(/instagram\.com\/([A-Za-z0-9._]+)/i) || String(p.instagram2 || "").match(/^@?([A-Za-z0-9._]+)$/) || [])[1] || "";
   const handle = (String(p.socials?.instagram || "").match(/instagram\.com\/([A-Za-z0-9._]+)/i) || String(p.socials?.instagram || "").match(/^@?([A-Za-z0-9._]+)$/) || [])[1] || "";
 
   async function sync() {
     setBusy("sync"); setMsg({ ok: "", error: "" });
     try {
-      const r = await api.post(`/models/admin/${model.id}/instagram`, { handle });
+      const r = await api.post(`/models/admin/${model.id}/instagram`, { handle, handle2, label: p.instagramLabel || "", label2: p.instagram2Label || "" });
       setIg(r.data.instagram); setAll(r.data.all || []);
-      setMsg({ ok: `Updated from @${r.data.instagram.username}.`, error: "" });
+      setMsg({
+        ok: `Updated from ${(r.data.instagram.accounts || [r.data.instagram]).map((a) => `@${a.username}`).join(" and ")}.`,
+        error: r.data.secondError ? `Second account: ${r.data.secondError}` : "",
+      });
       onSynced?.(r.data);
     } catch (e) { setMsg({ ok: "", error: e.response?.data?.message || "Unable to reach Instagram." }); }
     setBusy("");
@@ -43,7 +48,7 @@ function InstagramPanel({ model, data, p, set, onSynced }) {
   const inPortfolio = (url) => p.portfolio.some((x) => x.url === url);
   const addToPortfolio = (m) => {
     if (inPortfolio(m.image)) return;
-    set("portfolio", [...p.portfolio, { kind: "image", url: m.image, poster: "", title: "", caption: String(m.caption || "").split("\n")[0].slice(0, 200), category: "", credit: `@${ig.username} on Instagram`, date: monthOf(m.timestamp) }]);
+    set("portfolio", [...p.portfolio, { kind: "image", url: m.image, poster: "", title: "", caption: String(m.caption || "").split("\n")[0].slice(0, 200), category: "", credit: `@${m.account || ig.username} on Instagram`, date: monthOf(m.timestamp) }]);
   };
 
   return (
@@ -57,30 +62,45 @@ function InstagramPanel({ model, data, p, set, onSynced }) {
         (free to switch in Instagram settings). Photos are copied to Impilo's storage, so they keep working. Use them for the story, the cover and the portfolio.
       </p>
       <div className="impilo-ig-bar">
-        <span>{handle ? <>Account: <strong>@{handle}</strong></> : "Add the Instagram link in tab 4 (Social links) first."}</span>
-        <button type="button" className="impilo-mp-save" onClick={sync} disabled={!handle || busy === "sync" || !data.options.instagramReady}>{busy === "sync" ? "Looking up…" : ig ? "Refresh now" : "Get from Instagram"}</button>
+        <span>{handle || handle2
+          ? <>Account{handle && handle2 ? "s" : ""}: {[handle, handle2].filter(Boolean).map((h, i) => <strong key={h}>{i ? " + " : ""}@{h}</strong>)}</>
+          : "Add the Instagram link in tab 4 (Social links) first."}</span>
+        <button type="button" className="impilo-mp-save" onClick={sync} disabled={(!handle && !handle2) || busy === "sync" || !data.options.instagramReady}>{busy === "sync" ? "Looking up…" : ig ? "Refresh now" : "Get from Instagram"}</button>
       </div>
       {msg.error && <p className="impilo-mp-error">{msg.error}</p>}
       {msg.ok && <p className="impilo-mp-ok">{msg.ok}</p>}
       {ig && (
         <>
-          <div className="impilo-ig-head">
-            {ig.avatar && <img src={ig.avatar} alt="" />}
-            <div>
-              <strong>{ig.name || `@${ig.username}`}</strong>
-              <small>@{ig.username} · updated {new Date(ig.syncedAt).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" })}</small>
-              {ig.bio && <p>{ig.bio}</p>}
+          {(ig.accounts || [ig]).map((a) => (
+            <div key={a.username} className="impilo-ig-acct">
+              <div className="impilo-ig-head">
+                {a.avatar && <img src={a.avatar} alt="" />}
+                <div>
+                  <strong>{a.name || `@${a.username}`} <em className="impilo-ig-label">{a.label}</em></strong>
+                  <small>@{a.username} · updated {new Date(a.syncedAt).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" })}</small>
+                  {a.bio && <p>{a.bio}</p>}
+                </div>
+              </div>
+              <dl className="impilo-ig-stats">
+                <div><dt>Followers</dt><dd>{fmt(a.followers)}</dd></div>
+                <div><dt>Posts</dt><dd>{fmt(a.posts)}</dd></div>
+                <div><dt>Avg likes</dt><dd>{fmt(a.avgLikes)}</dd></div>
+                <div><dt>Engagement</dt><dd>{a.engagement === null || a.engagement === undefined ? "—" : `${a.engagement}%`}</dd></div>
+              </dl>
             </div>
-          </div>
-          <dl className="impilo-ig-stats">
-            <div><dt>Followers</dt><dd>{fmt(ig.followers)}</dd></div>
-            <div><dt>Posts</dt><dd>{fmt(ig.posts)}</dd></div>
-            <div><dt>Avg likes</dt><dd>{fmt(ig.avgLikes)}</dd></div>
-            <div><dt>Engagement</dt><dd>{ig.engagement === null || ig.engagement === undefined ? "—" : `${ig.engagement}%`}</dd></div>
-          </dl>
+          ))}
+          {(ig.accounts || []).length > 1 && (
+            <>
+              <p className="impilo-mp-ok">Combined reach: {fmt(ig.totalFollowers)} followers across both accounts.</p>
+              <div className="impilo-mp-chips">
+                <button type="button" className={acct === "all" ? "is-on" : ""} onClick={() => setAcct("all")}>All photos</button>
+                {ig.accounts.map((a) => <button key={a.username} type="button" className={acct === a.username ? "is-on" : ""} onClick={() => setAcct(a.username)}>@{a.username}</button>)}
+              </div>
+            </>
+          )}
           <p className="impilo-mp-hint">These numbers and the latest 12 photos also show on the model's page as their Instagram media kit.</p>
           <div className="impilo-ig-grid">
-            {all.map((m) => (
+            {all.filter((m) => acct === "all" || m.account === acct).map((m) => (
               <figure key={m.id}>
                 <a href={m.permalink} target="_blank" rel="noreferrer"><img src={m.image} alt="" loading="lazy" />{m.type !== "photo" && <em>{m.type}</em>}</a>
                 <figcaption>
@@ -456,6 +476,16 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
                         <input value={p.socials[k] || ""} onChange={(e) => set("socials", { ...p.socials, [k]: e.target.value })} placeholder={k === "website" ? "https://…" : "@handle"} />
                       </label>
                     ))}
+                  </div>
+                </section>
+                <section>
+                  <h4>A second Instagram account</h4>
+                  <p className="impilo-mp-hint">For models with two sides, e.g. a modelling account and a styling or makeup account. Both show on the page, side by side, with their combined reach.</p>
+                  <div className="impilo-mp-socials">
+                    <label>Main account is for<input value={p.instagramLabel || ""} maxLength={40} onChange={(e) => set("instagramLabel", e.target.value)} placeholder="Model" /></label>
+                    <span />
+                    <label>Second Instagram<input value={p.instagram2 || ""} onChange={(e) => set("instagram2", e.target.value)} placeholder="@handle" /></label>
+                    <label>Second account is for<input value={p.instagram2Label || ""} maxLength={40} onChange={(e) => set("instagram2Label", e.target.value)} placeholder="e.g. Styling & makeup" /></label>
                   </div>
                 </section>
               </>

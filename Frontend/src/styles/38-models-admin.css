@@ -201,6 +201,8 @@
 .impilo-ig-grid figcaption button.is-on { background: #d4af37; color: #111; border-color: #d4af37; font-weight: 800; }
 .impilo-ig-grid figcaption button:disabled { opacity: .45; cursor: default; }
 @media (max-width: 560px) { .impilo-ig-stats { grid-template-columns: repeat(2, 1fr); } }
+.impilo-ig-acct { display: grid; gap: 10px; padding: 12px; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; }
+.impilo-ig-label { font-style: normal; font-size: .7rem; font-weight: 800; color: #d4af37; margin-left: 6px; letter-spacing: .04em; }
 .impilo-ms-unsaved { color: #e9cf73; font-size: .82rem; }
 .impilo-ms-picker { position: absolute; inset: 0; z-index: 5; background: rgba(10,9,8,.96); overflow: auto; padding: 16px; }
 @media (max-width: 820px) { .impilo-ms-split { grid-template-columns: 1fr; } .impilo-ms-cover { position: relative; max-width: 300px; } }

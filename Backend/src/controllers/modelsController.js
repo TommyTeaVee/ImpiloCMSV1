@@ -135,34 +135,42 @@ function buildModel(article) {
   };
 }
 
-// The Instagram snapshot as the page shows it: the numbers and the latest 12 photos (copied to R2)
-function publicInstagram(p) {
-  const d = p?.instagramData;
+// The Instagram snapshot as the page shows it: one or two accounts, each with its numbers and latest 12 photos
+function oneAccount(d, fallbackLabel) {
   if (!d?.username) return null;
   return {
-    username: d.username, name: d.name, bio: d.bio, avatar: d.avatar ? normalizeMediaUrl(d.avatar) : null,
-    followers: d.followers, following: d.following, posts: d.posts, avgLikes: d.avgLikes, avgComments: d.avgComments, engagement: d.engagement,
+    username: d.username, label: d.label || fallbackLabel, name: d.name, bio: d.bio, avatar: d.avatar ? normalizeMediaUrl(d.avatar) : null,
+    followers: d.followers ?? null, following: d.following ?? null, posts: d.posts ?? null,
+    avgLikes: d.avgLikes ?? null, avgComments: d.avgComments ?? null, engagement: d.engagement ?? null,
     media: (d.media || []).filter((m) => m.image).slice(0, 12).map((m) => ({ ...m, image: normalizeMediaUrl(m.image) })),
-    syncedAt: d.syncedAt,
+    syncedAt: d.syncedAt, error: d.error || null,
   };
 }
+function publicInstagram(p) {
+  const d = p?.instagramData;
+  const main = oneAccount(d, "Model");
+  if (!main) return null;
+  const second = d.second && !d.second.error ? oneAccount(d.second, "Second account") : null;
+  const accounts = [main, second].filter(Boolean);
+  return { ...main, accounts, totalFollowers: accounts.reduce((n, a) => n + (a.followers || 0), 0) };
+}
+const allPhotos = (d) => [d, d?.second].filter((a) => a?.username).flatMap((a) =>
+  (a.media || []).filter((m) => m.image).map((m) => ({ ...m, image: normalizeMediaUrl(m.image), account: a.username })));
 
-// POST /api/models/admin/:articleId/instagram   { handle? } — look the model up on Instagram and save a snapshot
+// POST /api/models/admin/:articleId/instagram — look the model's account(s) up on Instagram and save a snapshot
 async function syncInstagramAdmin(req, res) {
   try {
     const article = await prisma.article.findUnique({ where: { id: req.params.articleId }, select: { id: true, modelProfile: true } });
     if (!article) return res.status(404).json({ message: "Model not found" });
-    const handle = instagram.handleOf(req.body?.handle || article.modelProfile?.socials?.instagram);
-    if (!handle) return res.status(400).json({ message: "Add the model's Instagram (in Social links) first." });
-    const snap = await instagram.snapshot(handle, article.modelProfile?.instagramData);
+    const snap = await instagram.syncProfile(article.modelProfile, req.body || {});
     const socials = { ...(article.modelProfile?.socials || {}) };
-    if (!socials.instagram) socials.instagram = `https://instagram.com/${snap.username}`;
+    if (!socials.instagram && snap.username) socials.instagram = `https://instagram.com/${snap.username}`;
     await prisma.modelProfile.upsert({
       where: { articleId: article.id },
       update: { instagramData: snap, instagramSyncedAt: new Date(), socials },
       create: { articleId: article.id, instagramData: snap, instagramSyncedAt: new Date(), socials, coverLines: [], stats: [], categories: [] },
     });
-    return res.json({ instagram: publicInstagram({ instagramData: snap }), all: snap.media.filter((m) => m.image).map((m) => ({ ...m, image: normalizeMediaUrl(m.image) })) });
+    return res.json({ instagram: publicInstagram({ instagramData: snap }), all: allPhotos(snap), secondError: snap.second?.error || null });
   } catch (error) {
     if (error instanceof instagram.InstagramError) return res.status(error.status).json({ message: error.message });
     console.error("Instagram sync error:", error);
@@ -293,7 +301,8 @@ async function getProfileAdmin(req, res) {
         agencyName: p.agencyName || "", agencyUrl: p.agencyUrl || "", agencyEmail: p.agencyEmail || "",
         theme: THEMES.includes(p.theme) ? p.theme : "royal",
         instagram: publicInstagram(p),
-        instagramAll: (p.instagramData?.media || []).filter((m) => m.image).map((m) => ({ ...m, image: normalizeMediaUrl(m.image) })),
+        instagramAll: allPhotos(p.instagramData),
+        instagram2: p.socials?.instagram2 || "", instagram2Label: p.socials?.instagram2Label || "", instagramLabel: p.socials?.instagramLabel || "",
         portfolio: portfolioOf(p),
       },
     });
@@ -330,6 +339,11 @@ async function saveProfileAdmin(req, res) {
     if (phone && !/^\d{10,15}$/.test(phone)) return res.status(400).json({ message: "Check the WhatsApp number." });
     const socials = {};
     SOCIALS.forEach((k) => { const v = cleanSocial(k, b.socials?.[k]); if (v) socials[k] = v; });
+    // a second Instagram account (e.g. styling/makeup) and what each one is for
+    const ig2 = cleanSocial("instagram", b.instagram2);
+    if (ig2) socials.instagram2 = ig2;
+    if (ig2 && str(b.instagram2Label, 40)) socials.instagram2Label = str(b.instagram2Label, 40);
+    if (str(b.instagramLabel, 40)) socials.instagramLabel = str(b.instagramLabel, 40);
     const data = {
       coverUrl: str(b.coverUrl, 600) || null,
       coverLines: (Array.isArray(b.coverLines) ? b.coverLines : []).map((x) => str(x, 80)).filter(Boolean).slice(0, 4),

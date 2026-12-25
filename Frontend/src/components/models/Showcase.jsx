@@ -115,26 +115,40 @@ function useRoyalFonts() {
 
 const fmt = (n) => (n === null || n === undefined ? "—" : n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M` : n >= 1e4 ? `${Math.round(n / 1e3)}K` : n >= 1e3 ? `${(n / 1e3).toFixed(1).replace(/\.0$/, "")}K` : String(n));
 
-// Instagram media kit: the numbers (refreshed nightly) and the latest photos, each linking to the post
+// Instagram media kit: the numbers (refreshed nightly) and the latest photos, each linking to the post.
+// Models with two accounts (e.g. modelling + styling/makeup) get their combined reach and a switch between them.
 function InstagramKit({ ig, name }) {
+  const accounts = ig.accounts?.length ? ig.accounts : [ig];
+  const [which, setWhich] = useState(0);
+  const a = accounts[Math.min(which, accounts.length - 1)];
   const stats = [
-    ["Followers", fmt(ig.followers)], ["Posts", fmt(ig.posts)], ["Avg. likes", fmt(ig.avgLikes)],
-    ["Engagement", ig.engagement === null || ig.engagement === undefined ? "—" : `${ig.engagement}%`],
+    ...(accounts.length > 1 ? [["Combined reach", fmt(ig.totalFollowers)]] : []),
+    ["Followers", fmt(a.followers)], ["Posts", fmt(a.posts)], ["Avg. likes", fmt(a.avgLikes)],
+    ["Engagement", a.engagement === null || a.engagement === undefined ? "—" : `${a.engagement}%`],
   ];
   return (
     <>
       <div className="imd-chapter"><Ornament /><h3 className="imd-foil">On Instagram</h3></div>
       <div className="imd-igkit">
-        <a className="imd-igkit-profile" href={`https://instagram.com/${ig.username}`} target="_blank" rel="noopener noreferrer">
-          <span className="imd-igkit-ring">{ig.avatar ? <img src={ig.avatar} alt={name} /> : null}</span>
-          <span><strong>@{ig.username}</strong>{ig.bio && <small>{ig.bio}</small>}</span>
+        {accounts.length > 1 && (
+          <div className="imd-royal-filter is-ig" role="tablist" aria-label="Instagram accounts">
+            {accounts.map((x, i) => (
+              <button key={x.username} type="button" role="tab" aria-selected={i === which} className={i === which ? "is-on" : ""} onClick={() => setWhich(i)}>
+                {x.label || (i ? "Second account" : "Model")} · @{x.username}
+              </button>
+            ))}
+          </div>
+        )}
+        <a className="imd-igkit-profile" href={`https://instagram.com/${a.username}`} target="_blank" rel="noopener noreferrer">
+          <span className="imd-igkit-ring">{a.avatar ? <img src={a.avatar} alt={name} /> : null}</span>
+          <span><strong>@{a.username}</strong>{a.bio && <small>{a.bio}</small>}</span>
         </a>
-        <dl className="imd-igkit-stats">
+        <dl className={`imd-igkit-stats${stats.length > 4 ? " is-five" : ""}`}>
           {stats.map(([k, v]) => <div key={k} className="imd-medal-stat"><dd>{v}</dd><dt>{k}</dt></div>)}
         </dl>
-        {ig.media.length > 0 && (
+        {a.media.length > 0 && (
           <div className="imd-igkit-grid">
-            {ig.media.map((m) => (
+            {a.media.map((m) => (
               <a key={m.id} href={m.permalink} target="_blank" rel="noopener noreferrer" className="imd-gilt is-ig" aria-label={`Open the Instagram post${m.caption ? `: ${m.caption.slice(0, 60)}` : ""}`}>
                 <span className="imd-gilt-inner">
                   <img src={m.image} alt="" loading="lazy" />
@@ -146,7 +160,7 @@ function InstagramKit({ ig, name }) {
             ))}
           </div>
         )}
-        <p className="imd-igkit-note">Live from Instagram{ig.syncedAt ? ` · updated ${new Date(ig.syncedAt).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" })}` : ""}</p>
+        <p className="imd-igkit-note">Live from Instagram{a.syncedAt ? ` · updated ${new Date(a.syncedAt).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" })}` : ""}</p>
       </div>
     </>
   );
@@ -172,7 +186,7 @@ export default function Showcase({ items, name, theme = "royal", instagram = nul
   const nPhotos = gallery.filter((x) => x.kind === "image").length;
   const nVideos = gallery.filter((x) => x.kind === "video").length + (reel ? 1 : 0);
   const summary = [
-    instagram?.followers && `${fmt(instagram.followers)} on Instagram`,
+    (instagram?.totalFollowers || instagram?.followers) && `${fmt(instagram.totalFollowers || instagram.followers)} on Instagram`,
     nPhotos && `${nPhotos} photograph${nPhotos > 1 ? "s" : ""}`,
     nVideos && `${nVideos} film${nVideos > 1 ? "s" : ""}`,
     social.length && `${social.length} social post${social.length > 1 ? "s" : ""}`,
