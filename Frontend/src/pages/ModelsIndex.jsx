@@ -66,6 +66,9 @@ export default function ModelsIndex() {
                 <strong>{m.name}</strong>
                 {m.subtitle && <small>{m.subtitle}</small>}
                 {m.location && <em>{m.location}</em>}
+                {m.representation !== "inhouse" && m.instagram && (m.instagram.match(/instagram\.com\/([A-Za-z0-9._]+)/i) || [])[1] && (
+                  <i className="imd-mini-ig">@{(m.instagram.match(/instagram\.com\/([A-Za-z0-9._]+)/i) || [])[1]}</i>
+                )}
               </span>
             </Link>
           ))}

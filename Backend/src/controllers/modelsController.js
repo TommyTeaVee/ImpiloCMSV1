@@ -15,7 +15,11 @@ const DEFAULT_BOOKING_EMAIL = process.env.MODEL_BOOKING_EMAIL || "agency@impilom
 const DEFAULT_BOOKING_PHONE = process.env.MODEL_BOOKING_WHATSAPP || "27688542416";
 const CATEGORIES = ["runway", "editorial", "commercial", "fitness", "pageant", "beauty", "plus-size", "creative"];
 const SOCIALS = ["instagram", "tiktok", "x", "facebook", "youtube", "linkedin", "website"];
-const THEMES = ["royal", "noir", "amethyst", "sapphire", "rose", "blush", "sunshine", "pearl", "graphite"];
+const THEMES = [
+  "royal", "noir", "amethyst", "sapphire", "rose", "emerald", "teal", "midnight", "mocha", "scarlet", "rosegold", "copper", "graphite",
+  "blush", "sunshine", "pearl", "champagne", "ivory", "lavender", "mint", "coral",
+  "artdeco", "marble", "ndebele", "shweshwe",
+];
 
 const isModel = {
   OR: MODEL_LAYOUTS.map((id) => ({ blocks: { some: { content: { path: ["editorialLayout", "template"], equals: id } } } })),
@@ -75,6 +79,7 @@ function cardOf(a) {
     categories: profile.categories,
     featured: profile.featured,
     representation: profile.representation,
+    instagram: profile.socials.instagram || null,
     url: `${SITE}/models/${a.slug}`,
     articleUrl: `${SITE}/articles/${a.slug}`,
     publishedAt: a.publishedAt,

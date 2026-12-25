@@ -659,7 +659,7 @@ model ModelProfile {
   agencyName    String?
   agencyUrl     String?
   agencyEmail   String?
-  theme         String?  // portfolio colours: royal, noir, amethyst, sapphire, rose, blush, sunshine, pearl, graphite
+  theme         String?  // portfolio colours (THEMES in modelsController.js)
   featured      Boolean  @default(false)
   sortOrder     Int      @default(0)
   updatedAt     DateTime @updatedAt

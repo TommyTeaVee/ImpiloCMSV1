@@ -78,6 +78,10 @@ export function ModelView({ model, others = [] }) {
   const agency = p.agency || {};
   const agencyHref = !inHouse && (agency.url || (agency.email ? `mailto:${agency.email}?subject=${encodeURIComponent(`Enquiry: ${model.name}`)}` : ""));
   const contactLabel = agency.name ? `Contact ${agency.name}` : "Contact their agency";
+  // Featured models: their own Instagram is the way to reach them (profile + direct message)
+  const igUrl = p.socials?.instagram || "";
+  const igHandle = (igUrl.match(/instagram\.com\/([A-Za-z0-9._]+)/i) || [])[1] || "";
+  const igDm = igHandle ? `https://ig.me/m/${igHandle}` : "";
   const nameParts = model.name.split(/\s+/);
   const year = new Date(model.publishedAt || Date.now()).getFullYear();
   const printPhotos = model.photos.filter((x) => x.kind === "image" && x.url !== p.cover).slice(0, 4);
@@ -107,6 +111,9 @@ export function ModelView({ model, others = [] }) {
               ? <a href="#book" className="imd-btn is-gold">Book {first}</a>
               : <a href="#portfolio" className="imd-btn is-gold">View the portfolio</a>}
             {inHouse ? <a href="#portfolio" className="imd-btn is-ghost">Portfolio</a> : <a href="#book" className="imd-btn is-ghost">Representation</a>}
+            {!inHouse && igHandle && (
+              <a href={igUrl} className="imd-btn is-ig" target="_blank" rel="noopener noreferrer"><span uk-icon="instagram" aria-hidden="true" /> @{igHandle}</a>
+            )}
             <SocialLinks socials={p.socials} name={model.name} />
           </div>
         </div>
@@ -167,14 +174,25 @@ export function ModelView({ model, others = [] }) {
             <h2>{agency.name ? <>Represented by<br />{agency.name}</> : `Booking ${first}`}</h2>
             <p>
               {first} is featured by Impilo Magazine. Impilo does not book {first}: for campaigns, runway and brand work,
-              please contact {agency.name || `${first}'s agency or management`} directly.
+              please contact {agency.name || (igHandle ? `${first} directly on Instagram` : `${first}'s agency or management`)}{agency.name || !igHandle ? " directly" : ""}.
             </p>
             <div className="imd-book-buttons">
               {agencyHref && <a className="imd-btn is-gold" href={agencyHref} target={agency.url ? "_blank" : undefined} rel="noopener noreferrer">{contactLabel}{agency.url ? " ↗" : ""}</a>}
+              {igHandle && (
+                <a className={`imd-btn ${agencyHref ? "is-ig" : "is-gold"}`} href={igDm} target="_blank" rel="noopener noreferrer">
+                  <span uk-icon="instagram" aria-hidden="true" /> Message @{igHandle}
+                </a>
+              )}
               <a className="imd-btn is-ghost" href={`mailto:info@impilomag.co.za?subject=${encodeURIComponent(`Press / editorial: ${model.name}`)}`}>Press &amp; editorial</a>
             </div>
-            {!agencyHref && Object.keys(p.socials || {}).length > 0 && <p className="imd-muted">Reach {first} through their official channels:</p>}
-            <SocialLinks socials={p.socials} name={model.name} variant="pills" />
+            {igHandle && (
+              <a className="imd-ig-card" href={igUrl} target="_blank" rel="noopener noreferrer">
+                <span className="imd-ig-ring"><img src={p.cover} alt="" loading="lazy" /></span>
+                <span><strong>@{igHandle}</strong><small>Follow {first} on Instagram ↗</small></span>
+              </a>
+            )}
+            {!agencyHref && !igHandle && Object.keys(p.socials || {}).length > 0 && <p className="imd-muted">Reach {first} through their official channels:</p>}
+            <SocialLinks socials={igHandle ? Object.fromEntries(Object.entries(p.socials || {}).filter(([k]) => k !== "instagram")) : p.socials} name={model.name} variant="pills" />
           </div>
         )}
       </section>
@@ -198,12 +216,14 @@ export function ModelView({ model, others = [] }) {
         </section>
       )}
 
-      {(inHouse || agencyHref) && (
+      {(inHouse || agencyHref || igHandle) && (
         <div className="imd-bookbar">
           <span>{model.name}</span>
           {inHouse
             ? <a href="#book" className="imd-btn is-gold">Book {first}</a>
-            : <a href="#book" className="imd-btn is-gold">Representation</a>}
+            : agencyHref
+              ? <a href="#book" className="imd-btn is-gold">Representation</a>
+              : <a href={igUrl} className="imd-btn is-gold" target="_blank" rel="noopener noreferrer">@{igHandle}</a>}
         </div>
       )}
 

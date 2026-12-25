@@ -212,7 +212,9 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
                     <div className="impilo-ms-themes">
                       {(data.options.themes || Object.keys(THEME_LABELS)).map((th) => (
                         <button key={th} type="button" className={p.theme === th ? "is-on" : ""} onClick={() => set("theme", th)} title={THEME_LABELS[th]}>
-                          <span className="impilo-ms-swatch" style={{ background: `linear-gradient(135deg, ${THEME_SWATCH[th][0]} 0 62%, ${THEME_SWATCH[th][1]} 62% 100%)` }} />
+                          <span className="impilo-ms-swatch" style={{ background: /gradient/.test(THEME_SWATCH[th][0])
+                            ? `linear-gradient(135deg, transparent 0 62%, ${THEME_SWATCH[th][1]} 62% 100%), ${THEME_SWATCH[th][0]}`
+                            : `linear-gradient(135deg, ${THEME_SWATCH[th][0]} 0 62%, ${THEME_SWATCH[th][1]} 62% 100%)` }} />
                           <small>{THEME_LABELS[th]}</small>
                         </button>
                       ))}

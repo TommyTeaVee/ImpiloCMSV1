@@ -273,13 +273,13 @@
 }
 /* damask-like pattern, very faint */
 .imd-royal::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .06; pointer-events: none;
-  background-image:
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: var(--pattern-opacity, .06); pointer-events: none;
+  background-image: var(--pattern,
     radial-gradient(circle at 25% 25%, var(--gold-2) 0 2px, transparent 3px),
     radial-gradient(circle at 75% 75%, var(--gold-2) 0 2px, transparent 3px),
     repeating-linear-gradient(45deg, transparent 0 22px, rgba(244, 220, 134, .5) 22px 23px),
-    repeating-linear-gradient(-45deg, transparent 0 22px, rgba(244, 220, 134, .5) 22px 23px);
-  background-size: 64px 64px, 64px 64px, auto, auto;
+    repeating-linear-gradient(-45deg, transparent 0 22px, rgba(244, 220, 134, .5) 22px 23px));
+  background-size: var(--pattern-size, 64px 64px, 64px 64px, auto, auto);
 }
 .imd-royal-inner { max-width: 1320px; margin: 0 auto; padding: clamp(64px, 10vw, 130px) clamp(16px, 5vw, 64px); }
 
@@ -592,6 +592,194 @@
 .imd-royal[data-theme="pearl"] .imd-plaque::before, .imd-royal[data-theme="pearl"] .imd-plaque::after,
 .imd-royal[data-theme="graphite"] .imd-plaque::before, .imd-royal[data-theme="graphite"] .imd-plaque::after { background: radial-gradient(circle at 35% 35%, #fff, #5e6166); }
 
+/* ---------- more portfolio themes ---------- */
+.imd-royal[data-theme] {
+  --rosegold: linear-gradient(135deg, #6e3f31 0%, #f3c6b2 18%, #b77a64 36%, #ffe6da 50%, #a0624f 64%, #ecbaa4 82%, #6e3f31 100%);
+  --rosegold-foil: linear-gradient(100deg, #8a5444 0%, #f6cdbb 20%, #b77a64 36%, #fff0e8 50%, #a0624f 64%, #efc2ae 80%, #8a5444 100%);
+  --rosegold-plaque: linear-gradient(180deg, #f8dccf 0%, #d39a83 45%, #96594a 100%);
+  --rosegold-medal: radial-gradient(circle at 35% 30%, #fff0e8, #eab49e 30%, #b77a64 60%, #6e3f31 100%);
+  --copper-metal: linear-gradient(135deg, #4e2610 0%, #e8a46e 18%, #a85a2a 36%, #ffd8b4 50%, #8a4a22 64%, #e09a62 82%, #4e2610 100%);
+  --copper-foil: linear-gradient(100deg, #7a3e18 0%, #f0b27c 20%, #b8682f 36%, #ffe0c2 50%, #93501f 64%, #e8a46e 80%, #7a3e18 100%);
+  --copper-plaque: linear-gradient(180deg, #f4c9a2 0%, #c47e47 45%, #8a4f26 100%);
+  --copper-medal: radial-gradient(circle at 35% 30%, #ffe0c2, #e39a5e 30%, #a85a2a 60%, #4e2610 100%);
+}
+/* dark */
+.imd-royal[data-theme="emerald"] {
+  --bg-1: #04231a; --bg-2: #02120d; --bg-3: #041d16; --deep: #0a3a2b;
+  --glow-top: rgba(20, 160, 110, .38); --glow-bottom: rgba(8, 110, 75, .35);
+  --rib-1: #1f9e72; --rib-2: #0b6b4a; --rib-3: #033826;
+  --ink-soft: #dcefe6; --card-a: rgba(11, 107, 74, .5); --card-b: rgba(1, 10, 7, .92);
+  --lb-a: rgba(4, 48, 34, .96); --lb-b: rgba(1, 8, 5, .98); --plaque-ink-2: #064a33;
+}
+.imd-royal[data-theme="teal"] {
+  --bg-1: #032328; --bg-2: #011316; --bg-3: #04272d; --deep: #0a434b;
+  --glow-top: rgba(20, 170, 185, .38); --glow-bottom: rgba(10, 120, 135, .35);
+  --rib-1: #1aa5b4; --rib-2: #0c7480; --rib-3: #053e45;
+  --ink-soft: #d8f0f2; --card-a: rgba(12, 116, 128, .5); --card-b: rgba(1, 10, 12, .92);
+  --lb-a: rgba(4, 50, 56, .96); --lb-b: rgba(1, 8, 9, .98); --plaque-ink-2: #064c54;
+}
+.imd-royal[data-theme="midnight"] {
+  --bg-1: #0a1024; --bg-2: #050814; --bg-3: #0b1330; --deep: #18234a;
+  --glow-top: rgba(120, 140, 220, .22); --glow-bottom: rgba(60, 80, 160, .25);
+  --metal: var(--silver); --foil: var(--silver-foil); --plaque: var(--silver-plaque); --medal: var(--silver-medal);
+  --plaque-ink: #10162e; --plaque-ink-2: #2a355e;
+  --rib-1: #2b3a73; --rib-2: #18234a; --rib-3: #070b1c; --rib-text: #eef1fa; --rib-edge: #c9cfe6;
+  --ink-soft: #dde3f3; --ink-strong: #ffffff; --ink-muted: #8f98b8; --accent-text: #c9cfe6;
+  --chip-line: rgba(201, 207, 230, .5); --line: rgba(201, 207, 230, .4); --gold-2: #c9cfe6;
+  --card-a: rgba(24, 35, 74, .6); --card-b: rgba(3, 5, 12, .94); --lb-a: rgba(12, 18, 44, .97); --lb-b: rgba(2, 3, 8, .99);
+}
+.imd-royal[data-theme="mocha"] {
+  --bg-1: #24160f; --bg-2: #140b07; --bg-3: #1e120c; --deep: #3d2619;
+  --glow-top: rgba(190, 120, 70, .32); --glow-bottom: rgba(140, 80, 40, .3);
+  --rib-1: #8a5a3a; --rib-2: #5c3a24; --rib-3: #2e1b10;
+  --ink-soft: #f0e2d2; --card-a: rgba(92, 58, 36, .55); --card-b: rgba(12, 7, 4, .92);
+  --lb-a: rgba(50, 30, 18, .96); --lb-b: rgba(8, 5, 3, .98); --plaque-ink-2: #4a2a14;
+}
+.imd-royal[data-theme="scarlet"] {
+  --bg-1: #4a0208; --bg-2: #2a0104; --bg-3: #3c0207; --deep: #6e0610;
+  --glow-top: rgba(255, 40, 50, .45); --glow-bottom: rgba(200, 10, 30, .45);
+  --rib-1: #262626; --rib-2: #0f0f0f; --rib-3: #000000; --rib-text: #f6dc7c;
+  --ink-soft: #ffe2e2; --card-a: rgba(150, 8, 22, .55); --card-b: rgba(20, 1, 3, .92);
+  --lb-a: rgba(80, 4, 12, .96); --lb-b: rgba(10, 0, 2, .98); --plaque-ink-2: #7a0612;
+}
+.imd-royal[data-theme="rosegold"] {
+  --bg-1: #141012; --bg-2: #08060a; --bg-3: #120d10; --deep: #2a1d22;
+  --glow-top: rgba(240, 170, 150, .2); --glow-bottom: rgba(190, 120, 110, .18);
+  --metal: var(--rosegold); --foil: var(--rosegold-foil); --plaque: var(--rosegold-plaque); --medal: var(--rosegold-medal);
+  --plaque-ink: #3a1d16; --plaque-ink-2: #6e3f31;
+  --rib-1: #c98a78; --rib-2: #9a5e4e; --rib-3: #5a3328; --rib-text: #fff3ee; --rib-edge: #f3c6b2;
+  --ink-soft: #f4e2dc; --accent-text: #efbfab; --chip-line: rgba(243, 198, 178, .55); --line: rgba(243, 198, 178, .4); --gold-2: #f3c6b2;
+  --card-a: rgba(90, 51, 40, .45); --card-b: rgba(6, 4, 6, .94); --lb-a: rgba(30, 20, 24, .97); --lb-b: rgba(4, 3, 4, .99);
+}
+.imd-royal[data-theme="copper"] {
+  --bg-1: #2a1206; --bg-2: #160903; --bg-3: #241005; --deep: #4a220c;
+  --glow-top: rgba(240, 130, 50, .38); --glow-bottom: rgba(200, 90, 30, .35);
+  --metal: var(--copper-metal); --foil: var(--copper-foil); --plaque: var(--copper-plaque); --medal: var(--copper-medal);
+  --plaque-ink: #2e1506; --plaque-ink-2: #6a320f;
+  --rib-1: #3a3a3a; --rib-2: #1c1c1c; --rib-3: #050505; --rib-text: #f4c9a2; --rib-edge: #e8a46e;
+  --ink-soft: #f6e0cf; --accent-text: #f0b27c; --chip-line: rgba(232, 164, 110, .55); --line: rgba(232, 164, 110, .4); --gold-2: #e8a46e;
+  --card-a: rgba(106, 50, 15, .5); --card-b: rgba(12, 5, 2, .93); --lb-a: rgba(56, 24, 8, .96); --lb-b: rgba(8, 3, 1, .98);
+}
+/* light */
+.imd-royal[data-theme="champagne"], .imd-royal[data-theme="ivory"], .imd-royal[data-theme="lavender"],
+.imd-royal[data-theme="mint"], .imd-royal[data-theme="coral"], .imd-royal[data-theme="marble"] {
+  --chip-bg: rgba(255, 255, 255, .7); --card-a: rgba(255, 255, 255, .9); --card-b: rgba(255, 255, 255, .86);
+  --lb-a: rgba(30, 24, 22, .95); --lb-b: rgba(8, 6, 6, .98);
+}
+.imd-royal[data-theme="champagne"] .imd-foil, .imd-royal[data-theme="ivory"] .imd-foil, .imd-royal[data-theme="lavender"] .imd-foil,
+.imd-royal[data-theme="mint"] .imd-foil, .imd-royal[data-theme="coral"] .imd-foil, .imd-royal[data-theme="marble"] .imd-foil {
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .8)) drop-shadow(0 8px 18px rgba(0, 0, 0, .12));
+}
+.imd-royal[data-theme="champagne"] {
+  --bg-1: #fbf3ea; --bg-2: #f3e2d2; --bg-3: #ead2bf; --deep: #e2c2ad;
+  --glow-top: rgba(255, 255, 255, .85); --glow-bottom: rgba(214, 150, 120, .3);
+  --metal: var(--rosegold); --plaque: var(--rosegold-plaque); --medal: var(--rosegold-medal); --plaque-ink: #3a1d16; --plaque-ink-2: #6e3f31;
+  --foil: linear-gradient(100deg, #6e3f31 0%, #b77a64 20%, #7e4a3a 36%, #d39a83 50%, #6e3f31 64%, #a0624f 80%, #6e3f31 100%);
+  --rib-1: #c98a78; --rib-2: #a8685a; --rib-3: #6e3f31; --rib-text: #fff6f1; --rib-edge: #f3c6b2;
+  --ink: #3a2219; --ink-soft: #6a4a3c; --ink-strong: #2e1810; --ink-muted: #9a7d70; --accent-text: #9a5e4e;
+  --chip-line: rgba(160, 98, 79, .5); --line: rgba(160, 98, 79, .4); --gold-2: #c98a78;
+}
+.imd-royal[data-theme="ivory"] {
+  --bg-1: #fffdf6; --bg-2: #f8f1de; --bg-3: #efe4c6; --deep: #e8d9b0;
+  --glow-top: rgba(255, 255, 255, .9); --glow-bottom: rgba(212, 175, 55, .22);
+  --foil: var(--deep-foil);
+  --rib-1: #6d1022; --rib-2: #4a0a17; --rib-3: #2a050c; --rib-text: #fbeeb8;
+  --ink: #2a2214; --ink-soft: #5a4a2c; --ink-strong: #1e170a; --ink-muted: #8d7d5c; --accent-text: #8a6a12;
+  --chip-line: rgba(138, 106, 18, .5); --line: rgba(138, 106, 18, .35);
+}
+.imd-royal[data-theme="lavender"] {
+  --bg-1: #f8f4fd; --bg-2: #ece3f8; --bg-3: #dccdf0; --deep: #cdb8ea;
+  --glow-top: rgba(255, 255, 255, .9); --glow-bottom: rgba(150, 110, 210, .28);
+  --metal: var(--silver); --plaque: var(--silver-plaque); --medal: var(--silver-medal); --plaque-ink: #1d1d1f; --plaque-ink-2: #5a3a8a;
+  --foil: linear-gradient(100deg, #3c2560 0%, #8a6ab8 20%, #4c2f78 36%, #a68ad0 50%, #3c2560 64%, #7a5aa8 80%, #3c2560 100%);
+  --rib-1: #9a7ad0; --rib-2: #7452b0; --rib-3: #432a72; --rib-text: #ffffff; --rib-edge: #d9dbe0;
+  --ink: #2a1a40; --ink-soft: #55407a; --ink-strong: #1e1030; --ink-muted: #8a7aa6; --accent-text: #6a4a9a;
+  --chip-line: rgba(106, 74, 154, .45); --line: rgba(106, 74, 154, .35); --gold-2: #a68ad0;
+}
+.imd-royal[data-theme="mint"] {
+  --bg-1: #f3fcf8; --bg-2: #dff5ec; --bg-3: #c7ecdd; --deep: #a9e0ca;
+  --glow-top: rgba(255, 255, 255, .9); --glow-bottom: rgba(60, 190, 150, .25);
+  --metal: var(--silver); --plaque: var(--silver-plaque); --medal: var(--silver-medal); --plaque-ink: #1d1d1f; --plaque-ink-2: #0f6a4c;
+  --foil: linear-gradient(100deg, #0d4a36 0%, #2fa07a 20%, #135c44 36%, #4ec29a 50%, #0d4a36 64%, #23906c 80%, #0d4a36 100%);
+  --rib-1: #3cc095; --rib-2: #1f9a72; --rib-3: #0d5a40; --rib-text: #ffffff; --rib-edge: #d9dbe0;
+  --ink: #0f2a20; --ink-soft: #2c5a48; --ink-strong: #0a1f17; --ink-muted: #6a9484; --accent-text: #1a7a5a;
+  --chip-line: rgba(26, 122, 90, .45); --line: rgba(26, 122, 90, .35); --gold-2: #4ec29a;
+}
+.imd-royal[data-theme="coral"] {
+  --bg-1: #fff4ef; --bg-2: #ffe1d4; --bg-3: #ffc9b3; --deep: #ffb093;
+  --glow-top: rgba(255, 255, 255, .85); --glow-bottom: rgba(255, 120, 90, .32);
+  --foil: var(--deep-foil);
+  --rib-1: #ff7a5c; --rib-2: #e8513a; --rib-3: #9a2a18; --rib-text: #fff6f2;
+  --ink: #3a1a10; --ink-soft: #6e3a2a; --ink-strong: #2a1008; --ink-muted: #a0705e; --accent-text: #9c5a12;
+  --chip-line: rgba(184, 100, 40, .5); --line: rgba(184, 100, 40, .4);
+}
+
+/* patterned specials */
+.imd-royal[data-theme="artdeco"] {
+  --bg-1: #0b0b0b; --bg-2: #050505; --bg-3: #0a0a0a; --deep: #1a1712;
+  --glow-top: rgba(212, 175, 55, .16); --glow-bottom: rgba(212, 175, 55, .1);
+  --rib-1: #1d1d1d; --rib-2: #0c0c0c; --rib-3: #000000; --rib-text: #f1d98a;
+  --card-a: rgba(40, 34, 20, .6); --card-b: rgba(4, 4, 4, .94); --lb-a: rgba(20, 18, 14, .97); --lb-b: rgba(0, 0, 0, .99);
+  --pattern-opacity: .26; --pattern-size: 72px 36px;
+  --pattern: radial-gradient(circle at 50% 100%, transparent 0 9px, #d4af37 9px 10px, transparent 10px 17px, #d4af37 17px 18px, transparent 18px 25px, #d4af37 25px 26px, transparent 26px 33px, #d4af37 33px 34px, transparent 34px);
+}
+.imd-royal[data-theme="marble"] {
+  --bg-1: #fafaf8; --bg-2: #f1f0ec; --bg-3: #e7e5df; --deep: #dcd9d1;
+  --glow-top: rgba(255, 255, 255, .9); --glow-bottom: rgba(160, 155, 145, .2);
+  --foil: var(--deep-foil);
+  --rib-1: #1f1f1f; --rib-2: #111111; --rib-3: #000000; --rib-text: #f1d98a;
+  --ink: #1d1b17; --ink-soft: #4a463e; --ink-strong: #111; --ink-muted: #85806f; --accent-text: #8a6a12;
+  --chip-line: rgba(30, 28, 24, .35); --line: rgba(138, 106, 18, .35);
+  --pattern-opacity: .55; --pattern-size: 900px 700px, 700px 900px, 1100px 800px, auto;
+  --pattern:
+    linear-gradient(112deg, transparent 46%, rgba(120, 115, 105, .35) 47%, transparent 48.5%, transparent 60%, rgba(150, 145, 135, .25) 60.6%, transparent 61.5%),
+    linear-gradient(64deg, transparent 30%, rgba(140, 135, 125, .3) 30.5%, transparent 31.6%, transparent 72%, rgba(190, 160, 90, .35) 72.4%, transparent 73.2%),
+    linear-gradient(150deg, transparent 52%, rgba(130, 125, 115, .22) 52.4%, transparent 53.4%),
+    radial-gradient(ellipse at 20% 30%, rgba(200, 196, 188, .35), transparent 50%);
+}
+.imd-royal[data-theme="ndebele"] {
+  --bg-1: #151515; --bg-2: #0b0b0b; --bg-3: #121212; --deep: #222;
+  --glow-top: rgba(232, 180, 23, .14); --glow-bottom: rgba(200, 16, 46, .14);
+  --rib-1: #e23a4f; --rib-2: #c8102e; --rib-3: #7a0a1c; --rib-text: #ffffff; --rib-edge: #e8b417;
+  --accent-text: #f2c94c; --chip-line: rgba(242, 201, 76, .6);
+  --card-a: rgba(29, 79, 160, .4); --card-b: rgba(6, 6, 6, .94); --lb-a: rgba(20, 20, 20, .97); --lb-b: rgba(0, 0, 0, .99);
+  --pattern-opacity: .14; --pattern-size: 56px 56px;
+  --pattern:
+    linear-gradient(45deg, #e8b417 25%, transparent 25%), linear-gradient(-45deg, #c8102e 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1d4fa0 75%), linear-gradient(-45deg, transparent 75%, #0f8a5f 75%),
+    repeating-linear-gradient(0deg, #fff 0 3px, transparent 3px 28px), repeating-linear-gradient(90deg, #fff 0 3px, transparent 3px 28px);
+}
+.imd-royal[data-theme="ndebele"]::after { /* painted bands, top and bottom */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  --band: linear-gradient(90deg, #111 0 4px, #c8102e 4px 25%, #111 25% calc(25% + 4px), #e8b417 calc(25% + 4px) 50%, #111 50% calc(50% + 4px), #1d4fa0 calc(50% + 4px) 75%, #111 75% calc(75% + 4px), #0f8a5f calc(75% + 4px) 100%);
+  background: var(--band) top left / 120px 14px repeat-x, var(--band) bottom left / 120px 14px repeat-x;
+}
+.imd-royal[data-theme="shweshwe"] {
+  --bg-1: #1c2c70; --bg-2: #101b4f; --bg-3: #18266a; --deep: #24398a;
+  --glow-top: rgba(120, 150, 255, .25); --glow-bottom: rgba(60, 90, 200, .3);
+  --metal: var(--silver); --foil: var(--silver-foil); --plaque: var(--silver-plaque); --medal: var(--silver-medal);
+  --plaque-ink: #101b4f; --plaque-ink-2: #24398a;
+  --rib-1: #ffffff; --rib-2: #e8ebf6; --rib-3: #c3cae6; --rib-text: #101b4f; --rib-edge: #9aa6d6;
+  --ink-soft: #e4e8f8; --ink-strong: #ffffff; --ink-muted: #a6b0d8; --accent-text: #dfe4f6;
+  --chip-line: rgba(223, 228, 246, .55); --line: rgba(223, 228, 246, .45); --gold-2: #ffffff;
+  --card-a: rgba(36, 57, 138, .55); --card-b: rgba(8, 14, 44, .94); --lb-a: rgba(16, 27, 79, .97); --lb-b: rgba(4, 7, 22, .99);
+  --pattern-opacity: .22; --pattern-size: 22px 22px, 22px 22px, 44px 44px;
+  --pattern:
+    radial-gradient(circle, #fff 1.3px, transparent 1.9px),
+    radial-gradient(circle at 0 0, #fff 0.9px, transparent 1.4px),
+    linear-gradient(45deg, transparent 47%, rgba(255, 255, 255, .55) 48%, rgba(255, 255, 255, .55) 52%, transparent 53%);
+}
+.imd-royal[data-theme="shweshwe"] .imd-vinyl span, .imd-royal[data-theme="midnight"] .imd-vinyl span { color: #ffffff; }
+.imd-btn.is-ig { background: linear-gradient(45deg, #f9ce34, #ee2a7b 45%, #6228d7); color: #fff !important; border-color: transparent; }
+.imd-btn.is-ig:hover { filter: brightness(1.08); }
+.imd-ig-card { display: inline-flex; align-items: center; gap: 14px; margin-top: 22px; padding: 10px 18px 10px 10px; border-radius: 999px; border: 1px solid rgba(246, 241, 231, .2); text-decoration: none; transition: border-color .2s ease; }
+.imd-ig-card:hover { border-color: #ee2a7b; }
+.imd-ig-ring { width: 54px; height: 54px; border-radius: 50%; padding: 3px; background: linear-gradient(45deg, #f9ce34, #ee2a7b 45%, #6228d7); flex: 0 0 auto; }
+.imd-ig-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #0b0b0b; display: block; }
+.imd-ig-card span:last-child { display: grid; gap: 2px; }
+.imd-ig-card strong { font-size: 1rem; }
+.imd-ig-card small { font-size: .78rem; color: var(--imd-muted); }
+.imd-mini-ig { font-style: normal; font-size: .72rem; color: #f3d3e2; letter-spacing: .02em; }
 .imd-filter.is-rep { margin-top: 18px; }
 .imd-mini-rep { position: absolute; z-index: 1; right: 14px; bottom: auto; top: 18px; font: 800 .56rem/1 Arial, sans-serif; letter-spacing: .2em; padding: 5px 8px; border: 1px solid rgba(246, 241, 231, .6); color: var(--imd-paper); background: rgba(0, 0, 0, .35); backdrop-filter: blur(4px); }
 .imd-mini-rep.is-inhouse { border-color: var(--imd-gold); color: var(--imd-gold-2); }

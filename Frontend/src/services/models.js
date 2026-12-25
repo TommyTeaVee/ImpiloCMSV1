@@ -28,10 +28,21 @@ export const SOCIAL_ICONS = { instagram: "instagram", tiktok: "tiktok", x: "x", 
 export const THEME_LABELS = {
   royal: "Royal burgundy", noir: "Noir & gold", amethyst: "Amethyst purple", sapphire: "Sapphire blue", rose: "Red rose",
   blush: "Blush pink", sunshine: "Sunshine yellow", pearl: "Pearl & silver", graphite: "Graphite & silver",
+  emerald: "Emerald & gold", teal: "Ocean teal", midnight: "Midnight & silver", mocha: "Mocha & gold", scarlet: "Scarlet & black",
+  rosegold: "Rose gold noir", copper: "Copper sunset", champagne: "Champagne & rose gold", ivory: "Ivory & gold",
+  lavender: "Lavender & silver", mint: "Mint & silver", coral: "Coral & gold",
+  artdeco: "Art deco", marble: "White marble", ndebele: "Ndebele", shweshwe: "Shweshwe indigo",
 };
 export const THEME_SWATCH = {
   royal: ["#6d1022", "#d4af37"], noir: ["#0c0c0c", "#d4af37"], amethyst: ["#5a189a", "#d4af37"], sapphire: ["#174ea6", "#d4af37"],
   rose: ["#b0153d", "#d4af37"], blush: ["#f7c6d6", "#d4af37"], sunshine: ["#ffe27a", "#111111"], pearl: ["#f2f2f0", "#a3a6ab"], graphite: ["#2b2c2f", "#c9ccd2"],
+  emerald: ["#0b6b4a", "#d4af37"], teal: ["#0c7480", "#d4af37"], midnight: ["#18234a", "#c9cfe6"], mocha: ["#5c3a24", "#d4af37"],
+  scarlet: ["#b0101e", "#111111"], rosegold: ["#120d10", "#e8b4a0"], copper: ["#4a220c", "#e8a46e"], champagne: ["#f3e2d2", "#c98a78"],
+  ivory: ["#f8f1de", "#d4af37"], lavender: ["#dccdf0", "#a3a6ab"], mint: ["#c7ecdd", "#a3a6ab"], coral: ["#ffb093", "#d4af37"],
+  artdeco: ["repeating-radial-gradient(circle at 50% 100%, #0b0b0b 0 4px, #d4af37 4px 5px)", "#d4af37"],
+  marble: ["linear-gradient(115deg, #f4f3ef 45%, #b9b4a8 47%, #f4f3ef 49%)", "#d4af37"],
+  ndebele: ["linear-gradient(90deg, #c8102e 0 25%, #e8b417 25% 50%, #1d4fa0 50% 75%, #0f8a5f 75%)", "#111111"],
+  shweshwe: ["radial-gradient(circle, #fff 1.2px, #1c2c70 1.8px) 0 0 / 8px 8px", "#e8ebf6"],
 };
 
 export const CATEGORY_LABELS = {
