@@ -7,6 +7,7 @@
 //   GET /api/models/:slug      one model's full page (impilomag.co.za/models/:slug)
 const prisma = require("../lib/prisma");
 const { normalizeMediaUrl } = require("../lib/mediaUrl");
+const { ITEM_CATEGORIES, cleanItem, presentItem, itemFromBlock } = require("../lib/portfolio");
 
 const MODEL_LAYOUTS = ["MODEL_EDITORIAL", "COMP_CARD"];
 const SITE = process.env.PUBLIC_SITE_URL || "https://impilomag.co.za";
@@ -45,10 +46,9 @@ function presentProfile(p, fallbackCover) {
   };
 }
 
-// The profile's own portfolio ([{url, caption}]); empty means "use the story's photos"
-const portfolioOf = (p) => (Array.isArray(p?.portfolio) ? p.portfolio : [])
-  .filter((x) => x && typeof x.url === "string" && x.url)
-  .map((x) => ({ url: normalizeMediaUrl(x.url), caption: typeof x.caption === "string" ? x.caption : "" }));
+// The profile's own showcase (photos, videos, audio); empty means "use the story's photos and videos"
+const portfolioOf = (p) => (Array.isArray(p?.portfolio) ? p.portfolio : []).map(cleanItem).filter(Boolean).map(presentItem);
+const storyItems = (blocks) => blocks.map(itemFromBlock).filter(Boolean);
 
 function cardOf(a) {
   const images = a.blocks.filter((b) => b.type === "IMAGE" && (b.media?.url || b.content?.url));
@@ -114,9 +114,8 @@ async function getModel(req, res) {
         subtitle: (deck && textOf(deck)) || article.excerpt || "",
         publishedAt: article.publishedAt, updatedAt: article.updatedAt,
         profile: presentProfile(article.modelProfile, portrait ? urlOf(portrait) : null),
-        photos: portfolioOf(article.modelProfile).length
-          ? portfolioOf(article.modelProfile).map((x) => ({ ...x, alt: article.title }))
-          : images.map((b) => ({ url: urlOf(b), caption: b.media?.caption || "", alt: b.media?.altText || article.title })),
+        photos: (portfolioOf(article.modelProfile).length ? portfolioOf(article.modelProfile) : storyItems(article.blocks))
+          .map((x) => ({ ...x, alt: x.title || article.title })),
         blocks,
       },
     });
@@ -161,7 +160,7 @@ async function getProfileAdmin(req, res) {
       where: { id: req.params.articleId },
       select: {
         id: true, title: true, slug: true, status: true, excerpt: true, modelProfile: true,
-        blocks: { orderBy: { position: "asc" }, select: { type: true, content: true, media: { select: { url: true, caption: true } } } },
+        blocks: { orderBy: { position: "asc" }, select: { type: true, content: true, media: { select: { url: true, caption: true, provider: true, externalId: true, credit: true } } } },
       },
     });
     if (!article) return res.status(404).json({ message: "Model not found" });
@@ -177,8 +176,8 @@ async function getProfileAdmin(req, res) {
         storyStart: (storyText[0] || "").slice(0, 220),
       },
       photos: [...new Set(imageBlocks.map(urlOf).filter(Boolean))],
-      storyPhotos: imageBlocks.map((b) => ({ url: urlOf(b), caption: b.media?.caption || "" })).filter((x) => x.url),
-      options: { categories: CATEGORIES, socials: SOCIALS, defaultEmail: DEFAULT_BOOKING_EMAIL, defaultWhatsapp: DEFAULT_BOOKING_PHONE },
+      storyPhotos: storyItems(article.blocks),
+      options: { itemCategories: ITEM_CATEGORIES, categories: CATEGORIES, socials: SOCIALS, defaultEmail: DEFAULT_BOOKING_EMAIL, defaultWhatsapp: DEFAULT_BOOKING_PHONE },
       profile: {
         coverUrl: p.coverUrl || "", coverLines: Array.isArray(p.coverLines) ? p.coverLines : [], location: p.location || "",
         categories: p.categories || [], stats: Array.isArray(p.stats) ? p.stats : [], socials: p.socials || {},
@@ -229,10 +228,7 @@ async function saveProfileAdmin(req, res) {
       bookingEmail: email || null,
       bookingPhone: phone || null,
       featured: Boolean(b.featured),
-      portfolio: (Array.isArray(b.portfolio) ? b.portfolio : [])
-        .map((x) => ({ url: str(x?.url, 600), caption: str(x?.caption, 200) }))
-        .filter((x) => /^https:\/\//.test(x.url))
-        .slice(0, 60),
+      portfolio: (Array.isArray(b.portfolio) ? b.portfolio : []).map(cleanItem).filter(Boolean).slice(0, 80),
       sortOrder: Number.isInteger(b.sortOrder) ? b.sortOrder : parseInt(b.sortOrder, 10) || 0,
     };
     await prisma.modelProfile.upsert({ where: { articleId: article.id }, update: data, create: { articleId: article.id, ...data } });

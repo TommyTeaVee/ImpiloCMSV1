@@ -27,3 +27,10 @@ export const SOCIAL_ICONS = { instagram: "instagram", tiktok: "tiktok", x: "x", 
 export const CATEGORY_LABELS = {
   runway: "Runway", editorial: "Editorial", commercial: "Commercial", fitness: "Fitness", pageant: "Pageant", beauty: "Beauty", "plus-size": "Plus-size", creative: "Creative",
 };
+
+// Showcase items (photos, videos, audio): what each one is
+export const ITEM_LABELS = {
+  showreel: "Showreel", runway: "Runway", bts: "Behind the scenes", studio: "Studio", editorial: "Editorial", campaign: "Campaign",
+  event: "Event", pageant: "Pageant", interview: "Interview", "voice-over": "Voice-over", music: "Music", other: "Other",
+};
+export const KIND_LABELS = { image: "Photo", video: "Video", audio: "Audio" };

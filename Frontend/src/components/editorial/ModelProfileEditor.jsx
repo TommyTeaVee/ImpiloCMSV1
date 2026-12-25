@@ -30,12 +30,35 @@ function CoverPreview({ name, subtitle, p }) {
   );
 }
 
+const ITEM_LABELS = {
+  showreel: "Showreel", runway: "Runway", bts: "Behind the scenes", studio: "Studio", editorial: "Editorial", campaign: "Campaign",
+  event: "Event", pageant: "Pageant", interview: "Interview", "voice-over": "Voice-over", music: "Music", other: "Other",
+};
+const KIND_ICON = { image: "▣ Photo", video: "▶ Video", audio: "♪ Audio" };
+const newItem = (url, kind, media = {}) => ({ kind, url, poster: "", title: "", caption: media.caption || "", category: kind === "audio" ? "voice-over" : "", credit: media.credit || "", date: "" });
+function guessKind(url) {
+  if (/youtu\.?be|vimeo\.com|tiktok\.com|instagram\.com\/(reel|tv)/i.test(url) || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)) return "video";
+  if (/soundcloud\.com|open\.spotify\.com/i.test(url) || /\.(mp3|m4a|wav|ogg|aac|flac)(\?|$)/i.test(url)) return "audio";
+  return "image";
+}
+const ytId = (url) => (String(url).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{6,})/) || [])[1];
+function ItemThumb({ it }) {
+  const poster = it.poster || (ytId(it.url) ? `https://img.youtube.com/vi/${ytId(it.url)}/hqdefault.jpg` : "");
+  if (it.kind === "image") return <img src={it.url} alt="" loading="lazy" />;
+  if (poster) return <img src={poster} alt="" loading="lazy" />;
+  if (it.kind === "video" && !/youtu|vimeo|tiktok|instagram/i.test(it.url)) return <video src={`${it.url}#t=0.5`} muted preload="metadata" />;
+  let host = "";
+  try { host = new URL(it.url).hostname.replace(/^www\./, ""); } catch { /* shown as the type */ }
+  return <span className="impilo-ms-thumb-blank">{it.kind === "audio" ? "♪" : "▶"}<small>{host}</small></span>;
+}
+
 export default function ModelProfileEditor({ model, onClose, onSaved }) {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [p, setP] = useState(null);
   const [tab, setTab] = useState("cover");
-  const [picker, setPicker] = useState(null); // "cover" | "portfolio"
+  const [picker, setPicker] = useState(null); // { for: "cover" | "add" | "poster", type: "IMAGE" | "VIDEO" | "AUDIO", index }
+  const [link, setLink] = useState("");
   const [dirty, setDirty] = useState(false);
   const [state, setState] = useState({ saving: false, msg: "", error: "" });
 
@@ -63,20 +86,34 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
     [next[i], next[j]] = [next[j], next[i]];
     set("portfolio", next);
   };
-  const setCaption = (i, v) => set("portfolio", p.portfolio.map((x, j) => (j === i ? { ...x, caption: v } : x)));
+  const setItem = (i, k, v) => set("portfolio", p.portfolio.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const removePhoto = (i) => set("portfolio", p.portfolio.filter((_, j) => j !== i));
 
   const coverChoices = useMemo(() => {
     if (!p || !data) return [];
-    return [...new Set([...data.photos, ...p.portfolio.map((x) => x.url)])];
+    return [...new Set([...data.photos, ...p.portfolio.filter((x) => x.kind === "image").map((x) => x.url)])];
   }, [p, data]);
 
   function picked(media) {
-    const url = media?.url || media?.secureUrl;
+    const yt = String(media?.provider || "").toUpperCase() === "YOUTUBE" && (media.externalId || media.providerId);
+    const url = yt ? `https://www.youtube.com/watch?v=${media.externalId || media.providerId}` : media?.url || media?.secureUrl;
     if (!url) return;
-    if (picker === "cover") set("coverUrl", url);
-    else if (!p.portfolio.some((x) => x.url === url)) set("portfolio", [...p.portfolio, { url, caption: media.caption || "" }]);
+    if (picker.for === "cover") set("coverUrl", url);
+    else if (picker.for === "poster") setItem(picker.index, "poster", url);
+    else if (!p.portfolio.some((x) => x.url === url)) {
+      const kind = { IMAGE: "image", VIDEO: "video", AUDIO: "audio" }[picker.type] || "image";
+      set("portfolio", [...p.portfolio, newItem(url, kind, media)]);
+    }
     setPicker(null);
+  }
+
+  function addLink() {
+    const url = link.trim().replace(/^http:\/\//i, "https://");
+    if (!/^https:\/\/\S+\.\S+/.test(url)) { setState((s) => ({ ...s, error: "Paste a full link that starts with https://" })); return; }
+    if (p.portfolio.some((x) => x.url === url)) { setLink(""); return; }
+    set("portfolio", [...p.portfolio, newItem(url, guessKind(url))]);
+    setLink("");
+    setState((s) => ({ ...s, error: "" }));
   }
 
   async function save() {
@@ -138,7 +175,7 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
                           <img src={u} alt="" loading="lazy" />
                         </button>
                       ))}
-                      <button type="button" className="impilo-ms-addtile" onClick={() => setPicker("cover")}>+ Upload<br />or library</button>
+                      <button type="button" className="impilo-ms-addtile" onClick={() => setPicker({ for: "cover", type: "IMAGE" })}>+ Upload<br />or library</button>
                     </div>
                   </section>
                   <section>
@@ -178,34 +215,65 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
               </section>
             )}
 
-            {/* 3. PORTFOLIO */}
+            {/* 3. PORTFOLIO (showcase: photos, videos, audio) */}
             {tab === "portfolio" && (
               <section>
-                <div className="impilo-ms-row">
-                  <div>
-                    <h4>Portfolio · {p.portfolio.length} photo{p.portfolio.length === 1 ? "" : "s"}</h4>
-                    <p className="impilo-mp-hint">Shown in this order. Put the strongest first: brands decide in the first three. Captions are optional (photographer, brand, event).</p>
+                <h4>Showcase · {p.portfolio.length} item{p.portfolio.length === 1 ? "" : "s"}</h4>
+                <p className="impilo-mp-hint">
+                  Photos, videos and audio, in this order. Put the strongest first: brands decide in the first three.
+                  Mark one video as <strong>Showreel</strong> and it plays big at the top. Say what each one is (Runway, BTS, Studio…) and add a line about the event, shoot or job.
+                </p>
+                <div className="impilo-ms-addbar">
+                  <button type="button" onClick={() => setPicker({ for: "add", type: "IMAGE" })}>+ Photo</button>
+                  <button type="button" onClick={() => setPicker({ for: "add", type: "VIDEO" })}>+ Video</button>
+                  <button type="button" onClick={() => setPicker({ for: "add", type: "AUDIO" })}>+ Audio / voice-over</button>
+                  <div className="impilo-ms-link">
+                    <input value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLink())}
+                      placeholder="…or paste a link: YouTube, Vimeo, TikTok, Instagram reel, SoundCloud, Spotify, or a file link" />
+                    <button type="button" onClick={addLink}>Add link</button>
                   </div>
-                  <button type="button" className="impilo-mp-save" onClick={() => setPicker("portfolio")}>+ Add photo</button>
                 </div>
-                {p.portfolio.length === 0 && <p className="impilo-models-empty">No photos yet. Add some, or reset to the story's photos.</p>}
-                <ol className="impilo-ms-portfolio">
-                  {p.portfolio.map((ph, i) => (
-                    <li key={ph.url}>
-                      <img src={ph.url} alt="" loading="lazy" />
-                      <span className="impilo-ms-num">{i + 1}</span>
-                      <input value={ph.caption} maxLength={200} onChange={(e) => setCaption(i, e.target.value)} placeholder="Caption (optional)" />
-                      <div className="impilo-ms-photo-actions">
-                        <button type="button" onClick={() => movePhoto(i, -1)} disabled={i === 0} aria-label="Move earlier">←</button>
-                        <button type="button" onClick={() => movePhoto(i, 1)} disabled={i === p.portfolio.length - 1} aria-label="Move later">→</button>
-                        <button type="button" onClick={() => set("coverUrl", ph.url)} className={p.coverUrl === ph.url ? "is-on" : ""}>{p.coverUrl === ph.url ? "★ Cover" : "Make cover"}</button>
-                        <button type="button" onClick={() => removePhoto(i)} aria-label="Remove">✕</button>
+                {state.error && <p className="impilo-mp-error">{state.error}</p>}
+                {p.portfolio.length === 0 && <p className="impilo-models-empty">Nothing here yet. Add photos, videos or audio, or reset to the story's media.</p>}
+                <ol className="impilo-ms-items">
+                  {p.portfolio.map((it, i) => (
+                    <li key={it.url} className={`is-${it.kind}`}>
+                      <div className="impilo-ms-item-media">
+                        <ItemThumb it={it} />
+                        <span className="impilo-ms-num">{i + 1}</span>
+                        <span className="impilo-ms-kind">{KIND_ICON[it.kind]}</span>
+                      </div>
+                      <div className="impilo-ms-item-fields">
+                        <div className="impilo-ms-item-row">
+                          <select value={it.category} onChange={(e) => setItem(i, "category", e.target.value)} aria-label="What it is">
+                            <option value="">What is it?</option>
+                            {(data.options.itemCategories || Object.keys(ITEM_LABELS)).map((c) => <option key={c} value={c}>{ITEM_LABELS[c] || c}</option>)}
+                          </select>
+                          <input value={it.date} maxLength={30} onChange={(e) => setItem(i, "date", e.target.value)} placeholder="When (e.g. Aug 2025)" />
+                        </div>
+                        <input value={it.title} maxLength={120} onChange={(e) => setItem(i, "title", e.target.value)}
+                          placeholder={it.kind === "audio" ? "Title (e.g. Radio ad for …)" : "Title (e.g. Jozi Fashion Runway 2025)"} />
+                        <textarea value={it.caption} maxLength={600} rows={2} onChange={(e) => setItem(i, "caption", e.target.value)}
+                          placeholder="About it: the event, the shoot, the brand, the role" />
+                        <input value={it.credit} maxLength={120} onChange={(e) => setItem(i, "credit", e.target.value)} placeholder="Credit (photographer, director, studio)" />
+                        <div className="impilo-ms-photo-actions">
+                          <button type="button" onClick={() => movePhoto(i, -1)} disabled={i === 0} aria-label="Move earlier">↑</button>
+                          <button type="button" onClick={() => movePhoto(i, 1)} disabled={i === p.portfolio.length - 1} aria-label="Move later">↓</button>
+                          {it.kind === "image" && (
+                            <button type="button" onClick={() => set("coverUrl", it.url)} className={p.coverUrl === it.url ? "is-on" : ""}>{p.coverUrl === it.url ? "★ Cover" : "Make cover"}</button>
+                          )}
+                          {it.kind !== "image" && (
+                            <button type="button" onClick={() => setPicker({ for: "poster", type: "IMAGE", index: i })}>{it.poster ? "Change thumbnail" : "Add thumbnail"}</button>
+                          )}
+                          <a href={it.url} target="_blank" rel="noreferrer">Open ↗</a>
+                          <button type="button" onClick={() => removePhoto(i)} aria-label="Remove">✕</button>
+                        </div>
                       </div>
                     </li>
                   ))}
                 </ol>
                 {data.storyPhotos.length > 0 && (
-                  <button type="button" className="impilo-mp-add" onClick={() => set("portfolio", data.storyPhotos)}>Reset to the story's photos</button>
+                  <button type="button" className="impilo-mp-add" onClick={() => set("portfolio", data.storyPhotos)}>Reset to the story's photos and videos</button>
                 )}
               </section>
             )}
@@ -269,7 +337,7 @@ export default function ModelProfileEditor({ model, onClose, onSaved }) {
 
         {picker && (
           <div className="impilo-ms-picker">
-            <MediaPicker type="IMAGE" onSelect={picked} onClose={() => setPicker(null)} />
+            <MediaPicker key={`${picker.for}-${picker.type}`} type={picker.type} onSelect={picked} onClose={() => setPicker(null)} />
           </div>
         )}
       </div>

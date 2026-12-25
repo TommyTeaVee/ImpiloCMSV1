@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useInitialData } from "../initialData";
 import LayoutFlow from "../components/editorial/LayoutFlow";
 import SocialLinks from "../components/models/SocialLinks.jsx";
+import Showcase from "../components/models/Showcase.jsx";
 import { getModel, getModels, firstName, bookingLinks, CATEGORY_LABELS } from "../services/models";
 import NotFound from "./NotFound";
 
@@ -40,40 +41,12 @@ function editorialBlocks(blocks) {
   return out;
 }
 
-function Lightbox({ photos, index, onClose, onMove }) {
-  useEffect(() => {
-    if (index === null) return undefined;
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") onMove(1);
-      if (e.key === "ArrowLeft") onMove(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
-  }, [index, onClose, onMove]);
-  if (index === null) return null;
-  const p = photos[index];
-  return (
-    <div className="imd-lightbox" role="dialog" aria-modal="true" aria-label="Photo">
-      <button type="button" className="imd-lb-close" onClick={onClose} aria-label="Close">×</button>
-      <button type="button" className="imd-lb-nav is-prev" onClick={() => onMove(-1)} aria-label="Previous photo">‹</button>
-      <figure>
-        <img src={p.url} alt={p.alt || ""} />
-        <figcaption>{p.caption || ""}<span>{index + 1} / {photos.length}</span></figcaption>
-      </figure>
-      <button type="button" className="imd-lb-nav is-next" onClick={() => onMove(1)} aria-label="Next photo">›</button>
-    </div>
-  );
-}
-
 export default function ModelPage() {
   const { slug } = useParams();
   const initial = useInitialData(`model:${slug}`);
   const [model, setModel] = useState(initial || null);
   const [missing, setMissing] = useState(false);
   const [others, setOthers] = useState([]);
-  const [lightbox, setLightbox] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -91,8 +64,6 @@ export default function ModelPage() {
   }, [model]);
 
   const story = useMemo(() => editorialBlocks(model?.blocks), [model]);
-  const move = useCallback((d) => setLightbox((i) => (i === null ? i : (i + d + model.photos.length) % model.photos.length)), [model]);
-  const close = useCallback(() => setLightbox(null), []);
 
   if (missing) return <NotFound />;
   if (!model) return <main className="imd imd-loading"><p>Loading…</p></main>;
@@ -102,7 +73,7 @@ export default function ModelPage() {
   const book = bookingLinks(model);
   const nameParts = model.name.split(/\s+/);
   const year = new Date(model.publishedAt || Date.now()).getFullYear();
-  const printPhotos = model.photos.filter((x) => x.url !== p.cover).slice(0, 4);
+  const printPhotos = model.photos.filter((x) => x.kind === "image" && x.url !== p.cover).slice(0, 4);
 
   return (
     <main className="imd">
@@ -147,23 +118,8 @@ export default function ModelPage() {
         <LayoutFlow templateId="MODEL_EDITORIAL" blocks={story} />
       </section>
 
-      {/* 3. PORTFOLIO */}
-      {model.photos.length > 0 && (
-        <section id="portfolio" className="imd-section imd-portfolio">
-          <header className="imd-head">
-            <span className="imd-kicker">VISUAL PORTFOLIO</span>
-            <h2>Portfolio</h2>
-            <p>{model.photos.length} photos · tap to view full screen</p>
-          </header>
-          <div className="imd-grid">
-            {model.photos.map((ph, i) => (
-              <button key={ph.url + i} type="button" className="imd-tile" onClick={() => setLightbox(i)} aria-label={`Open photo ${i + 1}`}>
-                <img src={ph.url} alt={ph.alt || model.name} loading="lazy" />
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* 3. PORTFOLIO (showcase: photos, videos, audio) */}
+      {model.photos.length > 0 && <Showcase items={model.photos} name={model.name} />}
 
       {/* 4. COMP CARD + BOOKING */}
       <section id="book" className="imd-section imd-book">
@@ -221,7 +177,6 @@ export default function ModelPage() {
         <a href="#book" className="imd-btn is-gold">Book {first}</a>
       </div>
 
-      <Lightbox photos={model.photos} index={lightbox} onClose={close} onMove={move} />
 
       {/* printable comp card (Comp card (PDF) button → print → Save as PDF) */}
       <section className="imd-print" aria-hidden="true">
