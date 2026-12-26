@@ -65,6 +65,76 @@ function statusOf(article) {
   return String(article?.status || "DRAFT").toUpperCase();
 }
 
+// Pick the categories of one article: tick existing ones, or (staff) add a new one on the spot.
+function CategoryPicker({ article, all, canCreate, onSaved, onClose }) {
+  const [chosen, setChosen] = useState(() => new Set(categoriesOf(article).map((c) => c.id)));
+  const [list, setList] = useState(all);
+  const [newName, setNewName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState("");
+
+  function toggle(id) {
+    setChosen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
+
+  async function add(e) {
+    e.preventDefault();
+    const name = newName.trim();
+    if (!name) return;
+    try {
+      setErr("");
+      const { data } = await api.post("/categories", { name });
+      const c = data.category;
+      setList((prev) => (prev.some((x) => x.id === c.id) ? prev : [...prev, c].sort((a, b) => a.name.localeCompare(b.name))));
+      setChosen((prev) => new Set(prev).add(c.id));
+      setNewName("");
+    } catch (error) {
+      setErr(error.response?.data?.message || "Couldn't add that category.");
+    }
+  }
+
+  async function save() {
+    try {
+      setSaving(true);
+      setErr("");
+      const { data } = await api.put(`/categories/article/${article.id}`, { categoryIds: [...chosen] });
+      onSaved(data.categories || [], list, data.message);
+    } catch (error) {
+      setErr(error.response?.data?.message || "Couldn't save the categories.");
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="impilo-cms-catpicker" role="dialog" aria-label={`Categories for ${article.title || "this article"}`}>
+      <div className="impilo-cms-catpicker-grid">
+        {list.length === 0 && <p>No categories yet{canCreate ? ": add the first one below." : "."}</p>}
+        {list.map((c) => (
+          <label key={c.id} className={chosen.has(c.id) ? "is-on" : ""}>
+            <input type="checkbox" checked={chosen.has(c.id)} onChange={() => toggle(c.id)} />
+            {c.name}
+          </label>
+        ))}
+      </div>
+      {canCreate && (
+        <form className="impilo-cms-catpicker-new" onSubmit={add}>
+          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="New category, e.g. Travel" maxLength={60} />
+          <button type="submit" className="impilo-glass-btn" disabled={!newName.trim()}>Add</button>
+        </form>
+      )}
+      {err && <p className="impilo-cms-catpicker-err" role="alert">{err}</p>}
+      <div className="impilo-cms-catpicker-actions">
+        <button type="button" className="impilo-glass-btn is-primary" disabled={saving} onClick={save}>{saving ? "Saving…" : "Save categories"}</button>
+        <button type="button" className="impilo-glass-btn" onClick={onClose}>Cancel</button>
+      </div>
+    </div>
+  );
+}
+
 function formatDate(value) {
   if (!value) return "";
   const d = new Date(value);
@@ -88,6 +158,8 @@ export default function EditorialCMS({ onOpenInReview }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(null); // "<articleId>-<action>"
   const [confirmDelete, setConfirmDelete] = useState(null); // article waiting for "Yes, delete"
+  const [allCategories, setAllCategories] = useState([]);
+  const [picking, setPicking] = useState(null); // article id whose category picker is open
 
   const isStaff = me && (me.role === "ADMIN" || me.role === "EDITOR");
 
@@ -107,7 +179,25 @@ export default function EditorialCMS({ onOpenInReview }) {
   useEffect(() => {
     loadArticles();
     api.get("/auth/me").then(({ data }) => setMe(data?.user || null)).catch(() => setMe(null));
+    api.get("/categories").then(({ data }) => setAllCategories(data?.categories || [])).catch(() => setAllCategories([]));
   }, []);
+
+  function categoriesSaved(articleId, links, list, note) {
+    setArticles((prev) => prev.map((a) => (a.id === articleId ? { ...a, categories: links } : a)));
+    setAllCategories(list);
+    setPicking(null);
+    setMessage(note || "Categories saved.");
+  }
+
+  // clicking a column heading sorts by it
+  function headingSort(id, label) {
+    const on = sortBy === id;
+    return (
+      <button type="button" className={`impilo-cms-colsort${on ? " is-on" : ""}`} onClick={() => setFilter({ sort: id })} aria-pressed={on} title={`Sort by ${label.toLowerCase()}`}>
+        {label}{on ? " ▾" : ""}
+      </button>
+    );
+  }
 
   function setFilter(next) {
     const p = new URLSearchParams(params);
@@ -131,9 +221,10 @@ export default function EditorialCMS({ onOpenInReview }) {
 
   const categories = useMemo(() => {
     const seen = new Map();
+    for (const c of allCategories) seen.set(c.slug || c.name, c.name);
     for (const a of articles) for (const c of categoriesOf(a)) seen.set(c.slug || c.name, c.name);
     return [...seen.entries()].sort((x, y) => x[1].localeCompare(y[1]));
-  }, [articles]);
+  }, [articles, allCategories]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -295,9 +386,9 @@ export default function EditorialCMS({ onOpenInReview }) {
       {!loading && visible.length > 0 && (
         <section className="impilo-article-list impilo-cms-list">
           <div className="impilo-article-list-header">
-            <span>Article</span>
-            <span>Status</span>
-            <span>Words</span>
+            <span>{headingSort("title", "Article")}</span>
+            <span>{headingSort("status", "Status")}</span>
+            <span>{headingSort("words", "Words")}</span>
             <span>Actions</span>
           </div>
 
@@ -326,14 +417,26 @@ export default function EditorialCMS({ onOpenInReview }) {
                     {status === "PUBLISHED" && article.publishedAt && <> · Published {formatDate(article.publishedAt)}</>}
                     {" · "}Created {formatDate(article.createdAt)}
                   </small>
-                  {cats.length > 0 && (
-                    <div className="impilo-cms-cats">
-                      {cats.map((c) => (
-                        <button key={c.slug || c.name} type="button" onClick={() => setFilter({ cat: c.slug || c.name })} title={`Show only ${c.name}`}>
-                          {c.name}
-                        </button>
-                      ))}
-                    </div>
+                  <div className="impilo-cms-cats">
+                    {cats.map((c) => (
+                      <button key={c.slug || c.name} type="button" onClick={() => setFilter({ cat: c.slug || c.name })} title={`Show only ${c.name}`}>
+                        {c.name}
+                      </button>
+                    ))}
+                    {!trashed && (isStaff || mine) && picking !== article.id && (
+                      <button type="button" className="is-add" onClick={() => setPicking(article.id)}>
+                        {cats.length ? "Edit categories" : "+ Add category"}
+                      </button>
+                    )}
+                  </div>
+                  {picking === article.id && (
+                    <CategoryPicker
+                      article={article}
+                      all={allCategories}
+                      canCreate={isStaff}
+                      onSaved={(links, list, note) => categoriesSaved(article.id, links, list, note)}
+                      onClose={() => setPicking(null)}
+                    />
                   )}
                 </div>
 

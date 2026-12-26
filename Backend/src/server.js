@@ -94,6 +94,7 @@ app.use("/api/enquiries", require("./routes/enquiryRoutes"));
 app.use("/api/models", require("./routes/modelRoutes"));
 app.use("/api/applications", require("./routes/applicationRoutes"));
 app.use("/api/prizes", require("./routes/prizeRoutes"));
+app.use("/api/categories", require("./routes/categoryRoutes"));
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
