@@ -100,3 +100,29 @@
   .impilo-gstage { aspect-ratio: 9 / 13; max-height: 78vh; border-radius: 12px; }
   .impilo-gstage-stickman { aspect-ratio: 16 / 10; }
 }
+
+/* game loading cover (components/games/GameLoadGuard.jsx): hides the browser's "took too long" page */
+.impilo-gload {
+  position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: radial-gradient(120% 90% at 50% 0%, #2a2110 0%, #0b0906 60%, #050505 100%);
+  color: #f4ecd4; text-align: center; animation: impilo-gload-in .25s ease;
+}
+.impilo-gload-card { max-width: 340px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.impilo-gload-card strong { font: 700 clamp(15px, 2.4vw, 19px)/1.3 "Playfair Display", Georgia, serif; }
+.impilo-gload-card p { margin: 0; font: 400 13px/1.55 Montserrat, Arial, sans-serif; color: rgba(244, 236, 212, .82); }
+.impilo-gload-card small { margin-top: 6px; font: 800 9px/1 Montserrat, Arial, sans-serif; letter-spacing: .3em; color: #d4af37; opacity: .8; }
+.impilo-gload-card button {
+  margin-top: 4px; padding: 10px 20px; border-radius: 999px; border: 0; cursor: pointer;
+  background: #d4af37; color: #111; font: 700 13px/1 Montserrat, Arial, sans-serif; letter-spacing: .04em;
+}
+.impilo-gload-card button:hover { background: #f3d67a; }
+.impilo-gload-spinner {
+  width: 38px; height: 38px; border-radius: 50%; border: 3px solid rgba(212, 175, 55, .22); border-top-color: #d4af37;
+  animation: impilo-gload-spin .9s linear infinite;
+}
+.impilo-gload-icon { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border: 2px solid rgba(212, 175, 55, .6); color: #d4af37; font-size: 22px; }
+.impilo-gload.is-slow .impilo-gload-spinner { animation-duration: 1.4s; }
+@keyframes impilo-gload-spin { to { transform: rotate(360deg); } }
+@keyframes impilo-gload-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .impilo-gload-spinner { animation-duration: 3s; } .impilo-gload { animation: none; } }
+@media (max-height: 260px) { .impilo-gload-card p { display: none; } }

@@ -10,6 +10,7 @@ import {
 
 import { trackGameEvent } from "../../services/Matomo";
 import { startGameHost } from "../../services/gameHost";
+import GameLoadGuard, { useGameLoad } from "../games/GameLoadGuard";
 import { gameSlugFromUrl } from "../../lib/gamesCatalog";
 
 function safeGameUrl(value) {
@@ -41,6 +42,7 @@ export default function GamePageRenderer({ page }) {
 
   const [loadError, setLoadError] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [onScreen, setOnScreen] = useState(false); // the game's page has been opened in the book
 
   const game = page?.game || page?.content?.game || {};
 
@@ -77,6 +79,7 @@ export default function GamePageRenderer({ page }) {
       (entries) => {
         if (sent || !entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5)) return;
         sent = true;
+        setOnScreen(true);
         trackGameEvent("Game Opened", title);
         observer.disconnect();
       },
@@ -102,12 +105,23 @@ export default function GamePageRenderer({ page }) {
   const playerRef = useRef(null);
   const playerFrameRef = useRef(null);
 
+  // Cover each frame until its game has really started (slow connections: components/games/GameLoadGuard.jsx).
+  // The inline frame loads lazily, so its clock starts when the page is opened in the book.
+  const inlineLoad = useGameLoad({ title, active: Boolean(gameUrl) && onScreen });
+  const playerLoad = useGameLoad({ title, active: playerOpen });
+  const loadersRef = useRef({});
+  loadersRef.current = { inline: inlineLoad.markAlive, player: playerLoad.markAlive };
+
   // Answer the game: reader identity, the Impilo leaderboard, saving scores (services/gameHost.js).
   useEffect(() => {
     if (!gameUrl) return undefined;
     return startGameHost({
       gameUrl,
       getFrames: () => [frameRef.current, playerFrameRef.current],
+      onAlive: (frame) => {
+        if (frame === playerFrameRef.current) loadersRef.current.player();
+        else loadersRef.current.inline();
+      },
       onTrack: (event, payload) => {
         if (event === "Score") {
           trackGameEvent(payload?.completed ? "Game Finished" : "Game Over", title, Number.isFinite(payload?.score) ? payload.score : undefined);
@@ -208,8 +222,10 @@ export default function GamePageRenderer({ page }) {
             }}
           >
             <iframe
+              key={`player-${playerLoad.attempt}`}
               ref={playerFrameRef}
               {...frameProps}
+              onLoad={playerLoad.onFrameLoad}
               style={{
                 flex: "1 1 auto", width: "100%", height: "100%", border: 0, display: "block", background: "#050505",
                 ...(playerMode === "large"
@@ -217,6 +233,7 @@ export default function GamePageRenderer({ page }) {
                   : {}),
               }}
             />
+            <GameLoadGuard status={playerLoad.status} title={title} onRetry={playerLoad.retry} />
             <div
               style={{
                 position: "absolute", top: "max(10px, env(safe-area-inset-top))", right: "max(10px, env(safe-area-inset-right))",
@@ -290,14 +307,18 @@ export default function GamePageRenderer({ page }) {
                 <strong>{playerMode === "large" ? "Playing in the large window" : "Playing fullscreen"}</strong>
               </div>
             ) : (
-              <iframe
-                ref={frameRef}
-                {...frameProps}
-                className="impilo-game-frame"
-                loading="lazy"
-                onLoad={() => setLoadError(false)}
-                onError={() => setLoadError(true)}
-              />
+              <>
+                <iframe
+                  key={`inline-${inlineLoad.attempt}`}
+                  ref={frameRef}
+                  {...frameProps}
+                  className="impilo-game-frame"
+                  loading="lazy"
+                  onLoad={() => { setLoadError(false); inlineLoad.onFrameLoad(); }}
+                  onError={() => setLoadError(true)}
+                />
+                {onScreen && <GameLoadGuard status={inlineLoad.status} title={title} onRetry={inlineLoad.retry} />}
+              </>
             )
           ) : (
             <div className="impilo-game-unavailable">
@@ -316,8 +337,8 @@ export default function GamePageRenderer({ page }) {
 
           {loadError && (
             <p className="impilo-game-error">
-              The game could not be loaded. Check its embed
-              settings and URL.
+              The game couldn't load. Check your connection and
+              try again.
             </p>
           )}
         </div>

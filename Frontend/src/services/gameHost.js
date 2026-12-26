@@ -40,9 +40,11 @@ function slugOf(message, gameUrl) {
  * @param gameUrl     the game's address (decides the only origin we talk to)
  * @param getFrames   () => the iframe elements that may run it (inline + fullscreen player)
  * @param onTrack     optional (event, payload) => void, for analytics
+ * @param onAlive     optional (frame) => void: the game in that frame has started and is talking to us
+ *                    (used to tell a running game apart from the browser's own "took too long" page)
  * @returns stop()
  */
-export function startGameHost({ gameUrl, getFrames, onTrack }) {
+export function startGameHost({ gameUrl, getFrames, onTrack, onAlive }) {
   const gameOrigin = originOf(gameUrl);
   if (!gameOrigin || typeof window === "undefined") return () => {};
 
@@ -128,6 +130,7 @@ export function startGameHost({ gameUrl, getFrames, onTrack }) {
     const game = slugOf(msg, gameUrl);
     if (!game) return;
     const target = ev.source;
+    try { onAlive?.(frame); } catch { /* the page's own handler */ }
     if (msg.type !== "ready" && !identified.has(target)) sendIdentity(target);
 
     switch (msg.type) {
