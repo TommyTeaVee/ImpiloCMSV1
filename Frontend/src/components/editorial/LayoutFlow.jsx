@@ -4,7 +4,7 @@ import { EDITORIAL_TEMPLATES, textColumnsStyle } from "../../lib/editorialDesign
 
 /*
  * LayoutFlow draws the "flow" layouts (Model Editorial, Comp Card, Cover Story, Lookbook, Spread,
- * Interview, News Report, Timeline, List / Guide, Longread). One component, used in three places,
+ * Interview, News Report, Timeline, List / Guide, Longread, Artist Feature). One component, used in three places,
  * so a story looks the same in the editor preview, the magazine and on the web:
  *   - EditorialArticlePreview (editor "See how it looks")
  *   - PageRenderer (magazine page; may get one part of a long article)
@@ -415,6 +415,148 @@ function Longread({ blocks, lead, numberFrom }) {
   );
 }
 
+/* ---------- ARTIST FEATURE ----------
+ * Cover (first picture, headline on it) -> intro with drop cap -> the story.
+ * Headings ending in "?" (or starter "question" headings) become Q&A; other headings are sections.
+ * Pictures are hung as framed artworks; their caption is the label, their credit the line under it.
+ * A text block with the role "artist-card" becomes the About the artist card at the end, and
+ * "disclosure" a small note (for example how the work was made). */
+
+const isQuestion = (h) => roleOf(h) === "question" || /\?\s*$/.test(blockPlainText(h));
+
+function Artwork({ block, eager = false }) {
+  const media = block?.media || {};
+  const caption = media.caption || block?.content?.caption || "";
+  const [title, ...more] = String(caption).split(/(?<=[.])\s+/);
+  return (
+    <figure className="lf-artwork">
+      <div className="lf-artwork-frame">
+        <img src={mediaUrl(block)} alt={media.altText || block?.content?.alt || caption || ""} loading={eager ? "eager" : "lazy"} />
+      </div>
+      {(caption || media.credit) && (
+        <figcaption className="lf-artwork-label">
+          {title && <strong>{title}</strong>}
+          {more.length > 0 && <span>{more.join(" ")}</span>}
+          {media.credit && <small>© {media.credit}</small>}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+function ArtRun({ blocks, dropcap = null }) {
+  const out = [];
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i];
+    if (isImage(b)) {
+      let j = i;
+      while (j + 1 < blocks.length && isImage(blocks[j + 1])) j++;
+      const group = blocks.slice(i, j + 1);
+      out.push(
+        <div key={keyOf(b, i)} className={`lf-salon lf-count-${Math.min(group.length, 9)}`}>
+          {group.map((g, k) => <Artwork key={keyOf(g, k)} block={g} />)}
+        </div>
+      );
+      i = j;
+      continue;
+    }
+    const role = roleOf(b);
+    if (role === "disclosure") {
+      out.push(<div key={keyOf(b, i)} className="lf-disclosure"><Rich block={b} columns={false} /></div>);
+      continue;
+    }
+    if (typeOf(b) === "QUOTE") {
+      out.push(<Quote key={keyOf(b, i)} block={b} className="lf-art-statement" />);
+      continue;
+    }
+    out.push(<Block key={keyOf(b, i)} block={b} className={b === dropcap ? "lf-dropcap" : ""} />);
+  }
+  return out;
+}
+
+function ArtistCard({ block, portrait }) {
+  const lines = blockPlainText(block).split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const titled = lines.length > 1 && /^about\b/i.test(lines[0]);
+  return (
+    <aside className={`lf-artist-card${portrait ? "" : " no-portrait"}`}>
+      {portrait && <Picture block={portrait} className="lf-artist-card-portrait" />}
+      <div>
+        <span className="lf-kicker">{titled ? lines[0].replace(/:\s*$/, "") : "About the artist"}</span>
+        {titled ? (
+          lines.slice(1).map((l, i) => <p key={i}>{linkify(l)}</p>)
+        ) : (
+          <Rich block={block} columns={false} />
+        )}
+      </div>
+    </aside>
+  );
+}
+
+// "@handle" and web addresses in the artist card become links
+function linkify(line) {
+  const parts = String(line).split(/(https?:\/\/\S+|www\.\S+|@[A-Za-z0-9_.]{2,30})/g);
+  return parts.map((p, i) => {
+    if (/^@/.test(p)) return <a key={i} href={`https://instagram.com/${p.slice(1).replace(/\.$/, "")}`} target="_blank" rel="noopener noreferrer">{p}</a>;
+    if (/^(https?:\/\/|www\.)/.test(p)) {
+      const href = p.replace(/[.,)]+$/, "");
+      return <a key={i} href={href.startsWith("http") ? href : `https://${href}`} target="_blank" rel="noopener noreferrer">{p}</a>;
+    }
+    return p;
+  });
+}
+
+function ArtistFeature({ blocks, lead, header }) {
+  const rest = [...blocks];
+  const cover = lead ? takeFirst(rest, isImage) : null;
+  // the About card: a block with the starter role, or any text that starts "About the artist"
+  const card = takeFirst(rest, (b) => roleOf(b) === "artist-card")
+    || takeFirst(rest, (b) => typeOf(b) === "TEXT" && /^about the artist\b/i.test(blockPlainText(b)));
+  const cardPortrait = card ? takeFirst(rest, (b) => isImage(b) && roleOf(b) === "artist-portrait") : null;
+  const dropcap = lead ? rest.find(isText) || null : null;
+  const groups = byHeadings(rest);
+  return (
+    <>
+      {lead && (
+        <header
+          className={`lf-cover lf-artist-cover${cover ? "" : " no-image"}`}
+          style={cover ? { backgroundImage: `url("${String(mediaUrl(cover)).replace(/"/g, "%22")}")` } : undefined}
+        >
+          <div className="lf-cover-copy">
+            <span className="lf-cover-eyebrow">{header?.eyebrow || "ARTIST FEATURE"}</span>
+            {header?.title && <h1>{header.title}</h1>}
+            {header?.deck && <p>{header.deck}</p>}
+          </div>
+          {(cover?.media?.caption || cover?.media?.credit) && (
+            <small className="lf-credit">
+              {cover.media.caption}{cover.media.caption && cover.media.credit ? " · " : ""}{cover.media.credit && `© ${cover.media.credit}`}
+            </small>
+          )}
+        </header>
+      )}
+      {groups.map((g, i) => {
+        if (!g.heading) return g.blocks.length ? <div key={`g${i}`} className="lf-art-intro"><ArtRun blocks={g.blocks} dropcap={dropcap} /></div> : null;
+        if (isQuestion(g.heading)) {
+          return (
+            <section key={keyOf(g.heading, i)} className="lf-qa lf-art-qa">
+              <h2 className="lf-question"><span aria-hidden="true">Q</span>{blockPlainText(g.heading)}</h2>
+              {g.blocks.length > 0 && (
+                <div className="lf-answer"><span aria-hidden="true">A</span><div><ArtRun blocks={g.blocks} /></div></div>
+              )}
+            </section>
+          );
+        }
+        return (
+          <section key={keyOf(g.heading, i)} className="lf-section lf-art-section">
+            <h2 className="lf-heading lf-art-heading">{blockPlainText(g.heading)}</h2>
+            <ArtRun blocks={g.blocks} />
+          </section>
+        );
+      })}
+      {card && <ArtistCard block={card} portrait={cardPortrait} />}
+    </>
+  );
+}
+
 const LAYOUTS = {
   MODEL_EDITORIAL: ModelEditorial,
   COMP_CARD: CompCard,
@@ -426,10 +568,12 @@ const LAYOUTS = {
   TIMELINE: Timeline,
   LIST_GUIDE: ListGuide,
   LONGREAD: Longread,
+  ARTIST_FEATURE: ArtistFeature,
 };
 
 /** Does this layout draw the headline itself (so the page should not show its own)? */
-export const layoutDrawsHeadline = (templateId, isContinuation = false) => templateId === "COVER_STORY" && !isContinuation;
+export const layoutDrawsHeadline = (templateId, isContinuation = false) =>
+  (templateId === "COVER_STORY" || templateId === "ARTIST_FEATURE") && !isContinuation;
 
 /**
  * @param templateId  a flow layout id (see EDITORIAL_TEMPLATES[id].flow)

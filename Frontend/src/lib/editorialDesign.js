@@ -154,6 +154,11 @@ export const EDITORIAL_TEMPLATES = {
     description: "Numbered items: every heading becomes 01, 02, 03 with its picture and text.",
     eyebrow: "THE GUIDE", ribbon: "THE LIST", flow: true,
   },
+  ARTIST_FEATURE: {
+    id: "ARTIST_FEATURE", name: "Artist Feature", shortName: "Artist",
+    description: "For painters, illustrators and makers: artwork cover, interview (headings ending in ? become questions), framed gallery of works with captions, and an About the artist card.",
+    eyebrow: "ARTIST FEATURE", ribbon: "THE ARTIST", flow: true,
+  },
   LONGREAD: {
     id: "LONGREAD", name: "Longread / Report", shortName: "Longread",
     description: "Long journalism: wide opener, drop cap, numbered chapters, quotes in the margin.",
@@ -273,6 +278,18 @@ export const EDITORIAL_BLUEPRINTS = {
     ["HEADING", "item", ""], ["IMAGE", "item-image", ""], ["TEXT", "body-full", ""],
     ["HEADING", "item", ""], ["IMAGE", "item-image", ""], ["TEXT", "body-full", ""],
   ],
+  // Picture captions become the gallery labels: write "Title, year. Medium or short description",
+  // and put the artist / photographer in the picture's credit.
+  ARTIST_FEATURE: [
+    ["TEXT", "eyebrow", "ARTIST FEATURE"], ["HEADING", "title", ""], ["TEXT", "deck", ""],
+    ["IMAGE", "cover", ""], ["TEXT", "body-full", ""], ["QUOTE", "pull-quote", ""],
+    ["HEADING", "question", ""], ["TEXT", "answer", ""], ["HEADING", "question", ""], ["TEXT", "answer", ""],
+    ["HEADING", "section-heading", "The Works"],
+    ["IMAGE", "artwork", ""], ["IMAGE", "artwork", ""], ["IMAGE", "artwork", ""], ["IMAGE", "artwork", ""],
+    ["TEXT", "disclosure", ""],
+    ["HEADING", "question", ""], ["TEXT", "answer", ""], ["HEADING", "question", ""], ["TEXT", "answer", ""],
+    ["TEXT", "artist-card", ""],
+  ],
   LONGREAD: [
     ["TEXT", "eyebrow", "THE LONG READ"], ["HEADING", "title", ""], ["TEXT", "deck", ""],
     ["IMAGE", "hero", ""], ["TEXT", "body-full", ""], ["HEADING", "chapter", ""], ["TEXT", "body-full", ""],
@@ -345,6 +362,7 @@ const NO_TEXT_COLUMNS = new Set([
   "body-left", "body-right", "callout", "deck", "eyebrow", "title", "footnote",
   "pull-quote", "signature-quote", "gallery-quote", "section-heading", "insight-heading",
   "stats", "standfirst", "question", "answer", "moment", "item", "chapter",
+  "artist-card", "disclosure",
 ]);
 
 /** 1 to 3: the text columns a block shows on wide screens (phones always show one). */

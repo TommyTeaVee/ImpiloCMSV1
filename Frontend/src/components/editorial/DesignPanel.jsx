@@ -23,12 +23,13 @@ const LAYOUT_SKETCHES = {
   TIMELINE: [["dot", 2, "txt", 1], ["txt", 1, "dot", 2], ["dot", 2, "txt", 1]],
   LIST_GUIDE: [["num", 3, "txt", 3], ["num", 3, "txt", 3], ["num", 3, "txt", 3]],
   LONGREAD: [["img", 3], ["drop", 2], ["chap", 2], ["txt", 1, "quote", 1]],
+  ARTIST_FEATURE: [["cover", 3], ["q", 2], ["frame", 1, "frame", 1, "frame", 1], ["box", 2]],
 };
 
 // Layouts grouped by what the story is, so the list stays easy to scan.
 const LAYOUT_GROUPS = [
   { name: "Stories", ids: ["EDITORIAL_FEATURE", "COVER_STORY", "SPREAD", "LONGREAD", "EDUCATIONAL", "BRAND_POWER"] },
-  { name: "People", ids: ["PROFILE", "INTERVIEW", "MODEL_EDITORIAL", "COMP_CARD"] },
+  { name: "People", ids: ["PROFILE", "INTERVIEW", "ARTIST_FEATURE", "MODEL_EDITORIAL", "COMP_CARD"] },
   { name: "Pictures & media", ids: ["PORTFOLIO", "LOOKBOOK", "MEDIA_FEATURE"] },
   { name: "News & explainers", ids: ["NEWS_REPORT", "TIMELINE", "LIST_GUIDE"] },
 ];

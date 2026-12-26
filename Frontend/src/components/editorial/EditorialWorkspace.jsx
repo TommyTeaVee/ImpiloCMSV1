@@ -104,7 +104,12 @@ function applyTemplateToBlocks(blockList, templateId, themeId) {
     EDITORIAL_BLUEPRINTS.EDITORIAL_FEATURE;
 
   const usedRoles = new Set();
-  const roleEntries = blueprint.map(([type, role]) => ({ type, role }));
+  // roles that change how a block looks a lot (the About the artist card, the small note) are only
+  // given by a fresh starter layout, never guessed onto existing writing when the layout changes
+  const STARTER_ONLY = new Set(["artist-card", "disclosure"]);
+  const roleEntries = blueprint
+    .filter(([, role]) => !STARTER_ONLY.has(role))
+    .map(([type, role]) => ({ type, role }));
 
   return blockList.map((item, index) => {
     if (isFootnoteBlock(item)) {
