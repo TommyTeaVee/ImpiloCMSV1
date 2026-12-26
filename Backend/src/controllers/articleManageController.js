@@ -1,8 +1,9 @@
 // Article housekeeping for the CMS: delete, unpublish, duplicate.
 //
 // Who may do what:
-//   delete     ADMIN / EDITOR any article; WRITER only their own DRAFT
-//              refused while the article is placed in a magazine issue (its page would go blank)
+//   delete     ADMIN / EDITOR any article; WRITER only their own DRAFT. First delete = Trash (ARCHIVED),
+//              delete from the Trash = gone for good. Refused while placed in a magazine issue.
+//   restore    Trash -> DRAFT
 //   unpublish  ADMIN / EDITOR: takes a PUBLISHED or APPROVED article back to DRAFT (off the site)
 //   duplicate  ADMIN / EDITOR / WRITER (a WRITER only their own articles): a new DRAFT copy
 
@@ -22,13 +23,17 @@ async function findArticle(id) {
 }
 
 // DELETE /api/articles/manage/:id
+// First delete moves the article to the Trash (status ARCHIVED: off the site, kept with all its blocks).
+// Deleting it again from the Trash, or ?permanent=1, removes it for good.
 async function deleteArticle(req, res) {
   try {
     const article = await findArticle(req.params.id);
     if (!article) return res.status(404).json({ message: "Article not found" });
 
     const isStaff = STAFF.has(req.user.role);
-    if (!isStaff && !(article.authorId === req.user.id && article.status === "DRAFT")) {
+    const mine = article.authorId === req.user.id;
+    const trashed = article.status === "ARCHIVED";
+    if (!isStaff && !(mine && (article.status === "DRAFT" || trashed))) {
       return res.status(403).json({ message: "Writers can only delete their own drafts." });
     }
 
@@ -39,11 +44,38 @@ async function deleteArticle(req, res) {
       });
     }
 
-    await prisma.article.delete({ where: { id: article.id } }); // blocks, revisions, quiz, tags cascade
-    return res.json({ message: `"${article.title}" deleted` });
+    const permanent = trashed || req.query.permanent === "1";
+    if (!permanent) {
+      await prisma.article.update({ where: { id: article.id }, data: { status: "ARCHIVED" } });
+      return res.json({ message: `"${article.title}" moved to the Trash`, trashed: true });
+    }
+
+    const result = await prisma.article.deleteMany({ where: { id: article.id } }); // blocks, revisions, quiz, tags cascade
+    if (!result.count) return res.status(404).json({ message: "Article was already deleted" });
+    return res.json({ message: `"${article.title}" deleted for good`, deleted: true });
   } catch (error) {
     console.error("Delete article error:", error);
     return res.status(500).json({ message: "Unable to delete the article" });
+  }
+}
+
+// POST /api/articles/:id/restore  (Trash -> Drafts)
+async function restoreArticle(req, res) {
+  try {
+    const article = await findArticle(req.params.id);
+    if (!article) return res.status(404).json({ message: "Article not found" });
+    if (article.status !== "ARCHIVED") return res.status(400).json({ message: "That article is not in the Trash." });
+    if (!STAFF.has(req.user.role) && article.authorId !== req.user.id) {
+      return res.status(403).json({ message: "Writers can only restore their own articles." });
+    }
+    await prisma.article.update({
+      where: { id: article.id },
+      data: { status: "DRAFT", publishedAt: null, publishedById: null, approvedAt: null, approvedById: null },
+    });
+    return res.json({ message: `"${article.title}" restored to Drafts` });
+  } catch (error) {
+    console.error("Restore article error:", error);
+    return res.status(500).json({ message: "Unable to restore the article" });
   }
 }
 
@@ -108,4 +140,4 @@ async function duplicateArticle(req, res) {
   }
 }
 
-module.exports = { deleteArticle, unpublishArticle, duplicateArticle };
+module.exports = { deleteArticle, restoreArticle, unpublishArticle, duplicateArticle };

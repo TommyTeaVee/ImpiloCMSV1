@@ -69,6 +69,13 @@ app.get("/", (req, res) => {
 
 app.use("/api", apiLimiter);
 
+// Signed-in API answers (CMS lists, drafts) must never be served from a cache:
+// a cached list brings deleted articles "back" after the next login.
+app.use("/api", (req, res, next) => {
+  if (req.headers.authorization) res.set("Cache-Control", "private, no-store");
+  next();
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/articles", articleRoutes);
 app.use("/api/readers", readerRoutes);

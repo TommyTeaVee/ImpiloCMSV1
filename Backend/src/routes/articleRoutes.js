@@ -13,6 +13,7 @@ const {
 } = require("../controllers/articleController");
 const {
   deleteArticle,
+  restoreArticle,
   unpublishArticle,
   duplicateArticle
 } = require("../controllers/articleManageController");
@@ -129,6 +130,14 @@ router.post(
   authenticate,
   requireRole("ADMIN", "EDITOR"),
   unpublishArticle
+);
+
+// Trash -> Drafts
+router.post(
+  "/:id/restore",
+  authenticate,
+  requireRole("ADMIN", "EDITOR", "WRITER"),
+  restoreArticle
 );
 
 // Make a draft copy

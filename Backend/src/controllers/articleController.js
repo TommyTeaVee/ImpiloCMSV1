@@ -391,6 +391,9 @@ async function getArticles(req, res) {
             displayName: true,
             avatarUrl: true
           }
+        },
+        categories: {
+          select: { category: { select: { id: true, name: true, slug: true } } }
         }
       }
     });
