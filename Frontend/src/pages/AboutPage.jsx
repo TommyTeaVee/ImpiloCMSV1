@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 // so the page no longer sends readers round in circles.
 
 const CO = "https://co.impilomag.co.za";
+const STUDIO = "https://studio.impilomag.co.za";
 
 const SERVICES = [
   {
@@ -24,9 +25,15 @@ const SERVICES = [
   },
   {
     title: "Event Coverage & Live Broadcasting",
-    text: "Multi-camera coverage of fashion shows, launches and concerts, directed live and streamed on Brevity, our own browser-based broadcasting platform.",
+    text: "Multi-camera coverage of fashion shows, launches and concerts, produced live in Brevity, our own live studio, and streamed to your channels.",
     href: `${CO}/#streaming`,
     cta: "Coverage and streaming",
+  },
+  {
+    title: "Brevity Live Studio",
+    text: "Our browser-based live studio: host a show, record a podcast or bring guests on camera with nothing to install. Free to start; Premium adds planned productions and personal guest invites.",
+    href: STUDIO,
+    cta: "Open Brevity",
   },
   {
     title: "Exclusive Jozi Fashion Runway",
@@ -142,10 +149,11 @@ export default function About({ embedded = false, title }) {
             watch, read and be part of, and help the people in it get seen.
           </p>
           <p>
-            Behind it is <strong>Brevity</strong>, our own browser-based broadcasting platform. Today we use it to
-            produce and stream the events we cover; the plan is to open it up, so any creator, brand or venue can run a
-            professional live broadcast from a browser. That is the &quot;Netflix for showbiz&quot; idea in practice:
-            the stage, the cameras and the audience in one place.
+            Behind it is <strong>Brevity</strong>, our own browser-based live studio. We use it to produce the events we
+            cover, and it is already open to everyone: any creator, brand or venue can{" "}
+            <a href={STUDIO}>host a show, record a podcast or bring guests on camera</a> free from a browser, and event
+            hosts can book Brevity Premium for planned productions with personal guest invites. That is the
+            &quot;Netflix for showbiz&quot; idea in practice: the stage, the cameras and the audience in one place.
           </p>
         </section>
 
