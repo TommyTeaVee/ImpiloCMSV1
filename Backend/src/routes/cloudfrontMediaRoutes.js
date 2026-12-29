@@ -1,7 +1,8 @@
 const express = require("express");
 
 const {
-  listMediaFolder
+  listMediaFolder,
+  mediaThumb
 } = require("../controllers/cloudFrontMediaController");
 
 const {
@@ -25,5 +26,13 @@ router.get(
   ),
   listMediaFolder
 );
+
+// ==================================================
+// SMALL PREVIEW OF ONE IMAGE
+// Public on purpose: <img> tags can't send a login, and the
+// originals are public on R2 anyway. Previews are made once.
+// ==================================================
+
+router.get("/thumb", mediaThumb);
 
 module.exports = router;
