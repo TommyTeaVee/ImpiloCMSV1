@@ -95,6 +95,7 @@ app.use("/api/models", require("./routes/modelRoutes"));
 app.use("/api/applications", require("./routes/applicationRoutes"));
 app.use("/api/prizes", require("./routes/prizeRoutes"));
 app.use("/api/ads-check", require("./routes/adsCheckRoutes"));
+app.use("/api/partners", require("./routes/partnerRoutes"));
 app.use("/api/categories", require("./routes/categoryRoutes"));
 
 app.use((req, res) => {

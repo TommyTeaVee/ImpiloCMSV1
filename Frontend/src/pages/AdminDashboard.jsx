@@ -19,6 +19,7 @@ const SECTIONS = [
   "media",
   "leaderboard",
   "leads",
+  "partners",
   "ads",
   "models",
   "comments",
@@ -57,6 +58,8 @@ import PrizesAdmin
   from "../components/editorial/PrizesAdmin.jsx";
 import AdsReadiness
   from "../components/editorial/AdsReadiness.jsx";
+import PartnersAdmin
+  from "../components/editorial/PartnersAdmin.jsx";
 
 import LeaderboardAdmin
   from "../components/editorial/LeaderboardAdmin.jsx";
@@ -381,6 +384,20 @@ export default function AdminDashboard() {
                 <p>
                   Messages from the contact form:
                   advertising, coverage and talent.
+                </p>
+              </button>
+
+              {/* PARTNERS */}
+              <button
+                type="button"
+                className="impilo-admin-overview-card"
+                onClick={() => selectTab("partners")}
+              >
+                <span>RELATIONSHIPS</span>
+                <strong>Partners</strong>
+                <p>
+                  Advertisers, collaborators and venues,
+                  with what each side promised.
                 </p>
               </button>
 
@@ -714,7 +731,28 @@ export default function AdminDashboard() {
                 ← Overview
               </button>
             </div>
-            <LeadsAdmin />
+            <LeadsAdmin
+              onOpenPartner={(id) => {
+                navigate(`/admin/partners?open=${encodeURIComponent(id)}`);
+                window.scrollTo({ top: 0 });
+              }}
+            />
+          </section>
+        );
+
+      case "partners":
+        return (
+          <section className="impilo-admin-module">
+            <div className="impilo-admin-module-header">
+              <div>
+                <span>RELATIONSHIPS</span>
+                <h2>Partners</h2>
+              </div>
+              <button type="button" className="impilo-admin-back-module" onClick={() => selectTab("overview")}>
+                ← Overview
+              </button>
+            </div>
+            <PartnersAdmin key={searchParams.get("open") || "list"} focusId={searchParams.get("open")} />
           </section>
         );
 
@@ -1149,6 +1187,15 @@ export default function AdminDashboard() {
             onClick={() => selectTab("leads")}
           >
             <span>Leads</span>
+          </button>
+
+          {/* PARTNERS */}
+          <button
+            type="button"
+            className={activeTab === "partners" ? "active" : ""}
+            onClick={() => selectTab("partners")}
+          >
+            <span>Partners</span>
           </button>
 
           {/* ADS READINESS */}

@@ -506,6 +506,39 @@ model Enquiry {
 }
 
 
+// Partners: relationships Impilo keeps after a lead is won (advertisers, editorial collaborators,
+// contributors, venues, agencies, affiliates). The promise lists keep both sides honest:
+// what we owe them (@mentions, links, shares) and what they owe us.
+model Partner {
+  id          String    @id @default(uuid())
+  name        String    // business or person
+  type        String    @default("COLLABORATOR") // ADVERTISER | COLLABORATOR | CONTRIBUTOR | VENUE | AGENCY | AFFILIATE | OTHER
+  status      String    @default("ACTIVE")       // ACTIVE | PAUSED | ENDED
+  deal        String    @default("FREE")         // FREE | PAID | EXCHANGE
+  amount      String?   // e.g. "R4 500" or "R1 200 / month"
+  contactName String?
+  email       String?
+  phone       String?
+  website     String?
+  instagram   String?
+  facebook    String?
+  tiktok      String?
+  notes       String?
+  weGive      Json      @default("[]") // [{ id, text, done, doneAt }]
+  theyGive    Json      @default("[]")
+  stories     Json      @default("[]") // [{ id, title, url }]
+  startedAt   DateTime?
+  endsAt      DateTime?
+  followUpAt  DateTime?
+  enquiryId   String?   @unique // the lead it came from
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, updatedAt])
+  @@index([followUpAt])
+}
+
+
 // Readers' comments on articles ("Readers' Digest"). Every comment waits for an editor (PENDING)
 // before anyone else sees it. Editors can feature the best ones on the Readers' Digest page.
 model Comment {

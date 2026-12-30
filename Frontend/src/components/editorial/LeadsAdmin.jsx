@@ -14,7 +14,7 @@ const STATUSES = [
 const when = (v) => (v ? new Date(v).toLocaleString("en-ZA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
 const dayInput = (v) => (v ? new Date(v).toISOString().slice(0, 10) : "");
 
-export default function LeadsAdmin() {
+export default function LeadsAdmin({ onOpenPartner } = {}) {
   const [status, setStatus] = useState("");
   const [topic, setTopic] = useState("");
   const [query, setQuery] = useState("");
@@ -81,6 +81,28 @@ export default function LeadsAdmin() {
       if (patch.status) setReload((n) => n + 1); // counts change
     } catch (err) {
       setPanelMsg(err.response?.data?.message || "Unable to save.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // keep the relationship after the deal: copy the lead into Partners (and mark it Won)
+  async function makePartner() {
+    if (!selected) return;
+    setSaving(true);
+    setPanelMsg("");
+    try {
+      const { data: res } = await api.post("/partners", { fromEnquiryId: selected.id });
+      setData((d) => ({ ...d, enquiries: d.enquiries.map((e) => (e.id === selected.id ? { ...e, status: "WON" } : e)) }));
+      setReload((n) => n + 1);
+      if (onOpenPartner) onOpenPartner(res.partner.id);
+      else setPanelMsg(res.existed ? "Already in Partners." : "Added to Partners.");
+    } catch (err) {
+      setPanelMsg(
+        err.response?.status === 404 && !err.response?.data?.message
+          ? "Partners aren't on the server yet. Deploy the backend update first."
+          : err.response?.data?.message || "Couldn't add to Partners. Please try again."
+      );
     } finally {
       setSaving(false);
     }
@@ -184,6 +206,13 @@ export default function LeadsAdmin() {
               <button type="button" className="primary" disabled={saving || notes === (selected.notes || "")} onClick={() => update({ notes })}>Save notes</button>
               {selected.email && <a href={`mailto:${selected.email}?subject=${encodeURIComponent("Re: your message to Impilo")}`}>Reply by email</a>}
             </div>
+            {selected.status !== "SPAM" && (
+              <div className="impilo-ml-actions">
+                <button type="button" disabled={saving} onClick={makePartner} title="Keep this relationship in Partners, with what each side promised">
+                  {selected.status === "WON" ? "Open in Partners" : "Won: make partner"}
+                </button>
+              </div>
+            )}
             {panelMsg && <p className="impilo-ml-panel-msg">{panelMsg}</p>}
 
             <div className="impilo-ml-danger">

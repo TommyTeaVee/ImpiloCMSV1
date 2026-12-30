@@ -1,0 +1,46 @@
+/* =========================================================
+   CMS → PARTNERS (uses the Leads list and panel styles)
+   ========================================================= */
+.impilo-partners-new { padding: 10px 16px; border-radius: 10px; border: 0; background: #d4af37; color: #15120a; font: 800 12.5px/1 Montserrat, Arial, sans-serif; cursor: pointer; white-space: nowrap; }
+.impilo-partners-new:hover { background: #e3c24f; }
+.impilo-partners-owed { margin: 0; padding: 10px 14px; border-radius: 10px; background: rgba(255, 190, 60, .08); border: 1px solid rgba(255, 190, 60, .35); font-size: 13px; }
+.impilo-partners-owed strong { color: #ffbe3c; }
+.impilo-leads-row .meta .follow.is-due { background: rgba(255, 190, 60, .18); color: #ffcf6b; }
+.impilo-partner-panel .impilo-ml-field select {
+  width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .15);
+  background: rgba(255, 255, 255, .04); color: inherit; font-family: inherit; font-size: 13px;
+}
+.impilo-partner-panel .impilo-ml-field select option { background: #15130f; }
+.impilo-partner-panel .impilo-ml-field select:focus { outline: 2px solid #d4af37; outline-offset: 1px; }
+.impilo-partners .impilo-ml-body.has-panel { grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); }
+.impilo-partner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.impilo-partner-hint { margin: 0; font-size: 12px; opacity: .65; }
+.impilo-partner-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.impilo-partner-links:empty { display: none; }
+.impilo-partner-links a { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(212, 175, 55, .4); font-size: 12px; font-weight: 700; text-decoration: none; }
+.impilo-partner-promises { margin: 0; padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .02); display: grid; gap: 8px; min-width: 0; }
+.impilo-partner-promises legend { padding: 0 6px; font-size: 12.5px; font-weight: 800; }
+.impilo-partner-promises legend small { font-weight: 600; opacity: .6; margin-left: 4px; }
+.impilo-partner-promises ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.impilo-partner-promises li { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; }
+.impilo-partner-promises li label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer; }
+.impilo-partner-promises li label span { overflow-wrap: anywhere; }
+.impilo-partner-promises li > a, .impilo-partner-promises li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.impilo-partner-promises li input { accent-color: #d4af37; width: 16px; height: 16px; flex: none; }
+.impilo-partner-promises li.is-done label span { text-decoration: line-through; opacity: .55; }
+.impilo-partner-promises li em { font-style: normal; font-size: 11px; opacity: .5; white-space: nowrap; }
+.impilo-partner-promises li button { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 0; background: transparent; color: inherit; opacity: .45; font-size: 16px; cursor: pointer; }
+.impilo-partner-promises li button:hover { opacity: 1; color: #ff9b9b; }
+.impilo-partner-add { display: flex; flex-wrap: wrap; gap: 6px; }
+.impilo-partner-add input { flex: 1 1 140px; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .15); background: rgba(255, 255, 255, .04); color: inherit; font: inherit; font-size: 13px; }
+.impilo-partner-add input:focus { outline: 2px solid #d4af37; outline-offset: 1px; }
+.impilo-partner-add button { padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, .45); background: transparent; color: #d4af37; font: 700 12px/1 Montserrat, Arial, sans-serif; cursor: pointer; }
+.impilo-partner-ideas { display: flex; flex-wrap: wrap; gap: 5px; }
+.impilo-partner-ideas button { padding: 5px 9px; border-radius: 999px; border: 1px dashed rgba(255, 255, 255, .22); background: transparent; color: inherit; font: 600 11.5px/1.2 Montserrat, Arial, sans-serif; opacity: .75; cursor: pointer; }
+.impilo-partner-ideas button:hover { opacity: 1; border-color: #d4af37; color: #d4af37; }
+.impilo-partner-save { position: sticky; bottom: -16px; margin: 0 -16px -16px; padding: 12px 16px; background: #121110; border-top: 1px solid rgba(255, 255, 255, .08); z-index: 2; }
+.impilo-partner-unsaved { font-size: 12px; color: #ffcf6b; }
+@media (max-width: 640px) {
+  .impilo-partners .impilo-cms-toolbar { flex-wrap: wrap; }
+  .impilo-partners-new { width: 100%; }
+}
