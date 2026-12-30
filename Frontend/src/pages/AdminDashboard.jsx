@@ -19,6 +19,7 @@ const SECTIONS = [
   "media",
   "leaderboard",
   "leads",
+  "ads",
   "models",
   "comments",
   "prizes",
@@ -54,6 +55,8 @@ import CommentsAdmin
   from "../components/editorial/CommentsAdmin.jsx";
 import PrizesAdmin
   from "../components/editorial/PrizesAdmin.jsx";
+import AdsReadiness
+  from "../components/editorial/AdsReadiness.jsx";
 
 import LeaderboardAdmin
   from "../components/editorial/LeaderboardAdmin.jsx";
@@ -381,6 +384,20 @@ export default function AdminDashboard() {
                 </p>
               </button>
 
+              {/* ADS READINESS */}
+              <button
+                type="button"
+                className="impilo-admin-overview-card"
+                onClick={() => selectTab("ads")}
+              >
+                <span>BUSINESS</span>
+                <strong>Ads readiness</strong>
+                <p>
+                  Check the magazine the way Google AdSense
+                  does, and see what to fix.
+                </p>
+              </button>
+
               {/* PRIZES */}
               <button
                 type="button"
@@ -698,6 +715,22 @@ export default function AdminDashboard() {
               </button>
             </div>
             <LeadsAdmin />
+          </section>
+        );
+
+      case "ads":
+        return (
+          <section className="impilo-admin-module">
+            <div className="impilo-admin-module-header">
+              <div>
+                <span>GOOGLE ADSENSE</span>
+                <h2>Ads readiness</h2>
+              </div>
+              <button type="button" className="impilo-admin-back-module" onClick={() => selectTab("overview")}>
+                ← Overview
+              </button>
+            </div>
+            <AdsReadiness />
           </section>
         );
 
@@ -1116,6 +1149,15 @@ export default function AdminDashboard() {
             onClick={() => selectTab("leads")}
           >
             <span>Leads</span>
+          </button>
+
+          {/* ADS READINESS */}
+          <button
+            type="button"
+            className={activeTab === "ads" ? "active" : ""}
+            onClick={() => selectTab("ads")}
+          >
+            <span>Ads readiness</span>
           </button>
 
           {/* PRIZES */}
