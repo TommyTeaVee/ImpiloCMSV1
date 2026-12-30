@@ -25,6 +25,7 @@ import ModelsIndex from "./pages/ModelsIndex.jsx";
 import ModelPage from "./pages/ModelPage.jsx";
     import ContactsPage from "./pages/ContactsPage.jsx";
     import PrivacyPage from "./pages/PrivacyPage.jsx";
+import SiteFooter from "./pages/SiteFooter.jsx";
 // Counts one page view per route change (private pages are skipped inside trackPageView)
 function RouteTracker() {
   const location = useLocation();
@@ -86,6 +87,9 @@ function App() {
         {/* Fallback: a real not-found page, not a redirect */}
         <Route path="*" element={<NotFound />} />
       </Routes>
+
+      {/* About, Contact, Privacy, Sitemap and the newsletter on every public page (hidden on private tools) */}
+      <SiteFooter />
     </Suspense>
   );
 }
